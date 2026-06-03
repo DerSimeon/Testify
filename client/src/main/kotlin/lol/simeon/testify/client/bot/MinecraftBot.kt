@@ -1,0 +1,523 @@
+package lol.simeon.testify.client.bot
+
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.time.Duration
+import java.time.Instant
+import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+import kotlin.math.cos
+import kotlin.math.sin
+import lol.simeon.testify.core.annotation.TestifyPreview
+import lol.simeon.testify.core.bot.BotController
+import lol.simeon.testify.core.bot.BotEventType
+import lol.simeon.testify.core.bot.BotTranscript
+import lol.simeon.testify.core.model.BlockFace
+import lol.simeon.testify.core.model.BlockPosition
+import lol.simeon.testify.core.model.BotLocation
+import lol.simeon.testify.core.model.BotProfile
+import lol.simeon.testify.core.model.DisconnectReason
+import lol.simeon.testify.core.model.Hand
+import lol.simeon.testify.core.model.MinecraftVersion
+import lol.simeon.testify.core.model.PlayerInfo
+import lol.simeon.testify.core.model.ServerAddress
+import lol.simeon.testify.core.model.StatusResponse
+import lol.simeon.testify.protocol.codec.PacketWriter
+import lol.simeon.testify.protocol.exception.ServerDisconnectException
+import lol.simeon.testify.protocol.registry.PlayPackets
+import lol.simeon.testify.protocol.registry.ProtocolRegistry
+import lol.simeon.testify.protocol.status.StatusClient
+import lol.simeon.testify.protocol.text.DisconnectParser
+import lol.simeon.testify.protocol.text.TextComponentDecoder
+import lol.simeon.testify.protocol.transport.PacketFrame
+import lol.simeon.testify.protocol.transport.PacketTransport
+
+@OptIn(TestifyPreview::class)
+public class MinecraftBot(
+    override val address: ServerAddress,
+    override val version: MinecraftVersion,
+    override val profile: BotProfile,
+    private val statusClient: StatusClient = StatusClient(),
+) : BotController {
+    private val registry = ProtocolRegistry.forVersion(version)
+    @Volatile
+    private var connectedLatch = CountDownLatch(1)
+
+    @Volatile
+    private var disconnectLatch = CountDownLatch(1)
+
+    private val players = Collections.synchronizedList(mutableListOf<PlayerInfo>())
+    private val movementLock = Any()
+
+    @Volatile
+    private var socket: Socket? = null
+
+    @Volatile
+    private var transport: PacketTransport? = null
+
+    @Volatile
+    private var state: BotState = BotState.DISCONNECTED
+
+    @Volatile
+    private var latestStatus: StatusResponse? = null
+
+    @Volatile
+    private var currentLocation: BotLocation = BotLocation()
+
+    @Volatile
+    private var currentHotbarSlot: Int = 0
+
+    private val activeTransport: PacketTransport
+        get() = checkNotNull(transport) { "Bot transport is not initialized." }
+
+    override val transcript: BotTranscript = BotTranscript()
+
+    @Volatile
+    override var lastDisconnectReason: DisconnectReason? = null
+        private set
+
+    override val connectedPlayers: List<PlayerInfo>
+        get() = players.toList()
+
+    override val location: BotLocation
+        get() = currentLocation
+
+    override val selectedHotbarSlot: Int
+        get() = currentHotbarSlot
+
+    override val isConnected: Boolean
+        get() = state == BotState.PLAY && connectedLatch.count == 0L
+
+    /** Latest status response sampled before login, when available. */
+    public val observedStatus: StatusResponse?
+        get() = latestStatus
+
+    override fun connect() {
+        check(state == BotState.DISCONNECTED) { "Bot is already connected or connecting." }
+        connectedLatch = CountDownLatch(1)
+        disconnectLatch = CountDownLatch(1)
+        lastDisconnectReason = null
+        latestStatus = runCatching { statusClient.ping(address, version) }.getOrNull()
+        refreshPlayersFromStatus()
+        state = BotState.CONNECTING
+        val newSocket = Socket()
+        newSocket.soTimeout = READ_TIMEOUT_MILLIS
+        newSocket.connect(InetSocketAddress(address.host, address.port), CONNECT_TIMEOUT_MILLIS)
+        socket = newSocket
+        transport = PacketTransport(newSocket.getInputStream(), newSocket.getOutputStream())
+        try {
+            performOfflineLogin()
+            state = BotState.PLAY
+            startReaderThread()
+            requirePlayLogin()
+            announcePlayerLoaded()
+        } catch (failure: Throwable) {
+            state = BotState.DISCONNECTED
+            closeSocket()
+            throw failure
+        }
+    }
+
+    override fun disconnect(reason: String) {
+        lastDisconnectReason = DisconnectReason(reason)
+        transcript.record(BotEventType.DISCONNECTED, reason)
+        state = BotState.DISCONNECTED
+        closeSocket()
+        disconnectLatch.countDown()
+    }
+
+    override fun awaitDisconnect(timeout: Duration): DisconnectReason? {
+        disconnectLatch.await(timeout.toMillis(), TimeUnit.MILLISECONDS)
+        return lastDisconnectReason
+    }
+
+    override fun awaitConnected(timeout: Duration): Boolean {
+        if (!isConnected) {
+            connectedLatch.await(timeout.toMillis(), TimeUnit.MILLISECONDS)
+        }
+        return isConnected
+    }
+
+    override fun chat(message: String) {
+        require(message.length <= MAX_CHAT_LENGTH) { "Chat messages cannot exceed $MAX_CHAT_LENGTH characters." }
+        transcript.record(BotEventType.CHAT_SENT, message)
+        sendPlayPacket(registry.play.chatMessageServerbound) {
+            writeString(message)
+            writeInstant(Instant.now())
+            writeLong(0L)
+            writeBoolean(false)
+            writeEmptyLastSeenUpdate()
+        }
+    }
+
+    override fun command(command: String) {
+        val normalized = command.removePrefix("/")
+        require(normalized.isNotBlank()) { "Command cannot be blank." }
+        transcript.record(BotEventType.COMMAND_SENT, normalized)
+        sendPlayPacket(registry.play.chatCommandServerbound) {
+            writeString(normalized)
+        }
+    }
+
+    override fun walkForward(ticks: Int) {
+        requirePositiveTicks(ticks)
+        moveFacing(forwardTicks = ticks)
+    }
+
+    override fun walkBackward(ticks: Int) {
+        requirePositiveTicks(ticks)
+        moveFacing(forwardTicks = -ticks)
+    }
+
+    override fun strafeLeft(ticks: Int) {
+        requirePositiveTicks(ticks)
+        moveFacing(strafeTicks = -ticks)
+    }
+
+    override fun strafeRight(ticks: Int) {
+        requirePositiveTicks(ticks)
+        moveFacing(strafeTicks = ticks)
+    }
+
+    override fun jump() {
+        val startY = currentLocation.y
+        move(yDelta = JUMP_DELTA, onGround = false)
+        moveTo(currentLocation.copy(y = startY, onGround = true))
+    }
+
+    override fun setSneaking(enabled: Boolean) {
+        transcript.record(BotEventType.ACTION_SENT, if (enabled) "start_sneaking" else "stop_sneaking")
+        sendPlayPacket(registry.play.playerCommandServerbound) {
+            writeVarInt(0)
+            writeVarInt(if (enabled) START_SNEAKING else STOP_SNEAKING)
+            writeVarInt(0)
+        }
+    }
+
+    override fun look(yaw: Float, pitch: Float) {
+        val next = synchronized(movementLock) {
+            currentLocation.copy(yaw = yaw, pitch = pitch).also { currentLocation = it }
+        }
+        transcript.record(BotEventType.MOVEMENT_SENT, "look yaw=$yaw pitch=$pitch location=$next")
+        sendPlayPacket(registry.play.playerRotationServerbound) {
+            writeFloat(yaw)
+            writeFloat(pitch)
+            writeMovementFlags(next.onGround)
+        }
+    }
+
+    override fun selectHotbarSlot(slot: Int) {
+        require(slot in HOTBAR_RANGE) { "Hotbar slot must be between 0 and 8." }
+        currentHotbarSlot = slot
+        transcript.record(BotEventType.ACTION_SENT, "select_hotbar_slot $slot")
+        sendPlayPacket(registry.play.setHeldItemServerbound) {
+            writeShort(slot)
+        }
+    }
+
+    override fun useHeldItem(hand: Hand) {
+        transcript.record(BotEventType.ACTION_SENT, "use_item ${hand.name.lowercase()}")
+        sendPlayPacket(registry.play.useItemServerbound) {
+            writeVarInt(hand.protocolId)
+            writeVarInt(nextSequence())
+            writeFloat(0f)
+            writeFloat(0f)
+        }
+    }
+
+    override fun interactBlock(position: BlockPosition, face: BlockFace, hand: Hand) {
+        transcript.record(BotEventType.ACTION_SENT, "interact_block $position $face ${hand.name.lowercase()}")
+        sendPlayPacket(registry.play.useItemOnServerbound) {
+            writeVarInt(hand.protocolId)
+            writePosition(position)
+            writeVarInt(face.ordinal)
+            writeFloat(0.5f)
+            writeFloat(0.5f)
+            writeFloat(0.5f)
+            writeBoolean(false)
+            writeBoolean(false)
+            writeVarInt(nextSequence())
+        }
+    }
+
+    override fun interactEntity(entityId: Int, hand: Hand, sneaking: Boolean) {
+        val event = "interact_entity $entityId ${hand.name.lowercase()} sneaking=$sneaking"
+        transcript.record(BotEventType.ACTION_SENT, event)
+        sendPlayPacket(registry.play.interactServerbound) {
+            writeVarInt(entityId)
+            writeVarInt(INTERACT_TYPE_INTERACT)
+            writeVarInt(hand.protocolId)
+            writeBoolean(sneaking)
+        }
+    }
+
+    override fun close() {
+        disconnect("Closed")
+    }
+
+    private fun performOfflineLogin() {
+        try {
+            OfflineLoginFlow(address, version, profile).enterPlay(activeTransport)
+        } catch (disconnect: ServerDisconnectException) {
+            lastDisconnectReason = disconnect.reason
+            throw disconnect
+        }
+    }
+
+    private fun startReaderThread() {
+        thread(
+            start = true,
+            isDaemon = true,
+            name = "testify-${profile.name}-reader",
+        ) {
+            while (state == BotState.PLAY) {
+                runCatching { activeTransport.readFrame() }
+                    .onSuccess(::handlePlayFrame)
+                    .onFailure {
+                        if (state == BotState.PLAY) {
+                            lastDisconnectReason = DisconnectReason(it.message ?: "Connection closed")
+                            state = BotState.DISCONNECTED
+                            disconnectLatch.countDown()
+                        }
+                        return@thread
+                    }
+            }
+        }
+    }
+
+    private fun handlePlayFrame(frame: PacketFrame) {
+        when {
+            frame.id == registry.play.keepAliveClientbound -> handlePlayKeepAlive(frame)
+            frame.id == registry.play.loginClientbound -> handlePlayLogin(frame)
+            frame.id == registry.play.pingClientbound -> handlePlayPing(frame)
+            frame.id == registry.play.disconnectClientbound -> handlePlayDisconnect(frame)
+            frame.id == registry.play.playerPositionClientbound -> handlePlayerPosition(frame)
+            isChatFrame(frame, registry.play) && recordChatIfPresent(frame) -> Unit
+            isChatFrame(frame, registry.play) -> recordUnparsedChatFrame(frame)
+            else -> transcript.record(BotEventType.PACKET_RECEIVED, "packet ${frame.id}", frame.id)
+        }
+    }
+
+    private fun announcePlayerLoaded() {
+        sendPlayPacket(registry.play.playerLoadedServerbound) {}
+    }
+
+    private fun requirePlayLogin() {
+        check(awaitConnected(DEFAULT_CONNECTED_TIMEOUT)) {
+            "Bot did not receive the play login packet within $DEFAULT_CONNECTED_TIMEOUT."
+        }
+    }
+
+    private fun handlePlayLogin(frame: PacketFrame) {
+        transcript.record(BotEventType.CONNECTED, "Connected to $address as ${profile.name}.", frame.id)
+        connectedLatch.countDown()
+    }
+
+    private fun handlePlayKeepAlive(frame: PacketFrame) {
+        val keepAliveId = frame.reader().readLong()
+        activeTransport.writeFrame(registry.play.keepAliveServerbound) {
+            writeLong(keepAliveId)
+        }
+    }
+
+    private fun handlePlayPing(frame: PacketFrame) {
+        val pingId = frame.reader().readInt()
+        transcript.record(BotEventType.PACKET_RECEIVED, "ping $pingId", frame.id)
+    }
+
+    private fun handlePlayDisconnect(frame: PacketFrame) {
+        lastDisconnectReason = DisconnectParser.parse(frame.data)
+        transcript.record(BotEventType.DISCONNECTED, lastDisconnectReason?.message.orEmpty(), frame.id)
+        state = BotState.DISCONNECTED
+        closeSocket()
+        disconnectLatch.countDown()
+    }
+
+    private fun handlePlayerPosition(frame: PacketFrame) {
+        val reader = frame.reader()
+        val teleportId = reader.readVarInt()
+        val x = reader.readDouble()
+        val y = reader.readDouble()
+        val z = reader.readDouble()
+        reader.readDouble()
+        reader.readDouble()
+        reader.readDouble()
+        val yaw = reader.readFloat()
+        val pitch = reader.readFloat()
+        val flags = reader.readVarInt()
+        val next = synchronized(movementLock) {
+            currentLocation.copy(
+                x = resolveTeleportCoordinate(currentLocation.x, x, flags, RELATIVE_X),
+                y = resolveTeleportCoordinate(currentLocation.y, y, flags, RELATIVE_Y),
+                z = resolveTeleportCoordinate(currentLocation.z, z, flags, RELATIVE_Z),
+                yaw = resolveTeleportRotation(currentLocation.yaw, yaw, flags, RELATIVE_YAW),
+                pitch = resolveTeleportRotation(currentLocation.pitch, pitch, flags, RELATIVE_PITCH),
+            ).also { currentLocation = it }
+        }
+        transcript.record(
+            BotEventType.PACKET_RECEIVED,
+            "position_sync teleportId=$teleportId flags=$flags location=$next",
+            frame.id,
+        )
+        activeTransport.writeFrame(registry.play.acceptTeleportationServerbound) {
+            writeVarInt(teleportId)
+        }
+        transcript.record(
+            BotEventType.MOVEMENT_SENT,
+            "accept_teleportation id=$teleportId location=$next",
+            registry.play.acceptTeleportationServerbound,
+        )
+    }
+
+    private fun recordChatIfPresent(frame: PacketFrame): Boolean {
+        val message = TextComponentDecoder.toPlainText(frame.data) ?: return false
+        transcript.record(BotEventType.CHAT_RECEIVED, message, frame.id)
+        return true
+    }
+
+    private fun recordUnparsedChatFrame(frame: PacketFrame) {
+        val preview = frame.data.take(CHAT_PREVIEW_BYTES).joinToString(separator = " ") { byte ->
+            byte.toUByte().toString(radix = HEX_RADIX).padStart(HEX_BYTE_WIDTH, '0')
+        }
+        transcript.record(
+            BotEventType.PACKET_RECEIVED,
+            "chat packet ${frame.id} bytes=$preview",
+            frame.id,
+        )
+    }
+
+    private fun moveFacing(forwardTicks: Int = 0, strafeTicks: Int = 0) {
+        require(forwardTicks != 0 || strafeTicks != 0) { "Movement ticks cannot all be zero." }
+        val yawRadians = Math.toRadians(currentLocation.yaw.toDouble())
+        val forwardBlocks = forwardTicks.toDouble() * MOVEMENT_PER_TICK
+        val strafeBlocks = strafeTicks.toDouble() * MOVEMENT_PER_TICK
+        val forwardX = -sin(yawRadians)
+        val forwardZ = cos(yawRadians)
+        val strafeX = cos(yawRadians)
+        val strafeZ = sin(yawRadians)
+        move(
+            xDelta = forwardX * forwardBlocks + strafeX * strafeBlocks,
+            zDelta = forwardZ * forwardBlocks + strafeZ * strafeBlocks,
+        )
+    }
+
+    private fun move(
+        xDelta: Double = 0.0,
+        yDelta: Double = 0.0,
+        zDelta: Double = 0.0,
+        onGround: Boolean = true,
+    ) {
+        val next = synchronized(movementLock) {
+            currentLocation.copy(
+                x = currentLocation.x + xDelta,
+                y = currentLocation.y + yDelta,
+                z = currentLocation.z + zDelta,
+                onGround = onGround,
+            ).also { currentLocation = it }
+        }
+        moveTo(next)
+    }
+
+    private fun moveTo(next: BotLocation) {
+        synchronized(movementLock) {
+            currentLocation = next
+        }
+        transcript.record(BotEventType.MOVEMENT_SENT, "move location=$next")
+        sendPlayPacket(registry.play.playerPositionServerbound) {
+            writeDouble(next.x)
+            writeDouble(next.y)
+            writeDouble(next.z)
+            writeMovementFlags(next.onGround)
+        }
+    }
+
+    private fun sendPlayPacket(packetId: Int, block: PacketWriter.() -> Unit) {
+        check(state == BotState.PLAY) { "Bot is not connected to play state." }
+        activeTransport.writeFrame(packetId, block)
+    }
+
+    private fun refreshPlayersFromStatus() {
+        val sample = latestStatus?.players?.sample.orEmpty()
+        players.clear()
+        players.addAll(sample)
+    }
+
+    private fun closeSocket() {
+        runCatching { socket?.close() }
+        socket = null
+        transport = null
+    }
+
+    private fun nextSequence(): Int = sequence++
+
+    private var sequence: Int = 1
+
+    private enum class BotState {
+        DISCONNECTED,
+        CONNECTING,
+        PLAY,
+    }
+
+    private companion object {
+        private const val CONNECT_TIMEOUT_MILLIS = 5000
+        private const val READ_TIMEOUT_MILLIS = 5000
+        private val DEFAULT_CONNECTED_TIMEOUT: Duration = Duration.ofSeconds(10)
+        private const val MAX_CHAT_LENGTH = 256
+        private const val CHAT_PREVIEW_BYTES = 96
+        private const val HEX_RADIX = 16
+        private const val HEX_BYTE_WIDTH = 2
+        private const val MOVEMENT_PER_TICK = 0.215
+        private const val JUMP_DELTA = 0.42
+        private const val RELATIVE_X = 0x01
+        private const val RELATIVE_Y = 0x02
+        private const val RELATIVE_Z = 0x04
+        private const val RELATIVE_YAW = 0x08
+        private const val RELATIVE_PITCH = 0x10
+        private const val START_SNEAKING = 0
+        private const val STOP_SNEAKING = 1
+        private const val INTERACT_TYPE_INTERACT = 0
+        private val HOTBAR_RANGE = 0..8
+    }
+}
+
+private val Hand.protocolId: Int
+    get() = when (this) {
+        Hand.MAIN -> 0
+        Hand.OFF -> 1
+    }
+
+private fun resolveTeleportCoordinate(current: Double, incoming: Double, flags: Int, flag: Int): Double =
+    if (flags and flag == flag) current + incoming else incoming
+
+private fun resolveTeleportRotation(current: Float, incoming: Float, flags: Int, flag: Int): Float =
+    if (flags and flag == flag) current + incoming else incoming
+
+private fun isChatFrame(frame: PacketFrame, playPackets: PlayPackets): Boolean =
+    frame.id == playPackets.systemChatClientbound ||
+        frame.id == playPackets.disguisedChatClientbound ||
+        frame.id == playPackets.playerChatClientbound
+
+private fun requirePositiveTicks(ticks: Int) {
+    require(ticks > 0) { "Movement ticks must be positive." }
+}
+
+private fun PacketWriter.writeMovementFlags(onGround: Boolean) {
+    writeByte(if (onGround) ON_GROUND_FLAG else 0)
+}
+
+private fun PacketWriter.writeInstant(value: Instant) {
+    writeLong(value.epochSecond)
+    writeInt(value.nano)
+}
+
+private fun PacketWriter.writeEmptyLastSeenUpdate() {
+    writeVarInt(0)
+    writeBytes(ByteArray(LAST_SEEN_BITSET_BYTES))
+    writeByte(LAST_SEEN_CHECKSUM_IGNORE)
+}
+
+private const val ON_GROUND_FLAG = 0x01
+private const val LAST_SEEN_BITSET_BYTES = 3
+private const val LAST_SEEN_CHECKSUM_IGNORE = 0

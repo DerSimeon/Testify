@@ -1,0 +1,65 @@
+package lol.simeon.testify.junit
+
+import java.nio.file.Path
+import lol.simeon.testify.core.model.MinecraftVersion
+import lol.simeon.testify.harness.lifecycle.ServerLifecycle
+import org.junit.jupiter.api.extension.ExtensionContext
+
+internal object AnnotationConfigResolver {
+    fun resolve(context: ExtensionContext): TestifyConfig {
+        val annotation = context.requiredTestMethod.getAnnotation(TestifyServer::class.java)
+            ?: context.requiredTestClass.getAnnotation(TestifyServer::class.java)
+            ?: return TestifyConfig()
+        return resolve(annotation, defaultWorkDirectory(context, annotation))
+    }
+
+    fun resolve(annotation: TestifyServer): TestifyConfig {
+        return resolve(annotation, null)
+    }
+
+    private fun resolve(annotation: TestifyServer, defaultWorkDirectory: Path?): TestifyConfig {
+        val fixture = ServerFixtureConfig(
+            lifecycle = annotation.lifecycle,
+            platform = annotation.platform,
+            version = MinecraftVersion.parse(annotation.version),
+            host = annotation.host,
+            port = annotation.port,
+            plugins = annotation.plugins.map(Path::of),
+            serverJar = annotation.serverJar.takeIf { it.isNotBlank() }?.let(Path::of),
+            downloadServer = annotation.downloadServer,
+            serverBuild = annotation.serverBuild,
+            userAgent = annotation.userAgent,
+            artifactDirectory = Path.of(annotation.reportDir),
+            workDirectory = annotation.workDir.takeIf { it.isNotBlank() }?.let(Path::of) ?: defaultWorkDirectory,
+            runOnce = annotation.runOnce,
+            minimumHeap = annotation.minRam,
+            maximumHeap = annotation.maxRam,
+            aikarFlags = annotation.aikarFlags,
+            javaArguments = annotation.javaArgs.toList(),
+            resetActions = annotation.resetActions.toList(),
+        )
+        return TestifyConfig(
+            server = fixture,
+            botNamePrefix = annotation.botNamePrefix,
+            helperPluginEnabled = annotation.helperPlugin,
+        )
+    }
+
+    private fun defaultWorkDirectory(context: ExtensionContext, annotation: TestifyServer): Path? {
+        if (annotation.lifecycle != ServerLifecycle.MANAGED) {
+            return null
+        }
+        val className = context.requiredTestClass.simpleName
+        val methodName = if (annotation.runOnce) {
+            "shared"
+        } else {
+            context.requiredTestMethod.name + "-" + Integer.toHexString(context.uniqueId.hashCode())
+        }
+        return Path.of("build", "testify-server", sanitize("$className-$methodName"))
+    }
+
+    private fun sanitize(value: String): String =
+        value.replace(UNSAFE_PATH_CHARS, "-").trim('-').ifBlank { "test" }
+
+    private val UNSAFE_PATH_CHARS = Regex("[^A-Za-z0-9._-]+")
+}

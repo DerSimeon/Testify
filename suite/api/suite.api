@@ -1,0 +1,153 @@
+public final class lol/simeon/testify/suite/cli/RunCommand : java/util/concurrent/Callable {
+	public field botNamePrefix Ljava/lang/String;
+	public field host Ljava/lang/String;
+	public field lifecycle Llol/simeon/testify/harness/lifecycle/ServerLifecycle;
+	public field maximumHeap Ljava/lang/String;
+	public field minimumHeap Ljava/lang/String;
+	public field platform Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public field reportDir Ljava/io/File;
+	public field serverBuild Ljava/lang/String;
+	public field version Ljava/lang/String;
+	public fun <init> ()V
+	public fun call ()Ljava/lang/Integer;
+	public synthetic fun call ()Ljava/lang/Object;
+	public final fun getAikarFlags ()Z
+	public final fun getBotNamePrefix ()Ljava/lang/String;
+	public final fun getClasspath ()[Ljava/io/File;
+	public final fun getDownloadServer ()Z
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getJavaArguments ()[Ljava/lang/String;
+	public final fun getLifecycle ()Llol/simeon/testify/harness/lifecycle/ServerLifecycle;
+	public final fun getMaximumHeap ()Ljava/lang/String;
+	public final fun getMinimumHeap ()Ljava/lang/String;
+	public final fun getPlatform ()Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public final fun getPlugins ()[Ljava/io/File;
+	public final fun getPort ()I
+	public final fun getReportDir ()Ljava/io/File;
+	public final fun getServerBuild ()Ljava/lang/String;
+	public final fun getServerJar ()Ljava/io/File;
+	public final fun getSuiteClasses ()[Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public final fun getWorkDirectory ()Ljava/io/File;
+	public final fun setAikarFlags (Z)V
+	public final fun setBotNamePrefix (Ljava/lang/String;)V
+	public final fun setClasspath ([Ljava/io/File;)V
+	public final fun setDownloadServer (Z)V
+	public final fun setHost (Ljava/lang/String;)V
+	public final fun setJavaArguments ([Ljava/lang/String;)V
+	public final fun setLifecycle (Llol/simeon/testify/harness/lifecycle/ServerLifecycle;)V
+	public final fun setMaximumHeap (Ljava/lang/String;)V
+	public final fun setMinimumHeap (Ljava/lang/String;)V
+	public final fun setPlatform (Llol/simeon/testify/harness/platform/TestifyPlatform;)V
+	public final fun setPlugins ([Ljava/io/File;)V
+	public final fun setPort (I)V
+	public final fun setReportDir (Ljava/io/File;)V
+	public final fun setServerBuild (Ljava/lang/String;)V
+	public final fun setServerJar (Ljava/io/File;)V
+	public final fun setSuiteClasses ([Ljava/lang/String;)V
+	public final fun setVersion (Ljava/lang/String;)V
+	public final fun setWorkDirectory (Ljava/io/File;)V
+}
+
+public final class lol/simeon/testify/suite/cli/StatusCommand : java/util/concurrent/Callable {
+	public field host Ljava/lang/String;
+	public field version Ljava/lang/String;
+	public fun <init> ()V
+	public fun call ()Ljava/lang/Integer;
+	public synthetic fun call ()Ljava/lang/Object;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getPort ()I
+	public final fun getVersion ()Ljava/lang/String;
+	public final fun setHost (Ljava/lang/String;)V
+	public final fun setPort (I)V
+	public final fun setVersion (Ljava/lang/String;)V
+}
+
+public final class lol/simeon/testify/suite/cli/TestifyCli : java/util/concurrent/Callable {
+	public fun <init> ()V
+	public fun call ()Ljava/lang/Integer;
+	public synthetic fun call ()Ljava/lang/Object;
+}
+
+public final class lol/simeon/testify/suite/cli/TestifyCliKt {
+	public static final fun main ([Ljava/lang/String;)V
+}
+
+public final class lol/simeon/testify/suite/discovery/SuiteLoader {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun load (Ljava/util/List;)Ljava/util/List;
+}
+
+public final class lol/simeon/testify/suite/junit/TestifyConfig {
+	public fun <init> ()V
+	public fun <init> (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;)V
+	public synthetic fun <init> (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Llol/simeon/testify/core/model/ServerAddress;
+	public final fun component2 ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;)Llol/simeon/testify/suite/junit/TestifyConfig;
+	public static synthetic fun copy$default (Llol/simeon/testify/suite/junit/TestifyConfig;Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/suite/junit/TestifyConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Llol/simeon/testify/core/model/ServerAddress;
+	public final fun getBotNamePrefix ()Ljava/lang/String;
+	public final fun getVersion ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/suite/junit/TestifyContext : java/lang/AutoCloseable {
+	public final fun bot (Ljava/lang/String;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public static synthetic fun bot$default (Llol/simeon/testify/suite/junit/TestifyContext;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public fun close ()V
+	public final fun connectedBot (Ljava/lang/String;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public static synthetic fun connectedBot$default (Llol/simeon/testify/suite/junit/TestifyContext;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public final fun getAddress ()Llol/simeon/testify/core/model/ServerAddress;
+	public final fun getConfig ()Llol/simeon/testify/suite/junit/TestifyConfig;
+	public final fun getVersion ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public final fun status ()Llol/simeon/testify/core/model/StatusResponse;
+	public final fun withBot (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static synthetic fun withBot$default (Llol/simeon/testify/suite/junit/TestifyContext;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class lol/simeon/testify/suite/junit/TestifyExtension : org/junit/jupiter/api/extension/AfterEachCallback, org/junit/jupiter/api/extension/BeforeEachCallback, org/junit/jupiter/api/extension/ParameterResolver {
+	public static final field Companion Llol/simeon/testify/suite/junit/TestifyExtension$Companion;
+	public fun <init> ()V
+	public fun <init> (Llol/simeon/testify/suite/junit/TestifyConfig;)V
+	public synthetic fun <init> (Llol/simeon/testify/suite/junit/TestifyConfig;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun afterEach (Lorg/junit/jupiter/api/extension/ExtensionContext;)V
+	public fun beforeEach (Lorg/junit/jupiter/api/extension/ExtensionContext;)V
+	public final fun bot (Ljava/lang/String;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public static synthetic fun bot$default (Llol/simeon/testify/suite/junit/TestifyExtension;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public final fun connectedBot (Ljava/lang/String;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public static synthetic fun connectedBot$default (Llol/simeon/testify/suite/junit/TestifyExtension;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public final fun context ()Llol/simeon/testify/suite/junit/TestifyContext;
+	public fun resolveParameter (Lorg/junit/jupiter/api/extension/ParameterContext;Lorg/junit/jupiter/api/extension/ExtensionContext;)Ljava/lang/Object;
+	public final fun status ()Llol/simeon/testify/core/model/StatusResponse;
+	public fun supportsParameter (Lorg/junit/jupiter/api/extension/ParameterContext;Lorg/junit/jupiter/api/extension/ExtensionContext;)Z
+}
+
+public final class lol/simeon/testify/suite/junit/TestifyExtension$Companion {
+	public final fun server (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;)Llol/simeon/testify/suite/junit/TestifyExtension;
+	public static synthetic fun server$default (Llol/simeon/testify/suite/junit/TestifyExtension$Companion;Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/suite/junit/TestifyExtension;
+}
+
+public abstract interface annotation class lol/simeon/testify/suite/junit/TestifyServer : java/lang/annotation/Annotation {
+	public abstract fun botNamePrefix ()Ljava/lang/String;
+	public abstract fun host ()Ljava/lang/String;
+	public abstract fun port ()I
+	public abstract fun version ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/suite/reporting/JUnitXmlReport {
+	public static final field INSTANCE Llol/simeon/testify/suite/reporting/JUnitXmlReport;
+	public final fun render (Llol/simeon/testify/core/report/SuiteReport;)Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/suite/runner/SuiteRunner {
+	public fun <init> (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;Ljava/io/File;Llol/simeon/testify/client/MinecraftClient;)V
+	public synthetic fun <init> (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;Ljava/io/File;Llol/simeon/testify/client/MinecraftClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun run (Llol/simeon/testify/core/dsl/TestSuite;)Llol/simeon/testify/core/report/SuiteReport;
+}
+

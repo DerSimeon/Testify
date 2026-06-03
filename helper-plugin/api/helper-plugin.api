@@ -1,0 +1,393 @@
+public final class lol/simeon/testify/helper/api/HelperCapability : java/lang/Enum {
+	public static final field CONSOLE_COMMANDS Llol/simeon/testify/helper/api/HelperCapability;
+	public static final field Companion Llol/simeon/testify/helper/api/HelperCapability$Companion;
+	public static final field EVENT_CAPTURE Llol/simeon/testify/helper/api/HelperCapability;
+	public static final field FOLIA_SCHEDULER Llol/simeon/testify/helper/api/HelperCapability;
+	public static final field INVENTORY_SNAPSHOT Llol/simeon/testify/helper/api/HelperCapability;
+	public static final field PERMISSION_SNAPSHOT Llol/simeon/testify/helper/api/HelperCapability;
+	public static final field PLUGIN_MESSAGES Llol/simeon/testify/helper/api/HelperCapability;
+	public static final field PROXY_ROUTING Llol/simeon/testify/helper/api/HelperCapability;
+	public static final field WORLD_FIXTURES Llol/simeon/testify/helper/api/HelperCapability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperCapability;
+	public static fun values ()[Llol/simeon/testify/helper/api/HelperCapability;
+}
+
+public final class lol/simeon/testify/helper/api/HelperCapability$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/HelperEvent {
+	public static final field Companion Llol/simeon/testify/helper/api/HelperEvent$Companion;
+	public fun <init> (Llol/simeon/testify/helper/api/HelperEventType;Ljava/lang/String;Ljava/lang/String;JLjava/util/Map;)V
+	public synthetic fun <init> (Llol/simeon/testify/helper/api/HelperEventType;Ljava/lang/String;Ljava/lang/String;JLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Llol/simeon/testify/helper/api/HelperEventType;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()Ljava/util/Map;
+	public final fun copy (Llol/simeon/testify/helper/api/HelperEventType;Ljava/lang/String;Ljava/lang/String;JLjava/util/Map;)Llol/simeon/testify/helper/api/HelperEvent;
+	public static synthetic fun copy$default (Llol/simeon/testify/helper/api/HelperEvent;Llol/simeon/testify/helper/api/HelperEventType;Ljava/lang/String;Ljava/lang/String;JLjava/util/Map;ILjava/lang/Object;)Llol/simeon/testify/helper/api/HelperEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttributes ()Ljava/util/Map;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getSubject ()Ljava/lang/String;
+	public final fun getTimestampMillis ()J
+	public final fun getType ()Llol/simeon/testify/helper/api/HelperEventType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class lol/simeon/testify/helper/api/HelperEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llol/simeon/testify/helper/api/HelperEvent$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llol/simeon/testify/helper/api/HelperEvent;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llol/simeon/testify/helper/api/HelperEvent;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/HelperEvent$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/HelperEventType : java/lang/Enum {
+	public static final field BLOCK_CHANGE Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field CHAT Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field COMMAND Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field Companion Llol/simeon/testify/helper/api/HelperEventType$Companion;
+	public static final field ENTITY_INTERACT Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field INVENTORY_CHANGE Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field LOG Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field PERMISSION_CHANGE Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field PLAYER_JOIN Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field PLAYER_QUIT Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field PLUGIN_MESSAGE Llol/simeon/testify/helper/api/HelperEventType;
+	public static final field PROXY_ROUTE Llol/simeon/testify/helper/api/HelperEventType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperEventType;
+	public static fun values ()[Llol/simeon/testify/helper/api/HelperEventType;
+}
+
+public final class lol/simeon/testify/helper/api/HelperEventType$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/HelperRequest {
+	public static final field Companion Llol/simeon/testify/helper/api/HelperRequest$Companion;
+	public static final field HELPER_PROTOCOL_VERSION I
+	public fun <init> (Llol/simeon/testify/helper/api/HelperRequestType;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)V
+	public synthetic fun <init> (Llol/simeon/testify/helper/api/HelperRequestType;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Llol/simeon/testify/helper/api/HelperRequestType;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()I
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Llol/simeon/testify/helper/api/HelperRequestType;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)Llol/simeon/testify/helper/api/HelperRequest;
+	public static synthetic fun copy$default (Llol/simeon/testify/helper/api/HelperRequest;Llol/simeon/testify/helper/api/HelperRequestType;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/helper/api/HelperRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPayload ()Ljava/lang/String;
+	public final fun getProtocolVersion ()I
+	public final fun getSubject ()Ljava/lang/String;
+	public final fun getToken ()Ljava/lang/String;
+	public final fun getType ()Llol/simeon/testify/helper/api/HelperRequestType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class lol/simeon/testify/helper/api/HelperRequest$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llol/simeon/testify/helper/api/HelperRequest$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llol/simeon/testify/helper/api/HelperRequest;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llol/simeon/testify/helper/api/HelperRequest;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/HelperRequest$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/HelperRequestType : java/lang/Enum {
+	public static final field Companion Llol/simeon/testify/helper/api/HelperRequestType$Companion;
+	public static final field DISPATCH_CONSOLE_COMMAND Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field GET_PLAYER_SNAPSHOT Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field GRANT_PERMISSION Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field LIST_EVENTS Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field PING Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field RECORD_EVENT Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field RESET Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field REVOKE_PERMISSION Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field SET_PLAYER_SNAPSHOT Llol/simeon/testify/helper/api/HelperRequestType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperRequestType;
+	public static fun values ()[Llol/simeon/testify/helper/api/HelperRequestType;
+}
+
+public final class lol/simeon/testify/helper/api/HelperRequestType$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/HelperResponse {
+	public static final field Companion Llol/simeon/testify/helper/api/HelperResponse$Companion;
+	public fun <init> (ZLjava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (ZLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (ZLjava/lang/String;Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperResponse;
+	public static synthetic fun copy$default (Llol/simeon/testify/helper/api/HelperResponse;ZLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/helper/api/HelperResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPayload ()Ljava/lang/String;
+	public final fun getSuccess ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class lol/simeon/testify/helper/api/HelperResponse$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llol/simeon/testify/helper/api/HelperResponse$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llol/simeon/testify/helper/api/HelperResponse;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llol/simeon/testify/helper/api/HelperResponse;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/HelperResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/InventorySnapshot {
+	public static final field Companion Llol/simeon/testify/helper/api/InventorySnapshot$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun copy (Ljava/util/Map;)Llol/simeon/testify/helper/api/InventorySnapshot;
+	public static synthetic fun copy$default (Llol/simeon/testify/helper/api/InventorySnapshot;Ljava/util/Map;ILjava/lang/Object;)Llol/simeon/testify/helper/api/InventorySnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getItems ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class lol/simeon/testify/helper/api/InventorySnapshot$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llol/simeon/testify/helper/api/InventorySnapshot$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llol/simeon/testify/helper/api/InventorySnapshot;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llol/simeon/testify/helper/api/InventorySnapshot;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/InventorySnapshot$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/ItemSnapshot {
+	public static final field Companion Llol/simeon/testify/helper/api/ItemSnapshot$Companion;
+	public fun <init> (Ljava/lang/String;ILjava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;ILjava/lang/String;Ljava/util/List;)Llol/simeon/testify/helper/api/ItemSnapshot;
+	public static synthetic fun copy$default (Llol/simeon/testify/helper/api/ItemSnapshot;Ljava/lang/String;ILjava/lang/String;Ljava/util/List;ILjava/lang/Object;)Llol/simeon/testify/helper/api/ItemSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()I
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getLore ()Ljava/util/List;
+	public final fun getMaterial ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class lol/simeon/testify/helper/api/ItemSnapshot$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llol/simeon/testify/helper/api/ItemSnapshot$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llol/simeon/testify/helper/api/ItemSnapshot;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llol/simeon/testify/helper/api/ItemSnapshot;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/ItemSnapshot$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/LocationSnapshot {
+	public static final field Companion Llol/simeon/testify/helper/api/LocationSnapshot$Companion;
+	public fun <init> (Ljava/lang/String;DDDFF)V
+	public synthetic fun <init> (Ljava/lang/String;DDDFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()F
+	public final fun component6 ()F
+	public final fun copy (Ljava/lang/String;DDDFF)Llol/simeon/testify/helper/api/LocationSnapshot;
+	public static synthetic fun copy$default (Llol/simeon/testify/helper/api/LocationSnapshot;Ljava/lang/String;DDDFFILjava/lang/Object;)Llol/simeon/testify/helper/api/LocationSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPitch ()F
+	public final fun getWorld ()Ljava/lang/String;
+	public final fun getX ()D
+	public final fun getY ()D
+	public final fun getYaw ()F
+	public final fun getZ ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class lol/simeon/testify/helper/api/LocationSnapshot$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llol/simeon/testify/helper/api/LocationSnapshot$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llol/simeon/testify/helper/api/LocationSnapshot;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llol/simeon/testify/helper/api/LocationSnapshot;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/LocationSnapshot$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/PlayerSnapshot {
+	public static final field Companion Llol/simeon/testify/helper/api/PlayerSnapshot$Companion;
+	public fun <init> (Ljava/util/UUID;Ljava/lang/String;Llol/simeon/testify/helper/api/LocationSnapshot;Llol/simeon/testify/helper/api/InventorySnapshot;Ljava/util/Set;Z)V
+	public synthetic fun <init> (Ljava/util/UUID;Ljava/lang/String;Llol/simeon/testify/helper/api/LocationSnapshot;Llol/simeon/testify/helper/api/InventorySnapshot;Ljava/util/Set;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/UUID;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Llol/simeon/testify/helper/api/LocationSnapshot;
+	public final fun component4 ()Llol/simeon/testify/helper/api/InventorySnapshot;
+	public final fun component5 ()Ljava/util/Set;
+	public final fun component6 ()Z
+	public final fun copy (Ljava/util/UUID;Ljava/lang/String;Llol/simeon/testify/helper/api/LocationSnapshot;Llol/simeon/testify/helper/api/InventorySnapshot;Ljava/util/Set;Z)Llol/simeon/testify/helper/api/PlayerSnapshot;
+	public static synthetic fun copy$default (Llol/simeon/testify/helper/api/PlayerSnapshot;Ljava/util/UUID;Ljava/lang/String;Llol/simeon/testify/helper/api/LocationSnapshot;Llol/simeon/testify/helper/api/InventorySnapshot;Ljava/util/Set;ZILjava/lang/Object;)Llol/simeon/testify/helper/api/PlayerSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInventory ()Llol/simeon/testify/helper/api/InventorySnapshot;
+	public final fun getLocation ()Llol/simeon/testify/helper/api/LocationSnapshot;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOp ()Z
+	public final fun getPermissions ()Ljava/util/Set;
+	public final fun getUuid ()Ljava/util/UUID;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class lol/simeon/testify/helper/api/PlayerSnapshot$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llol/simeon/testify/helper/api/PlayerSnapshot$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llol/simeon/testify/helper/api/PlayerSnapshot;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llol/simeon/testify/helper/api/PlayerSnapshot;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/PlayerSnapshot$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/WorldFixture {
+	public static final field Companion Llol/simeon/testify/helper/api/WorldFixture$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;)Llol/simeon/testify/helper/api/WorldFixture;
+	public static synthetic fun copy$default (Llol/simeon/testify/helper/api/WorldFixture;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/helper/api/WorldFixture;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGenerator ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSeed ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class lol/simeon/testify/helper/api/WorldFixture$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Llol/simeon/testify/helper/api/WorldFixture$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Llol/simeon/testify/helper/api/WorldFixture;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Llol/simeon/testify/helper/api/WorldFixture;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class lol/simeon/testify/helper/api/WorldFixture$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class lol/simeon/testify/helper/backend/HelperBackend {
+	public abstract fun dispatchConsoleCommand (Ljava/lang/String;)V
+	public abstract fun events ()Ljava/util/List;
+	public abstract fun getCapabilities ()Ljava/util/Set;
+	public abstract fun grantPermission (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun player (Ljava/lang/String;)Llol/simeon/testify/helper/api/PlayerSnapshot;
+	public abstract fun record (Llol/simeon/testify/helper/api/HelperEvent;)V
+	public abstract fun reset ()V
+	public abstract fun revokePermission (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun setPlayer (Llol/simeon/testify/helper/api/PlayerSnapshot;)V
+}
+
+public final class lol/simeon/testify/helper/backend/InMemoryHelperBackend : lol/simeon/testify/helper/backend/HelperBackend {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun dispatchConsoleCommand (Ljava/lang/String;)V
+	public fun events ()Ljava/util/List;
+	public fun getCapabilities ()Ljava/util/Set;
+	public fun grantPermission (Ljava/lang/String;Ljava/lang/String;)V
+	public fun player (Ljava/lang/String;)Llol/simeon/testify/helper/api/PlayerSnapshot;
+	public fun record (Llol/simeon/testify/helper/api/HelperEvent;)V
+	public fun reset ()V
+	public fun revokePermission (Ljava/lang/String;Ljava/lang/String;)V
+	public fun setPlayer (Llol/simeon/testify/helper/api/PlayerSnapshot;)V
+}
+
+public final class lol/simeon/testify/helper/paper/TestifyHelperPlugin : org/bukkit/plugin/java/JavaPlugin {
+	public fun <init> ()V
+	public fun onDisable ()V
+	public fun onEnable ()V
+}
+
+public final class lol/simeon/testify/helper/session/HelperJson {
+	public static final field INSTANCE Llol/simeon/testify/helper/session/HelperJson;
+	public final fun getFormat ()Lkotlinx/serialization/json/Json;
+}
+
+public final class lol/simeon/testify/helper/session/HelperSession {
+	public static final field Companion Llol/simeon/testify/helper/session/HelperSession$Companion;
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Llol/simeon/testify/helper/backend/HelperBackend;)V
+	public final fun dispatchConsoleCommand (Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperResponse;
+	public final fun events ()Ljava/util/List;
+	public final fun execute (Llol/simeon/testify/helper/api/HelperRequest;)Llol/simeon/testify/helper/api/HelperResponse;
+	public final fun grantPermission (Ljava/lang/String;Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperResponse;
+	public final fun player (Ljava/lang/String;)Llol/simeon/testify/helper/api/PlayerSnapshot;
+	public final fun revokePermission (Ljava/lang/String;Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperResponse;
+}
+
+public final class lol/simeon/testify/helper/session/HelperSession$Companion {
+	public final fun remote (Ljava/lang/String;ILjava/lang/String;)Llol/simeon/testify/helper/session/HelperSession;
+	public final fun remoteFrom (Ljava/nio/file/Path;Ljava/time/Duration;)Llol/simeon/testify/helper/session/HelperSession;
+	public static synthetic fun remoteFrom$default (Llol/simeon/testify/helper/session/HelperSession$Companion;Ljava/nio/file/Path;Ljava/time/Duration;ILjava/lang/Object;)Llol/simeon/testify/helper/session/HelperSession;
+}
+

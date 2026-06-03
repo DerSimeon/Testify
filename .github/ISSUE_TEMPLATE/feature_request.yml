@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a Testify capability.
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What plugin testing workflow should this unlock?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - JUnit API
+        - Managed server harness
+        - Helper plugin
+        - Protocol bot
+        - Documentation
+        - Samples
+        - Other
+    validations:
+      required: true

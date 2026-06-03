@@ -1,0 +1,13 @@
+name: TestifyRewardSample
+main: lol.simeon.testify.samples.paper.RewardPlugin
+version: 1.0.0
+api-version: '1.21'
+description: Sample Paper plugin tested with Testify.
+commands:
+  reward:
+    description: Grants a test reward to the player.
+    usage: /reward
+permissions:
+  testify.reward:
+    description: Allows the player to claim the sample reward.
+    default: false

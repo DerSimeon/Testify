@@ -1,0 +1,26 @@
+# Testify Samples
+
+These sample projects show the intended JUnit-first developer experience. They are standalone on purpose: real plugin projects bring their own Paper, Purpur, Folia, or Velocity build setup and server artifact choices.
+
+Before running a sample, publish Testify locally from the repository root:
+
+```bash
+./gradlew publishToMavenLocal
+```
+
+Then run the Paper command sample:
+
+```bash
+./gradlew -p samples/paper-command-plugin testClasses
+./gradlew -p samples/paper-command-plugin test -Ptestify.realTests=true
+```
+
+The real test starts managed Paper `1.21.11`, installs the sample plugin plus the Testify helper plugin, connects a bot, runs `/reward`, checks chat, and verifies the inventory through the helper channel.
+
+## Sample Status
+
+- `paper-command-plugin`: production sample.
+- `permissions-plugin`: production assertion shape sample.
+- `inventory-gui-plugin`: preview until full inventory/window protocol support lands.
+- `folia-safe-plugin`: preview Folia scheduler shape.
+- `velocity-proxy-plugin`: preview Velocity topology shape.

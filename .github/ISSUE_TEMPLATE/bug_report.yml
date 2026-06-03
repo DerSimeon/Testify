@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a problem with Testify.
+labels:
+  - bug
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened?
+    validations:
+      required: true
+  - type: input
+    id: testify-version
+    attributes:
+      label: Testify version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: server-platform
+    attributes:
+      label: Server platform and version
+      placeholder: Paper 1.21.11
+    validations:
+      required: true
+  - type: textarea
+    id: artifacts
+    attributes:
+      label: Relevant artifacts
+      description: Paste the important parts of server.log, helper-events.jsonl, or failure.txt.

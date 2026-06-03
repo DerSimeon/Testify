@@ -1,0 +1,5 @@
+name: TestifyHelper
+main: lol.simeon.testify.helper.paper.TestifyHelperPlugin
+version: 1.0.0
+api-version: '1.21'
+description: Local-only helper plugin for Testify managed Minecraft plugin tests.

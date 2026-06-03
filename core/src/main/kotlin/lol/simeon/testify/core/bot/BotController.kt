@@ -1,0 +1,98 @@
+package lol.simeon.testify.core.bot
+
+import java.time.Duration
+import lol.simeon.testify.core.model.BlockFace
+import lol.simeon.testify.core.model.BlockPosition
+import lol.simeon.testify.core.model.BotLocation
+import lol.simeon.testify.core.model.BotProfile
+import lol.simeon.testify.core.model.DisconnectReason
+import lol.simeon.testify.core.model.Hand
+import lol.simeon.testify.core.model.MinecraftVersion
+import lol.simeon.testify.core.model.PlayerInfo
+import lol.simeon.testify.core.model.ServerAddress
+
+/**
+ * Common control surface for a protocol bot connected to a Minecraft server.
+ *
+ * Test code normally obtains bots from `TestifyContext.connectBot(...)` and then uses these
+ * methods to send player-like chat, commands, movement, and interaction packets.
+ */
+public interface BotController : AutoCloseable {
+    /** The offline-mode profile used by this bot. */
+    public val profile: BotProfile
+
+    /** Server address the bot targets. */
+    public val address: ServerAddress
+
+    /** Protocol version used for this bot connection. */
+    public val version: MinecraftVersion
+
+    /** Players observed from status samples or tab-list packets. */
+    public val connectedPlayers: List<PlayerInfo>
+
+    /** Last structured disconnect reason observed by the bot, if any. */
+    public val lastDisconnectReason: DisconnectReason?
+
+    /** True after the bot has received the play login packet and before it disconnects. */
+    public val isConnected: Boolean
+
+    /** Last client-side position and orientation tracked by the bot. */
+    public val location: BotLocation
+
+    /** Currently selected hotbar slot, from 0 to 8. */
+    public val selectedHotbarSlot: Int
+
+    /** Chronological transcript of commands, chat, movement, and server messages. */
+    public val transcript: BotTranscript
+
+    /** Opens the socket and reaches the play login packet using offline/local authentication. */
+    public fun connect(): Unit
+
+    /** Closes the connection and records [reason] in the bot transcript. */
+    public fun disconnect(reason: String = "Test complete"): Unit
+
+    /** Waits for a server-side disconnect and returns the observed reason, if one arrived. */
+    public fun awaitDisconnect(timeout: Duration = Duration.ofSeconds(10)): DisconnectReason?
+
+    /** Waits until the bot has received the play login packet. */
+    public fun awaitConnected(timeout: Duration = Duration.ofSeconds(10)): Boolean
+
+    /** Sends a normal player chat message. */
+    public fun chat(message: String): Unit
+
+    /** Sends a player command, with or without a leading slash. */
+    public fun command(command: String): Unit
+
+    /** Moves the bot forward for the requested number of server ticks. */
+    public fun walkForward(ticks: Int = 1): Unit
+
+    /** Moves the bot backward for the requested number of server ticks. */
+    public fun walkBackward(ticks: Int = 1): Unit
+
+    /** Strafes the bot left for the requested number of server ticks. */
+    public fun strafeLeft(ticks: Int = 1): Unit
+
+    /** Strafes the bot right for the requested number of server ticks. */
+    public fun strafeRight(ticks: Int = 1): Unit
+
+    /** Emits a simple jump movement sequence. */
+    public fun jump(): Unit
+
+    /** Starts or stops sneaking. */
+    public fun setSneaking(enabled: Boolean): Unit
+
+    /** Rotates the bot view. */
+    public fun look(yaw: Float, pitch: Float): Unit
+
+    /** Selects a hotbar slot from 0 to 8. */
+    public fun selectHotbarSlot(slot: Int): Unit
+
+    /** Uses the currently held item. */
+    public fun useHeldItem(hand: Hand = Hand.MAIN): Unit
+
+    /** Interacts with a block face using the selected hand. */
+    public fun interactBlock(position: BlockPosition, face: BlockFace = BlockFace.UP, hand: Hand = Hand.MAIN): Unit
+
+    /** Interacts with an entity id using the selected hand. */
+    public fun interactEntity(entityId: Int, hand: Hand = Hand.MAIN, sneaking: Boolean = false): Unit
+}

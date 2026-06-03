@@ -1,0 +1,38 @@
+package lol.simeon.testify.junit
+
+import lol.simeon.testify.harness.lifecycle.ServerLifecycle
+import lol.simeon.testify.harness.platform.TestifyPlatform
+import org.junit.jupiter.api.extension.ExtendWith
+
+/**
+ * Registers the Testify JUnit extension and describes the server fixture for a test class or method.
+ *
+ * Managed Paper is the default. Use [lifecycle] `EXTERNAL` when pointing tests at an already-running
+ * offline-mode server.
+ */
+@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+@ExtendWith(TestifyExtension::class)
+@Suppress("LongParameterList")
+public annotation class TestifyServer(
+    public val lifecycle: ServerLifecycle = ServerLifecycle.MANAGED,
+    public val platform: TestifyPlatform = TestifyPlatform.PAPER,
+    public val host: String = "127.0.0.1",
+    public val port: Int = 0,
+    public val version: String = "1.21.11",
+    public val plugins: Array<String> = [],
+    public val serverJar: String = "",
+    public val downloadServer: Boolean = true,
+    public val serverBuild: String = "latest",
+    public val userAgent: String = "Testify/1.0.0",
+    public val helperPlugin: Boolean = true,
+    public val runOnce: Boolean = false,
+    public val workDir: String = "",
+    public val minRam: String = "512M",
+    public val maxRam: String = "1G",
+    public val aikarFlags: Boolean = true,
+    public val javaArgs: Array<String> = [],
+    public val resetActions: Array<ResetAction> = [],
+    public val botNamePrefix: String = "Testify",
+    public val reportDir: String = "build/testify-artifacts",
+)

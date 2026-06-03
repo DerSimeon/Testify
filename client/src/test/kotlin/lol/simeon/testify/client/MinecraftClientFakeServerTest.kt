@@ -1,0 +1,632 @@
+package lol.simeon.testify.client
+
+import java.net.Socket
+import java.nio.charset.StandardCharsets
+import java.time.Duration
+import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import lol.simeon.testify.core.bot.BotEventType
+import lol.simeon.testify.core.model.BlockFace
+import lol.simeon.testify.core.model.BlockPosition
+import lol.simeon.testify.core.model.BotLocation
+import lol.simeon.testify.core.model.BotProfile
+import lol.simeon.testify.core.model.Hand
+import lol.simeon.testify.core.model.MinecraftVersion
+import lol.simeon.testify.core.model.ServerAddress
+import lol.simeon.testify.protocol.codec.PacketReader
+import lol.simeon.testify.protocol.exception.ServerDisconnectException
+import lol.simeon.testify.protocol.exception.UnsupportedOnlineModeException
+import lol.simeon.testify.protocol.registry.ConfigurationPackets
+import lol.simeon.testify.protocol.registry.LoginPackets
+import lol.simeon.testify.protocol.registry.ProtocolRegistry
+import lol.simeon.testify.protocol.registry.StatusPackets
+import lol.simeon.testify.protocol.status.NEXT_STATE_LOGIN
+import lol.simeon.testify.protocol.status.NEXT_STATE_STATUS
+import lol.simeon.testify.protocol.transport.PacketTransport
+
+class MinecraftClientFakeServerTest {
+    @Test
+    fun `status reads motd version and players`() {
+        FakeMinecraftServer(::handleStatusConnection).use { server ->
+            val response = MinecraftClient().status(server.address, MinecraftVersion.V1_21_11)
+
+            assertEquals("1.21.11", response.version.name)
+            assertEquals("Test server", response.description)
+            assertEquals(1, response.players.online)
+        }
+    }
+
+    @Test
+    fun `bot reports login disconnect reason`() {
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            { socket -> handleLoginDisconnect(socket, "Maintenance") },
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("TestBot"))
+
+            val failure = assertFailsWith<ServerDisconnectException> { bot.connect() }
+
+            assertEquals("Maintenance", failure.reason.message)
+            assertEquals("Maintenance", bot.lastDisconnectReason?.message)
+        }
+    }
+
+    @Test
+    fun `bot rejects online mode encryption requests`() {
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            ::handleOnlineModeRequest,
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("OfflineBot"))
+
+            assertFailsWith<UnsupportedOnlineModeException> { bot.connect() }
+        }
+    }
+
+    @Test
+    fun `bot ignores configuration packets that reuse login encryption id`() {
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            ::handleConfigurationPacketWithLoginEncryptionId,
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("ConfigBot"))
+
+            bot.connect()
+
+            assertEquals(null, bot.lastDisconnectReason)
+            bot.close()
+        }
+    }
+
+    @Test
+    fun `bot answers configuration keepalive ping and known packs`() {
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            ::handleConfigurationNegotiation,
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("ConfigBot"))
+
+            bot.connect()
+
+            assertEquals(null, bot.lastDisconnectReason)
+            bot.close()
+        }
+    }
+
+    @Test
+    fun `bot connects and sends player command packet`() {
+        val command = AtomicReference<String>()
+        val commandSeen = CountDownLatch(1)
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            { socket -> handleLoginSuccessAndCommand(socket, command, commandSeen) },
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("CmdBot"))
+
+            bot.connect()
+            assertTrue(bot.awaitConnected(Duration.ofMillis(50)))
+            assertTrue(bot.isConnected)
+            bot.command("plugins")
+
+            assertEquals(true, commandSeen.await(5, TimeUnit.SECONDS))
+            assertEquals("plugins", command.get())
+            bot.disconnect()
+            assertEquals(false, bot.isConnected)
+        }
+    }
+
+    @Test
+    fun `bot records received chat in transcript`() {
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            ::handleLoginSuccessAndChat,
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("ChatBot"))
+
+            bot.connect()
+
+            assertTrue(waitUntilTranscriptContains(bot, "Reward granted"))
+            assertEquals(listOf("Reward granted"), bot.transcript.messages(BotEventType.CHAT_RECEIVED))
+            bot.close()
+        }
+    }
+
+    @Test
+    fun `bot records binary system chat in transcript`() {
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            ::handleLoginSuccessAndBinaryChat,
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("BinaryChatBot"))
+
+            bot.connect()
+
+            assertTrue(waitUntilTranscriptContains(bot, "You received a warning"))
+            assertEquals(listOf("You received a warning"), bot.transcript.messages(BotEventType.CHAT_RECEIVED))
+            bot.close()
+        }
+    }
+
+    @Test
+    fun `bot records play disconnect reason`() {
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            ::handleLoginSuccessAndPlayDisconnect,
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("KickBot"))
+
+            bot.connect()
+
+            val disconnect = bot.awaitDisconnect(Duration.ofSeconds(5))
+            assertEquals("Restarting", disconnect?.message)
+        }
+    }
+
+    @Test
+    fun `bot records binary play disconnect reason`() {
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            ::handleLoginSuccessAndBinaryPlayDisconnect,
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("BinaryKickBot"))
+
+            bot.connect()
+
+            val disconnect = bot.awaitDisconnect(Duration.ofSeconds(5))
+            assertEquals("You were kicked", disconnect?.message)
+        }
+    }
+
+    @Test
+    fun `bot applies player position synchronization and accepts teleport`() {
+        val teleportAccepted = AtomicReference<Int>()
+        val teleportSeen = CountDownLatch(1)
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            { socket -> handleLoginSuccessAndTeleport(socket, teleportAccepted, teleportSeen) },
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("MoveBot"))
+
+            bot.connect()
+
+            assertEquals(true, teleportSeen.await(5, TimeUnit.SECONDS))
+            assertEquals(TELEPORT_ID, teleportAccepted.get())
+            assertLocation(bot.location, x = 10.0, y = 64.0, z = -5.0)
+            assertEquals(180f, bot.location.yaw)
+            assertEquals(15f, bot.location.pitch)
+            assertTrue(bot.transcript.containsMessage(BotEventType.PACKET_RECEIVED, "position_sync"))
+            assertTrue(waitUntilTranscriptContains(bot, BotEventType.MOVEMENT_SENT, "accept_teleportation"))
+
+            bot.close()
+        }
+    }
+
+    @Test
+    fun `bot sends chat movement and interaction packets`() {
+        val packetIds = AtomicReference<List<Int>>()
+        val chatMessage = AtomicReference<String>()
+        val movements = AtomicReference<List<BotLocation>>()
+        val rotation = AtomicReference<BotLocation>()
+        val packetsSeen = CountDownLatch(1)
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            { socket ->
+                handleLoginSuccessAndActions(socket, packetIds, chatMessage, movements, rotation, packetsSeen)
+            },
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("ActionBot"))
+
+            bot.connect()
+            bot.chat("hello from bot")
+            bot.walkForward(ticks = 2)
+            bot.walkBackward()
+            bot.strafeLeft()
+            bot.strafeRight(ticks = 3)
+            bot.jump()
+            bot.setSneaking(true)
+            bot.setSneaking(false)
+            bot.look(yaw = 90f, pitch = 20f)
+            bot.selectHotbarSlot(2)
+            bot.useHeldItem(Hand.OFF)
+            bot.interactBlock(BlockPosition(3, 64, 5), BlockFace.NORTH, Hand.MAIN)
+            bot.interactEntity(entityId = 42, hand = Hand.MAIN, sneaking = true)
+
+            assertEquals(true, packetsSeen.await(5, TimeUnit.SECONDS))
+            assertEquals("hello from bot", chatMessage.get())
+            assertEquals(expectedActionPacketIds(), packetIds.get())
+            assertMovementSequence(movements.get())
+            assertLocation(bot.location, x = 0.43, y = 0.0, z = 0.215)
+            assertEquals(90f, bot.location.yaw)
+            assertEquals(20f, bot.location.pitch)
+            assertEquals(BotLocation(yaw = 90f, pitch = 20f), rotation.get())
+            assertEquals(2, bot.selectedHotbarSlot)
+            assertEquals(1, bot.connectedPlayers.size)
+
+            bot.close()
+        }
+    }
+
+    private fun handleStatusConnection(socket: Socket) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            val handshake = transport.readFrame()
+            assertEquals(StatusPackets.HANDSHAKE_SERVERBOUND, handshake.id)
+            val reader = handshake.reader()
+            reader.readVarInt()
+            reader.readString()
+            reader.readShort()
+            assertEquals(NEXT_STATE_STATUS, reader.readVarInt())
+            assertEquals(StatusPackets.STATUS_REQUEST_SERVERBOUND, transport.readFrame().id)
+            transport.writeFrame(StatusPackets.STATUS_RESPONSE_CLIENTBOUND) {
+                writeString(
+                    """
+                    {
+                      "version":{"name":"1.21.11","protocol":774},
+                      "players":{"max":20,"online":1,"sample":[{"name":"Player","id":"${UUID.randomUUID()}"}]},
+                      "description":{"text":"Test server"}
+                    }
+                    """.trimIndent(),
+                )
+            }
+            val ping = transport.readFrame()
+            assertEquals(StatusPackets.PING_REQUEST_SERVERBOUND, ping.id)
+            transport.writeFrame(StatusPackets.PONG_RESPONSE_CLIENTBOUND) {
+                writeLong(ping.reader().readLong())
+            }
+        }
+    }
+
+    private fun handleLoginDisconnect(socket: Socket, reason: String) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            readLoginStart(transport)
+            transport.writeFrame(LoginPackets.DISCONNECT_CLIENTBOUND) {
+                writeString("""{"text":"$reason"}""")
+            }
+        }
+    }
+
+    private fun handleOnlineModeRequest(socket: Socket) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            readLoginStart(transport)
+            transport.writeFrame(LoginPackets.ENCRYPTION_REQUEST_CLIENTBOUND)
+        }
+    }
+
+    private fun handleConfigurationPacketWithLoginEncryptionId(socket: Socket) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            readLoginStart(transport)
+            transport.writeFrame(LoginPackets.LOGIN_SUCCESS_CLIENTBOUND) {
+                writeUuid(UUID.randomUUID())
+                writeString("ConfigBot")
+                writeVarInt(0)
+            }
+            assertEquals(LoginPackets.LOGIN_ACKNOWLEDGED_SERVERBOUND, transport.readFrame().id)
+            assertEquals(ConfigurationPackets.CLIENT_INFORMATION_SERVERBOUND, transport.readFrame().id)
+            transport.writeFrame(LoginPackets.ENCRYPTION_REQUEST_CLIENTBOUND)
+            transport.writeFrame(ConfigurationPackets.FINISH_CONFIGURATION_CLIENTBOUND)
+            assertEquals(ConfigurationPackets.FINISH_CONFIGURATION_SERVERBOUND, transport.readFrame().id)
+            writePlayLogin(transport)
+            assertPlayerLoaded(transport)
+        }
+    }
+
+    private fun handleConfigurationNegotiation(socket: Socket) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            readLoginStart(transport)
+            transport.writeFrame(LoginPackets.LOGIN_SUCCESS_CLIENTBOUND) {
+                writeUuid(UUID.randomUUID())
+                writeString("ConfigBot")
+                writeVarInt(0)
+            }
+            assertEquals(LoginPackets.LOGIN_ACKNOWLEDGED_SERVERBOUND, transport.readFrame().id)
+            assertEquals(ConfigurationPackets.CLIENT_INFORMATION_SERVERBOUND, transport.readFrame().id)
+            transport.writeFrame(ConfigurationPackets.KEEP_ALIVE_CLIENTBOUND) {
+                writeLong(CONFIGURATION_KEEP_ALIVE_ID)
+            }
+            val keepAlive = transport.readFrame()
+            assertEquals(ConfigurationPackets.KEEP_ALIVE_SERVERBOUND, keepAlive.id)
+            assertEquals(CONFIGURATION_KEEP_ALIVE_ID, keepAlive.reader().readLong())
+            transport.writeFrame(ConfigurationPackets.SELECT_KNOWN_PACKS_CLIENTBOUND, ::writeKnownPackSelection)
+            val selectedPacks = transport.readFrame()
+            assertEquals(ConfigurationPackets.SELECT_KNOWN_PACKS_SERVERBOUND, selectedPacks.id)
+            assertKnownPackSelection(selectedPacks)
+            transport.writeFrame(ConfigurationPackets.FINISH_CONFIGURATION_CLIENTBOUND)
+            assertEquals(ConfigurationPackets.FINISH_CONFIGURATION_SERVERBOUND, transport.readFrame().id)
+            writePlayLogin(transport)
+            assertPlayerLoaded(transport)
+        }
+    }
+
+    private fun handleLoginSuccessAndCommand(
+        socket: Socket,
+        command: AtomicReference<String>,
+        commandSeen: CountDownLatch,
+    ) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            readLoginStart(transport)
+            transport.writeFrame(LoginPackets.LOGIN_SUCCESS_CLIENTBOUND) {
+                writeUuid(UUID.randomUUID())
+                writeString("CmdBot")
+                writeVarInt(0)
+            }
+            assertEquals(LoginPackets.LOGIN_ACKNOWLEDGED_SERVERBOUND, transport.readFrame().id)
+            assertEquals(ConfigurationPackets.CLIENT_INFORMATION_SERVERBOUND, transport.readFrame().id)
+            transport.writeFrame(ConfigurationPackets.FINISH_CONFIGURATION_CLIENTBOUND)
+            assertEquals(ConfigurationPackets.FINISH_CONFIGURATION_SERVERBOUND, transport.readFrame().id)
+            writePlayLogin(transport)
+            assertPlayerLoaded(transport)
+            val commandFrame = transport.readFrame()
+            command.set(PacketReader(commandFrame.data).readString())
+            commandSeen.countDown()
+        }
+    }
+
+    private fun handleLoginSuccessAndChat(socket: Socket) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "ChatBot")
+            transport.writeFrame(ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play.systemChatClientbound) {
+                writeString("""{"text":"Reward granted"}""")
+            }
+            TimeUnit.MILLISECONDS.sleep(100)
+        }
+    }
+
+    private fun handleLoginSuccessAndBinaryChat(socket: Socket) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "BinaryChatBot")
+            transport.writeFrame(ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play.systemChatClientbound) {
+                writeBytes(binaryStringComponent("You received a warning"))
+                writeBoolean(false)
+            }
+            TimeUnit.MILLISECONDS.sleep(100)
+        }
+    }
+
+    private fun handleLoginSuccessAndPlayDisconnect(socket: Socket) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "KickBot")
+            transport.writeFrame(ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play.disconnectClientbound) {
+                writeString("""{"text":"Restarting"}""")
+            }
+            TimeUnit.MILLISECONDS.sleep(100)
+        }
+    }
+
+    private fun handleLoginSuccessAndBinaryPlayDisconnect(socket: Socket) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "BinaryKickBot")
+            transport.writeFrame(ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play.disconnectClientbound) {
+                writeBytes(binaryStringComponent("You were kicked"))
+            }
+            TimeUnit.MILLISECONDS.sleep(100)
+        }
+    }
+
+    private fun handleLoginSuccessAndTeleport(
+        socket: Socket,
+        teleportAccepted: AtomicReference<Int>,
+        teleportSeen: CountDownLatch,
+    ) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "MoveBot")
+            val play = ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play
+            transport.writeFrame(play.playerPositionClientbound) {
+                writeVarInt(TELEPORT_ID)
+                writeDouble(10.0)
+                writeDouble(64.0)
+                writeDouble(-5.0)
+                writeDouble(0.0)
+                writeDouble(0.0)
+                writeDouble(0.0)
+                writeFloat(180f)
+                writeFloat(15f)
+                writeVarInt(0)
+            }
+            val ack = transport.readFrame()
+            assertEquals(play.acceptTeleportationServerbound, ack.id)
+            teleportAccepted.set(ack.reader().readVarInt())
+            teleportSeen.countDown()
+            TimeUnit.MILLISECONDS.sleep(100)
+        }
+    }
+
+    private fun handleLoginSuccessAndActions(
+        socket: Socket,
+        packetIds: AtomicReference<List<Int>>,
+        chatMessage: AtomicReference<String>,
+        movements: AtomicReference<List<BotLocation>>,
+        rotation: AtomicReference<BotLocation>,
+        packetsSeen: CountDownLatch,
+    ) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "ActionBot")
+            val play = ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play
+            val frames = List(ACTION_PACKET_COUNT) { transport.readFrame() }
+            chatMessage.set(PacketReader(frames.first().data).readString())
+            packetIds.set(frames.map { frame -> frame.id })
+            movements.set(
+                frames
+                    .filter { frame -> frame.id == play.playerPositionServerbound }
+                    .map(::readMovement),
+            )
+            rotation.set(readRotation(frames.first { frame -> frame.id == play.playerRotationServerbound }))
+            packetsSeen.countDown()
+        }
+    }
+
+    private fun completeConfiguration(transport: PacketTransport, profileName: String) {
+        readLoginStart(transport)
+        transport.writeFrame(LoginPackets.LOGIN_SUCCESS_CLIENTBOUND) {
+            writeUuid(UUID.randomUUID())
+            writeString(profileName)
+            writeVarInt(0)
+        }
+        assertEquals(LoginPackets.LOGIN_ACKNOWLEDGED_SERVERBOUND, transport.readFrame().id)
+        assertEquals(ConfigurationPackets.CLIENT_INFORMATION_SERVERBOUND, transport.readFrame().id)
+        transport.writeFrame(ConfigurationPackets.FINISH_CONFIGURATION_CLIENTBOUND)
+        assertEquals(ConfigurationPackets.FINISH_CONFIGURATION_SERVERBOUND, transport.readFrame().id)
+        writePlayLogin(transport)
+        assertPlayerLoaded(transport)
+    }
+
+    private fun readLoginStart(transport: PacketTransport) {
+        val handshake = transport.readFrame()
+        assertEquals(StatusPackets.HANDSHAKE_SERVERBOUND, handshake.id)
+        val reader = handshake.reader()
+        reader.readVarInt()
+        reader.readString()
+        reader.readShort()
+        assertEquals(NEXT_STATE_LOGIN, reader.readVarInt())
+        val login = transport.readFrame()
+        assertEquals(LoginPackets.LOGIN_START_SERVERBOUND, login.id)
+        val loginReader = login.reader()
+        assertNotNull(loginReader.readString())
+        assertNotNull(loginReader.readUuid())
+    }
+
+    private fun expectedActionPacketIds(): List<Int> {
+        val play = ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play
+        return listOf(
+            play.chatMessageServerbound,
+            play.playerPositionServerbound,
+            play.playerPositionServerbound,
+            play.playerPositionServerbound,
+            play.playerPositionServerbound,
+            play.playerPositionServerbound,
+            play.playerPositionServerbound,
+            play.playerCommandServerbound,
+            play.playerCommandServerbound,
+            play.playerRotationServerbound,
+            play.setHeldItemServerbound,
+            play.useItemServerbound,
+            play.useItemOnServerbound,
+            play.interactServerbound,
+        )
+    }
+
+    private fun readMovement(frame: lol.simeon.testify.protocol.transport.PacketFrame): BotLocation {
+        val reader = frame.reader()
+        return BotLocation(
+            x = reader.readDouble(),
+            y = reader.readDouble(),
+            z = reader.readDouble(),
+            onGround = reader.readByte() and ON_GROUND_FLAG == ON_GROUND_FLAG,
+        )
+    }
+
+    private fun readRotation(frame: lol.simeon.testify.protocol.transport.PacketFrame): BotLocation {
+        val reader = frame.reader()
+        return BotLocation(
+            yaw = reader.readFloat(),
+            pitch = reader.readFloat(),
+            onGround = reader.readByte() and ON_GROUND_FLAG == ON_GROUND_FLAG,
+        )
+    }
+
+    private fun assertMovementSequence(actual: List<BotLocation>) {
+        assertEquals(6, actual.size)
+        assertLocation(actual[0], x = 0.0, y = 0.0, z = 0.43)
+        assertLocation(actual[1], x = 0.0, y = 0.0, z = 0.215)
+        assertLocation(actual[2], x = -0.215, y = 0.0, z = 0.215)
+        assertLocation(actual[3], x = 0.43, y = 0.0, z = 0.215)
+        assertLocation(actual[4], x = 0.43, y = 0.42, z = 0.215, onGround = false)
+        assertLocation(actual[5], x = 0.43, y = 0.0, z = 0.215)
+    }
+
+    private fun assertLocation(
+        actual: BotLocation,
+        x: Double,
+        y: Double,
+        z: Double,
+        onGround: Boolean = true,
+    ) {
+        assertEquals(x, actual.x, MOVEMENT_TOLERANCE)
+        assertEquals(y, actual.y, MOVEMENT_TOLERANCE)
+        assertEquals(z, actual.z, MOVEMENT_TOLERANCE)
+        assertEquals(onGround, actual.onGround)
+    }
+
+    private fun waitUntilTranscriptContains(
+        bot: lol.simeon.testify.client.bot.MinecraftBot,
+        fragment: String,
+    ): Boolean =
+        waitUntilTranscriptContains(bot, BotEventType.CHAT_RECEIVED, fragment)
+
+    private fun waitUntilTranscriptContains(
+        bot: lol.simeon.testify.client.bot.MinecraftBot,
+        type: BotEventType,
+        fragment: String,
+    ): Boolean {
+        val deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos()
+        while (System.nanoTime() < deadline) {
+            if (bot.transcript.containsMessage(type, fragment)) {
+                return true
+            }
+            TimeUnit.MILLISECONDS.sleep(10)
+        }
+        return false
+    }
+
+    private fun writeKnownPackSelection(writer: lol.simeon.testify.protocol.codec.PacketWriter) {
+        writer.writeVarInt(1)
+        writer.writeString("minecraft")
+        writer.writeString("core")
+        writer.writeString("1.21.11")
+    }
+
+    private fun assertKnownPackSelection(frame: lol.simeon.testify.protocol.transport.PacketFrame) {
+        val reader = frame.reader()
+        assertEquals(1, reader.readVarInt())
+        assertEquals("minecraft", reader.readString())
+        assertEquals("core", reader.readString())
+        assertEquals("1.21.11", reader.readString())
+    }
+
+    private fun assertPlayerLoaded(transport: PacketTransport) {
+        val play = ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play
+        assertEquals(play.playerLoadedServerbound, transport.readFrame().id)
+    }
+
+    private fun writePlayLogin(transport: PacketTransport) {
+        val play = ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play
+        transport.writeFrame(play.loginClientbound)
+    }
+
+    private fun binaryStringComponent(text: String): ByteArray {
+        val payload = text.toByteArray(StandardCharsets.UTF_8)
+        require(payload.size <= UShort.MAX_VALUE.toInt()) { "Binary test component is too large." }
+        return byteArrayOf(
+            TAG_STRING,
+            (payload.size ushr BYTE_BITS).toByte(),
+            payload.size.toByte(),
+        ) + payload
+    }
+
+    private companion object {
+        private const val ACTION_PACKET_COUNT = 14
+        private const val BYTE_BITS = 8
+        private const val CONFIGURATION_KEEP_ALIVE_ID = 42L
+        private const val ON_GROUND_FLAG = 0x01
+        private const val TAG_STRING: Byte = 8
+        private const val TELEPORT_ID = 37
+        private const val MOVEMENT_TOLERANCE = 0.000_001
+    }
+}

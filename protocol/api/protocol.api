@@ -1,0 +1,271 @@
+public final class lol/simeon/testify/protocol/codec/PacketReader {
+	public fun <init> ([B)V
+	public final fun getRemaining ()I
+	public final fun readBoolean ()Z
+	public final fun readByte ()I
+	public final fun readBytes (I)[B
+	public final fun readDouble ()D
+	public final fun readFloat ()F
+	public final fun readInt ()I
+	public final fun readLong ()J
+	public final fun readRemainingBytes ()[B
+	public final fun readShort ()I
+	public final fun readString (I)Ljava/lang/String;
+	public static synthetic fun readString$default (Llol/simeon/testify/protocol/codec/PacketReader;IILjava/lang/Object;)Ljava/lang/String;
+	public final fun readUuid ()Ljava/util/UUID;
+	public final fun readVarInt ()I
+	public final fun readVarLong ()J
+}
+
+public final class lol/simeon/testify/protocol/codec/PacketWriter {
+	public static final field Companion Llol/simeon/testify/protocol/codec/PacketWriter$Companion;
+	public fun <init> ()V
+	public final fun toByteArray ()[B
+	public final fun writeBoolean (Z)V
+	public final fun writeByte (I)V
+	public final fun writeBytes ([B)V
+	public final fun writeDouble (D)V
+	public final fun writeFloat (F)V
+	public final fun writeInt (I)V
+	public final fun writeLong (J)V
+	public final fun writePosition (Llol/simeon/testify/core/model/BlockPosition;)V
+	public final fun writeShort (I)V
+	public final fun writeString (Ljava/lang/String;)V
+	public final fun writeUuid (Ljava/util/UUID;)V
+	public final fun writeVarInt (I)V
+	public final fun writeVarLong (J)V
+}
+
+public final class lol/simeon/testify/protocol/codec/PacketWriter$Companion {
+	public final fun packet (ILkotlin/jvm/functions/Function1;)[B
+	public static synthetic fun packet$default (Llol/simeon/testify/protocol/codec/PacketWriter$Companion;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)[B
+}
+
+public class lol/simeon/testify/protocol/exception/ProtocolException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class lol/simeon/testify/protocol/exception/ServerDisconnectException : lol/simeon/testify/protocol/exception/ProtocolException {
+	public fun <init> (Llol/simeon/testify/core/model/DisconnectReason;)V
+	public final fun getReason ()Llol/simeon/testify/core/model/DisconnectReason;
+}
+
+public final class lol/simeon/testify/protocol/exception/UnsupportedOnlineModeException : lol/simeon/testify/protocol/exception/ProtocolException {
+	public fun <init> ()V
+}
+
+public final class lol/simeon/testify/protocol/nbt/BinaryTagReader {
+	public fun <init> ([B)V
+	public final fun readRootTag ()Ljava/lang/Object;
+}
+
+public final class lol/simeon/testify/protocol/registry/ConfigurationPackets {
+	public static final field CLIENT_INFORMATION_SERVERBOUND I
+	public static final field CUSTOM_PAYLOAD_CLIENTBOUND I
+	public static final field CUSTOM_PAYLOAD_SERVERBOUND I
+	public static final field DISCONNECT_CLIENTBOUND I
+	public static final field FINISH_CONFIGURATION_CLIENTBOUND I
+	public static final field FINISH_CONFIGURATION_SERVERBOUND I
+	public static final field INSTANCE Llol/simeon/testify/protocol/registry/ConfigurationPackets;
+	public static final field KEEP_ALIVE_CLIENTBOUND I
+	public static final field KEEP_ALIVE_SERVERBOUND I
+	public static final field PING_CLIENTBOUND I
+	public static final field PONG_SERVERBOUND I
+	public static final field RESOURCE_PACK_SERVERBOUND I
+	public static final field SELECT_KNOWN_PACKS_CLIENTBOUND I
+	public static final field SELECT_KNOWN_PACKS_SERVERBOUND I
+}
+
+public final class lol/simeon/testify/protocol/registry/LoginPackets {
+	public static final field DISCONNECT_CLIENTBOUND I
+	public static final field ENCRYPTION_REQUEST_CLIENTBOUND I
+	public static final field INSTANCE Llol/simeon/testify/protocol/registry/LoginPackets;
+	public static final field LOGIN_ACKNOWLEDGED_SERVERBOUND I
+	public static final field LOGIN_PLUGIN_REQUEST_CLIENTBOUND I
+	public static final field LOGIN_PLUGIN_RESPONSE_SERVERBOUND I
+	public static final field LOGIN_START_SERVERBOUND I
+	public static final field LOGIN_SUCCESS_CLIENTBOUND I
+	public static final field SET_COMPRESSION_CLIENTBOUND I
+}
+
+public final class lol/simeon/testify/protocol/registry/PlayPackets {
+	public static final field Companion Llol/simeon/testify/protocol/registry/PlayPackets$Companion;
+	public fun <init> (IIIIIIIIIIIIIIIIIIIIIII)V
+	public final fun component1 ()I
+	public final fun component10 ()I
+	public final fun component11 ()I
+	public final fun component12 ()I
+	public final fun component13 ()I
+	public final fun component14 ()I
+	public final fun component15 ()I
+	public final fun component16 ()I
+	public final fun component17 ()I
+	public final fun component18 ()I
+	public final fun component19 ()I
+	public final fun component2 ()I
+	public final fun component20 ()I
+	public final fun component21 ()I
+	public final fun component22 ()I
+	public final fun component23 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun component8 ()I
+	public final fun component9 ()I
+	public final fun copy (IIIIIIIIIIIIIIIIIIIIIII)Llol/simeon/testify/protocol/registry/PlayPackets;
+	public static synthetic fun copy$default (Llol/simeon/testify/protocol/registry/PlayPackets;IIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Object;)Llol/simeon/testify/protocol/registry/PlayPackets;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAcceptTeleportationServerbound ()I
+	public final fun getChatCommandServerbound ()I
+	public final fun getChatMessageServerbound ()I
+	public final fun getDisconnectClientbound ()I
+	public final fun getDisguisedChatClientbound ()I
+	public final fun getInteractServerbound ()I
+	public final fun getKeepAliveClientbound ()I
+	public final fun getKeepAliveServerbound ()I
+	public final fun getLoginClientbound ()I
+	public final fun getPingClientbound ()I
+	public final fun getPlayerChatClientbound ()I
+	public final fun getPlayerCommandServerbound ()I
+	public final fun getPlayerInfoUpdateClientbound ()I
+	public final fun getPlayerLoadedServerbound ()I
+	public final fun getPlayerPositionClientbound ()I
+	public final fun getPlayerPositionRotationServerbound ()I
+	public final fun getPlayerPositionServerbound ()I
+	public final fun getPlayerRotationServerbound ()I
+	public final fun getPongServerbound ()I
+	public final fun getSetHeldItemServerbound ()I
+	public final fun getSystemChatClientbound ()I
+	public final fun getUseItemOnServerbound ()I
+	public final fun getUseItemServerbound ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/protocol/registry/PlayPackets$Companion {
+	public final fun forVersion (Llol/simeon/testify/core/model/MinecraftVersion;)Llol/simeon/testify/protocol/registry/PlayPackets;
+}
+
+public final class lol/simeon/testify/protocol/registry/ProtocolRegistry {
+	public static final field Companion Llol/simeon/testify/protocol/registry/ProtocolRegistry$Companion;
+	public fun <init> (Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/protocol/registry/StatusPackets;Llol/simeon/testify/protocol/registry/LoginPackets;Llol/simeon/testify/protocol/registry/ConfigurationPackets;Llol/simeon/testify/protocol/registry/PlayPackets;)V
+	public synthetic fun <init> (Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/protocol/registry/StatusPackets;Llol/simeon/testify/protocol/registry/LoginPackets;Llol/simeon/testify/protocol/registry/ConfigurationPackets;Llol/simeon/testify/protocol/registry/PlayPackets;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public final fun component2 ()Llol/simeon/testify/protocol/registry/StatusPackets;
+	public final fun component3 ()Llol/simeon/testify/protocol/registry/LoginPackets;
+	public final fun component4 ()Llol/simeon/testify/protocol/registry/ConfigurationPackets;
+	public final fun component5 ()Llol/simeon/testify/protocol/registry/PlayPackets;
+	public final fun copy (Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/protocol/registry/StatusPackets;Llol/simeon/testify/protocol/registry/LoginPackets;Llol/simeon/testify/protocol/registry/ConfigurationPackets;Llol/simeon/testify/protocol/registry/PlayPackets;)Llol/simeon/testify/protocol/registry/ProtocolRegistry;
+	public static synthetic fun copy$default (Llol/simeon/testify/protocol/registry/ProtocolRegistry;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/protocol/registry/StatusPackets;Llol/simeon/testify/protocol/registry/LoginPackets;Llol/simeon/testify/protocol/registry/ConfigurationPackets;Llol/simeon/testify/protocol/registry/PlayPackets;ILjava/lang/Object;)Llol/simeon/testify/protocol/registry/ProtocolRegistry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfiguration ()Llol/simeon/testify/protocol/registry/ConfigurationPackets;
+	public final fun getLogin ()Llol/simeon/testify/protocol/registry/LoginPackets;
+	public final fun getPlay ()Llol/simeon/testify/protocol/registry/PlayPackets;
+	public final fun getStatus ()Llol/simeon/testify/protocol/registry/StatusPackets;
+	public final fun getVersion ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/protocol/registry/ProtocolRegistry$Companion {
+	public final fun forVersion (Llol/simeon/testify/core/model/MinecraftVersion;)Llol/simeon/testify/protocol/registry/ProtocolRegistry;
+}
+
+public final class lol/simeon/testify/protocol/registry/ProtocolState : java/lang/Enum {
+	public static final field CONFIGURATION Llol/simeon/testify/protocol/registry/ProtocolState;
+	public static final field HANDSHAKE Llol/simeon/testify/protocol/registry/ProtocolState;
+	public static final field LOGIN Llol/simeon/testify/protocol/registry/ProtocolState;
+	public static final field PLAY Llol/simeon/testify/protocol/registry/ProtocolState;
+	public static final field STATUS Llol/simeon/testify/protocol/registry/ProtocolState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llol/simeon/testify/protocol/registry/ProtocolState;
+	public static fun values ()[Llol/simeon/testify/protocol/registry/ProtocolState;
+}
+
+public final class lol/simeon/testify/protocol/registry/StatusPackets {
+	public static final field HANDSHAKE_SERVERBOUND I
+	public static final field INSTANCE Llol/simeon/testify/protocol/registry/StatusPackets;
+	public static final field PING_REQUEST_SERVERBOUND I
+	public static final field PONG_RESPONSE_CLIENTBOUND I
+	public static final field STATUS_REQUEST_SERVERBOUND I
+	public static final field STATUS_RESPONSE_CLIENTBOUND I
+}
+
+public final class lol/simeon/testify/protocol/status/StatusClient {
+	public fun <init> ()V
+	public fun <init> (II)V
+	public synthetic fun <init> (IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun ping (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;)Llol/simeon/testify/core/model/StatusResponse;
+}
+
+public final class lol/simeon/testify/protocol/status/StatusClientKt {
+	public static final field NEXT_STATE_LOGIN I
+	public static final field NEXT_STATE_STATUS I
+	public static final fun writeHandshake (Llol/simeon/testify/protocol/transport/PacketTransport;Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;I)V
+}
+
+public final class lol/simeon/testify/protocol/status/StatusParser {
+	public static final field INSTANCE Llol/simeon/testify/protocol/status/StatusParser;
+	public final fun parse (Ljava/lang/String;)Llol/simeon/testify/core/model/StatusResponse;
+}
+
+public final class lol/simeon/testify/protocol/text/BinaryTagTextComponentParser {
+	public static final field INSTANCE Llol/simeon/testify/protocol/text/BinaryTagTextComponentParser;
+	public final fun toPlainText ([B)Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/protocol/text/DisconnectParser {
+	public static final field INSTANCE Llol/simeon/testify/protocol/text/DisconnectParser;
+	public final fun parse (Llol/simeon/testify/protocol/codec/PacketReader;)Llol/simeon/testify/core/model/DisconnectReason;
+	public final fun parse ([B)Llol/simeon/testify/core/model/DisconnectReason;
+	public final fun parseRaw (Ljava/lang/String;)Llol/simeon/testify/core/model/DisconnectReason;
+}
+
+public final class lol/simeon/testify/protocol/text/TextComponentDecoder {
+	public static final field INSTANCE Llol/simeon/testify/protocol/text/TextComponentDecoder;
+	public final fun toPlainText ([B)Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/protocol/text/TextComponentParser {
+	public static final field INSTANCE Llol/simeon/testify/protocol/text/TextComponentParser;
+	public final fun toPlainText (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/protocol/transport/PacketFrame {
+	public fun <init> (I[B)V
+	public final fun component1 ()I
+	public final fun component2 ()[B
+	public final fun copy (I[B)Llol/simeon/testify/protocol/transport/PacketFrame;
+	public static synthetic fun copy$default (Llol/simeon/testify/protocol/transport/PacketFrame;I[BILjava/lang/Object;)Llol/simeon/testify/protocol/transport/PacketFrame;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()[B
+	public final fun getId ()I
+	public fun hashCode ()I
+	public final fun reader ()Llol/simeon/testify/protocol/codec/PacketReader;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/protocol/transport/PacketTransport {
+	public static final field Companion Llol/simeon/testify/protocol/transport/PacketTransport$Companion;
+	public static final field NO_COMPRESSION I
+	public fun <init> (Ljava/io/InputStream;Ljava/io/OutputStream;)V
+	public final fun getCompressionThreshold ()I
+	public final fun readFrame ()Llol/simeon/testify/protocol/transport/PacketFrame;
+	public final fun setCompressionThreshold (I)V
+	public final fun writeFrame (ILkotlin/jvm/functions/Function1;)V
+	public static synthetic fun writeFrame$default (Llol/simeon/testify/protocol/transport/PacketTransport;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun writePayload ([B)V
+}
+
+public final class lol/simeon/testify/protocol/transport/PacketTransport$Companion {
+}
+
+public final class lol/simeon/testify/protocol/transport/PacketTransportKt {
+	public static final fun frameBytes (ILkotlin/jvm/functions/Function1;)[B
+	public static synthetic fun frameBytes$default (ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)[B
+	public static final fun readVarIntFrom (Ljava/io/InputStream;)I
+}
+

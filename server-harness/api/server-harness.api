@@ -1,0 +1,227 @@
+public final class lol/simeon/testify/harness/ServerHarness {
+	public fun <init> ()V
+	public fun <init> (Llol/simeon/testify/harness/artifact/ServerArtifactResolver;)V
+	public synthetic fun <init> (Llol/simeon/testify/harness/artifact/ServerArtifactResolver;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun external (Llol/simeon/testify/harness/config/ExternalServerConfig;Ljava/nio/file/Path;)Llol/simeon/testify/harness/server/ManagedServer;
+	public static synthetic fun external$default (Llol/simeon/testify/harness/ServerHarness;Llol/simeon/testify/harness/config/ExternalServerConfig;Ljava/nio/file/Path;ILjava/lang/Object;)Llol/simeon/testify/harness/server/ManagedServer;
+	public final fun startManaged (Llol/simeon/testify/harness/config/ManagedServerConfig;)Llol/simeon/testify/harness/server/ManagedServer;
+}
+
+public abstract interface class lol/simeon/testify/harness/artifact/ServerArtifactResolver {
+	public abstract fun resolve (Llol/simeon/testify/harness/config/ManagedServerConfig;)Ljava/nio/file/Path;
+}
+
+public final class lol/simeon/testify/harness/artifact/TestArtifacts {
+	public fun <init> (Ljava/nio/file/Path;)V
+	public final fun append (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getRoot ()Ljava/nio/file/Path;
+	public final fun path (Ljava/lang/String;)Ljava/nio/file/Path;
+}
+
+public final class lol/simeon/testify/harness/config/ExternalServerConfig {
+	public fun <init> (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/harness/platform/TestifyPlatform;)V
+	public synthetic fun <init> (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/harness/platform/TestifyPlatform;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Llol/simeon/testify/core/model/ServerAddress;
+	public final fun component2 ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public final fun component3 ()Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public final fun copy (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/harness/platform/TestifyPlatform;)Llol/simeon/testify/harness/config/ExternalServerConfig;
+	public static synthetic fun copy$default (Llol/simeon/testify/harness/config/ExternalServerConfig;Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/harness/platform/TestifyPlatform;ILjava/lang/Object;)Llol/simeon/testify/harness/config/ExternalServerConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Llol/simeon/testify/core/model/ServerAddress;
+	public final fun getPlatform ()Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public final fun getVersion ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/harness/config/ManagedServerConfig {
+	public fun <init> ()V
+	public fun <init> (Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/harness/config/ServerNetworkConfig;Llol/simeon/testify/harness/config/ServerArtifactsConfig;Ljava/util/List;Llol/simeon/testify/harness/config/ServerLaunchConfig;Llol/simeon/testify/harness/config/ServerPropertiesConfig;Z)V
+	public synthetic fun <init> (Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/harness/config/ServerNetworkConfig;Llol/simeon/testify/harness/config/ServerArtifactsConfig;Ljava/util/List;Llol/simeon/testify/harness/config/ServerLaunchConfig;Llol/simeon/testify/harness/config/ServerPropertiesConfig;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public final fun component2 ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public final fun component3 ()Llol/simeon/testify/harness/config/ServerNetworkConfig;
+	public final fun component4 ()Llol/simeon/testify/harness/config/ServerArtifactsConfig;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Llol/simeon/testify/harness/config/ServerLaunchConfig;
+	public final fun component7 ()Llol/simeon/testify/harness/config/ServerPropertiesConfig;
+	public final fun component8 ()Z
+	public final fun copy (Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/harness/config/ServerNetworkConfig;Llol/simeon/testify/harness/config/ServerArtifactsConfig;Ljava/util/List;Llol/simeon/testify/harness/config/ServerLaunchConfig;Llol/simeon/testify/harness/config/ServerPropertiesConfig;Z)Llol/simeon/testify/harness/config/ManagedServerConfig;
+	public static synthetic fun copy$default (Llol/simeon/testify/harness/config/ManagedServerConfig;Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/harness/config/ServerNetworkConfig;Llol/simeon/testify/harness/config/ServerArtifactsConfig;Ljava/util/List;Llol/simeon/testify/harness/config/ServerLaunchConfig;Llol/simeon/testify/harness/config/ServerPropertiesConfig;ZILjava/lang/Object;)Llol/simeon/testify/harness/config/ManagedServerConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArtifacts ()Llol/simeon/testify/harness/config/ServerArtifactsConfig;
+	public final fun getHelperPluginEnabled ()Z
+	public final fun getLaunch ()Llol/simeon/testify/harness/config/ServerLaunchConfig;
+	public final fun getNetwork ()Llol/simeon/testify/harness/config/ServerNetworkConfig;
+	public final fun getPlatform ()Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public final fun getPlugins ()Ljava/util/List;
+	public final fun getProperties ()Llol/simeon/testify/harness/config/ServerPropertiesConfig;
+	public final fun getVersion ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/harness/config/ServerArtifactsConfig {
+	public fun <init> ()V
+	public fun <init> (Ljava/nio/file/Path;Ljava/net/URI;Llol/simeon/testify/harness/config/ServerDownloadConfig;Ljava/nio/file/Path;Ljava/nio/file/Path;Ljava/nio/file/Path;)V
+	public synthetic fun <init> (Ljava/nio/file/Path;Ljava/net/URI;Llol/simeon/testify/harness/config/ServerDownloadConfig;Ljava/nio/file/Path;Ljava/nio/file/Path;Ljava/nio/file/Path;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/nio/file/Path;
+	public final fun component2 ()Ljava/net/URI;
+	public final fun component3 ()Llol/simeon/testify/harness/config/ServerDownloadConfig;
+	public final fun component4 ()Ljava/nio/file/Path;
+	public final fun component5 ()Ljava/nio/file/Path;
+	public final fun component6 ()Ljava/nio/file/Path;
+	public final fun copy (Ljava/nio/file/Path;Ljava/net/URI;Llol/simeon/testify/harness/config/ServerDownloadConfig;Ljava/nio/file/Path;Ljava/nio/file/Path;Ljava/nio/file/Path;)Llol/simeon/testify/harness/config/ServerArtifactsConfig;
+	public static synthetic fun copy$default (Llol/simeon/testify/harness/config/ServerArtifactsConfig;Ljava/nio/file/Path;Ljava/net/URI;Llol/simeon/testify/harness/config/ServerDownloadConfig;Ljava/nio/file/Path;Ljava/nio/file/Path;Ljava/nio/file/Path;ILjava/lang/Object;)Llol/simeon/testify/harness/config/ServerArtifactsConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArtifactDirectory ()Ljava/nio/file/Path;
+	public final fun getCacheDirectory ()Ljava/nio/file/Path;
+	public final fun getDownload ()Llol/simeon/testify/harness/config/ServerDownloadConfig;
+	public final fun getDownloadUrl ()Ljava/net/URI;
+	public final fun getServerJar ()Ljava/nio/file/Path;
+	public final fun getWorkDirectory ()Ljava/nio/file/Path;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/harness/config/ServerDownloadConfig {
+	public static final field Companion Llol/simeon/testify/harness/config/ServerDownloadConfig$Companion;
+	public static final field DEFAULT_CHANNEL Ljava/lang/String;
+	public static final field DEFAULT_USER_AGENT Ljava/lang/String;
+	public static final field LATEST_BUILD Ljava/lang/String;
+	public fun <init> ()V
+	public fun <init> (ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/net/URI;Ljava/net/URI;)V
+	public synthetic fun <init> (ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/net/URI;Ljava/net/URI;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/net/URI;
+	public final fun component6 ()Ljava/net/URI;
+	public final fun copy (ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/net/URI;Ljava/net/URI;)Llol/simeon/testify/harness/config/ServerDownloadConfig;
+	public static synthetic fun copy$default (Llol/simeon/testify/harness/config/ServerDownloadConfig;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/net/URI;Ljava/net/URI;ILjava/lang/Object;)Llol/simeon/testify/harness/config/ServerDownloadConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBuild ()Ljava/lang/String;
+	public final fun getChannel ()Ljava/lang/String;
+	public final fun getEnabled ()Z
+	public final fun getLatestBuildRequested ()Z
+	public final fun getPaperBaseUrl ()Ljava/net/URI;
+	public final fun getPurpurBaseUrl ()Ljava/net/URI;
+	public final fun getUserAgent ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/harness/config/ServerDownloadConfig$Companion {
+}
+
+public final class lol/simeon/testify/harness/config/ServerLaunchConfig {
+	public static final field Companion Llol/simeon/testify/harness/config/ServerLaunchConfig$Companion;
+	public static final field DEFAULT_MAXIMUM_HEAP Ljava/lang/String;
+	public static final field DEFAULT_MINIMUM_HEAP Ljava/lang/String;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/time/Duration;Ljava/time/Duration;Lkotlin/text/Regex;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/time/Duration;Ljava/time/Duration;Lkotlin/text/Regex;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/time/Duration;
+	public final fun component5 ()Ljava/time/Duration;
+	public final fun component6 ()Lkotlin/text/Regex;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/time/Duration;Ljava/time/Duration;Lkotlin/text/Regex;)Llol/simeon/testify/harness/config/ServerLaunchConfig;
+	public static synthetic fun copy$default (Llol/simeon/testify/harness/config/ServerLaunchConfig;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/time/Duration;Ljava/time/Duration;Lkotlin/text/Regex;ILjava/lang/Object;)Llol/simeon/testify/harness/config/ServerLaunchConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getJavaArguments ()Ljava/util/List;
+	public final fun getJavaExecutable ()Ljava/lang/String;
+	public final fun getReadinessPattern ()Lkotlin/text/Regex;
+	public final fun getServerArguments ()Ljava/util/List;
+	public final fun getShutdownTimeout ()Ljava/time/Duration;
+	public final fun getStartupTimeout ()Ljava/time/Duration;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/harness/config/ServerLaunchConfig$Companion {
+	public final fun defaultJavaArguments (Ljava/lang/String;Ljava/lang/String;Z)Ljava/util/List;
+	public static synthetic fun defaultJavaArguments$default (Llol/simeon/testify/harness/config/ServerLaunchConfig$Companion;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class lol/simeon/testify/harness/config/ServerNetworkConfig {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun copy (Ljava/lang/String;I)Llol/simeon/testify/harness/config/ServerNetworkConfig;
+	public static synthetic fun copy$default (Llol/simeon/testify/harness/config/ServerNetworkConfig;Ljava/lang/String;IILjava/lang/Object;)Llol/simeon/testify/harness/config/ServerNetworkConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getPort ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/harness/config/ServerPropertiesConfig {
+	public fun <init> ()V
+	public fun <init> (ZZLjava/util/Map;)V
+	public synthetic fun <init> (ZZLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (ZZLjava/util/Map;)Llol/simeon/testify/harness/config/ServerPropertiesConfig;
+	public static synthetic fun copy$default (Llol/simeon/testify/harness/config/ServerPropertiesConfig;ZZLjava/util/Map;ILjava/lang/Object;)Llol/simeon/testify/harness/config/ServerPropertiesConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEulaAccepted ()Z
+	public final fun getExtraProperties ()Ljava/util/Map;
+	public final fun getOnlineMode ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class lol/simeon/testify/harness/console/ServerConsole {
+	public abstract fun awaitLineContaining (Ljava/lang/String;Ljava/time/Duration;)Ljava/lang/String;
+	public static synthetic fun awaitLineContaining$default (Llol/simeon/testify/harness/console/ServerConsole;Ljava/lang/String;Ljava/time/Duration;ILjava/lang/Object;)Ljava/lang/String;
+	public abstract fun lines ()Ljava/util/List;
+	public abstract fun send (Ljava/lang/String;)V
+}
+
+public final class lol/simeon/testify/harness/console/ServerConsole$DefaultImpls {
+	public static synthetic fun awaitLineContaining$default (Llol/simeon/testify/harness/console/ServerConsole;Ljava/lang/String;Ljava/time/Duration;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/harness/lifecycle/ServerLifecycle : java/lang/Enum {
+	public static final field EXTERNAL Llol/simeon/testify/harness/lifecycle/ServerLifecycle;
+	public static final field MANAGED Llol/simeon/testify/harness/lifecycle/ServerLifecycle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llol/simeon/testify/harness/lifecycle/ServerLifecycle;
+	public static fun values ()[Llol/simeon/testify/harness/lifecycle/ServerLifecycle;
+}
+
+public final class lol/simeon/testify/harness/platform/TestifyPlatform : java/lang/Enum {
+	public static final field EXTERNAL Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public static final field FOLIA Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public static final field PAPER Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public static final field PURPUR Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public static final field SPIGOT Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public static final field VELOCITY Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public static fun values ()[Llol/simeon/testify/harness/platform/TestifyPlatform;
+}
+
+public abstract interface class lol/simeon/testify/harness/server/ManagedServer : java/lang/AutoCloseable {
+	public fun close ()V
+	public abstract fun getAddress ()Llol/simeon/testify/core/model/ServerAddress;
+	public abstract fun getArtifacts ()Llol/simeon/testify/harness/artifact/TestArtifacts;
+	public abstract fun getConsole ()Llol/simeon/testify/harness/console/ServerConsole;
+	public abstract fun getPlatform ()Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public abstract fun getVersion ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public abstract fun getWorkDirectory ()Ljava/nio/file/Path;
+	public abstract fun start ()V
+	public abstract fun stop ()V
+}
+
+public final class lol/simeon/testify/harness/server/ManagedServer$DefaultImpls {
+	public static fun close (Llol/simeon/testify/harness/server/ManagedServer;)V
+}
+

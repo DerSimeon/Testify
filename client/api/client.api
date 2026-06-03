@@ -1,0 +1,41 @@
+public final class lol/simeon/testify/client/MinecraftClient {
+	public fun <init> ()V
+	public fun <init> (Llol/simeon/testify/protocol/status/StatusClient;)V
+	public synthetic fun <init> (Llol/simeon/testify/protocol/status/StatusClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun bot (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/core/model/BotProfile;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public final fun status (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;)Llol/simeon/testify/core/model/StatusResponse;
+}
+
+public final class lol/simeon/testify/client/bot/MinecraftBot : lol/simeon/testify/core/bot/BotController {
+	public fun <init> (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/core/model/BotProfile;Llol/simeon/testify/protocol/status/StatusClient;)V
+	public synthetic fun <init> (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/core/model/BotProfile;Llol/simeon/testify/protocol/status/StatusClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun awaitConnected (Ljava/time/Duration;)Z
+	public fun awaitDisconnect (Ljava/time/Duration;)Llol/simeon/testify/core/model/DisconnectReason;
+	public fun chat (Ljava/lang/String;)V
+	public fun close ()V
+	public fun command (Ljava/lang/String;)V
+	public fun connect ()V
+	public fun disconnect (Ljava/lang/String;)V
+	public fun getAddress ()Llol/simeon/testify/core/model/ServerAddress;
+	public fun getConnectedPlayers ()Ljava/util/List;
+	public fun getLastDisconnectReason ()Llol/simeon/testify/core/model/DisconnectReason;
+	public fun getLocation ()Llol/simeon/testify/core/model/BotLocation;
+	public final fun getObservedStatus ()Llol/simeon/testify/core/model/StatusResponse;
+	public fun getProfile ()Llol/simeon/testify/core/model/BotProfile;
+	public fun getSelectedHotbarSlot ()I
+	public fun getTranscript ()Llol/simeon/testify/core/bot/BotTranscript;
+	public fun getVersion ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public fun interactBlock (Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;Llol/simeon/testify/core/model/Hand;)V
+	public fun interactEntity (ILlol/simeon/testify/core/model/Hand;Z)V
+	public fun isConnected ()Z
+	public fun jump ()V
+	public fun look (FF)V
+	public fun selectHotbarSlot (I)V
+	public fun setSneaking (Z)V
+	public fun strafeLeft (I)V
+	public fun strafeRight (I)V
+	public fun useHeldItem (Llol/simeon/testify/core/model/Hand;)V
+	public fun walkBackward (I)V
+	public fun walkForward (I)V
+}
+
