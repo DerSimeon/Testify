@@ -25,7 +25,10 @@ jobs:
             samples/paper-command-plugin/build/test-results/test/
             samples/paper-command-plugin/build/reports/tests/test/
             samples/paper-command-plugin/build/testify-artifacts/
-            samples/paper-command-plugin/build/testify-server/
+            samples/paper-command-plugin/build/testify-server/**/logs/latest.log
+            samples/paper-command-plugin/build/testify-server/**/server.properties
+            samples/paper-command-plugin/build/testify-server/**/usercache.json
+            samples/paper-command-plugin/build/testify-server/**/plugins/TestifyHelper/helper.properties
           if-no-files-found: ignore
 
   purpur-smoke:

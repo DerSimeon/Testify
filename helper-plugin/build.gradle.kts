@@ -13,7 +13,6 @@ tasks.jar {
     duplicatesStrategy = org.gradle.api.file.DuplicatesStrategy.EXCLUDE
     from({
         configurations.runtimeClasspath.get()
-            .filter { it.isFile }
-            .map { zipTree(it) }
+            .map { dependency -> if (dependency.isDirectory) dependency else zipTree(dependency) }
     })
 }
