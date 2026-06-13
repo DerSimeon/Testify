@@ -35,6 +35,7 @@ import lol.simeon.testify.protocol.transport.PacketFrame
 import lol.simeon.testify.protocol.transport.PacketTransport
 
 @OptIn(TestifyPreview::class)
+@Suppress("TooManyFunctions")
 public class MinecraftBot(
     override val address: ServerAddress,
     override val version: MinecraftVersion,

@@ -179,7 +179,7 @@ subprojects {
                 pom {
                     name.set("Testify ${project.name}")
                     description.set("Minecraft plugin testing utilities for the Testify suite.")
-                    url.set("https://github.com/testify-mc/testify")
+                    url.set("https://github.com/DerSimeon/Testify")
                     licenses {
                         license {
                             name.set("Apache-2.0")
@@ -193,9 +193,9 @@ subprojects {
                         }
                     }
                     scm {
-                        connection.set("scm:git:https://github.com/testify-mc/testify.git")
-                        developerConnection.set("scm:git:ssh://git@github.com/testify-mc/testify.git")
-                        url.set("https://github.com/testify-mc/testify")
+                        connection.set("scm:git:https://github.com/DerSimeon/Testify.git")
+                        developerConnection.set("scm:git:ssh://git@github.com/DerSimeon/Testify.git")
+                        url.set("https://github.com/DerSimeon/Testify")
                     }
                 }
             }
@@ -209,14 +209,17 @@ subprojects {
                         rootProject.layout.buildDirectory.dir("staging-repository")
                             .map { it.asFile.toURI().toString() },
                     )
-                url = uri(releaseUrl.get())
-                credentials {
-                    username = providers.gradleProperty("testify.releaseUsername")
-                        .orElse(providers.environmentVariable("MAVEN_CENTRAL_USERNAME"))
-                        .orNull
-                    password = providers.gradleProperty("testify.releasePassword")
-                        .orElse(providers.environmentVariable("MAVEN_CENTRAL_PASSWORD"))
-                        .orNull
+                val releaseUri = uri(releaseUrl.get())
+                url = releaseUri
+                if (releaseUri.scheme != "file") {
+                    credentials {
+                        username = providers.gradleProperty("testify.releaseUsername")
+                            .orElse(providers.environmentVariable("MAVEN_CENTRAL_USERNAME"))
+                            .orNull
+                        password = providers.gradleProperty("testify.releasePassword")
+                            .orElse(providers.environmentVariable("MAVEN_CENTRAL_PASSWORD"))
+                            .orNull
+                    }
                 }
             }
         }

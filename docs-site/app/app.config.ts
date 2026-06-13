@@ -1,8 +1,8 @@
 export default defineAppConfig({
   github: {
-    owner: 'testify-mc',
-    name: 'testify',
-    url: 'https://github.com/testify-mc/testify',
+    owner: 'DerSimeon',
+    name: 'Testify',
+    url: 'https://github.com/DerSimeon/Testify',
     branch: 'main'
   },
   docus: {
@@ -10,7 +10,7 @@ export default defineAppConfig({
     description: 'Production-grade Minecraft plugin testing for Kotlin and JUnit.',
     image: '/social-card.png',
     socials: {
-      github: 'testify-mc/testify'
+      github: 'DerSimeon/Testify'
     }
   }
 })
