@@ -17,6 +17,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew publishToMavenLocal
       - run: ./gradlew -p samples/paper-command-plugin test -Ptestify.realTests=true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: paper-real-test-artifacts
+          path: |
+            samples/paper-command-plugin/build/test-results/test/
+            samples/paper-command-plugin/build/reports/tests/test/
+            samples/paper-command-plugin/build/testify-artifacts/
+            samples/paper-command-plugin/build/testify-server/
+          if-no-files-found: ignore
 
   purpur-smoke:
     runs-on: ubuntu-latest

@@ -9,10 +9,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import lol.simeon.testify.client.bot.MinecraftBot
+import lol.simeon.testify.core.bot.BotEventType
+import lol.simeon.testify.core.model.BotProfile
+import lol.simeon.testify.core.model.MinecraftVersion
+import lol.simeon.testify.core.model.ServerAddress
 import lol.simeon.testify.helper.api.InventorySnapshot
 import lol.simeon.testify.helper.api.ItemSnapshot
 import lol.simeon.testify.helper.api.LocationSnapshot
 import lol.simeon.testify.helper.api.PlayerSnapshot
+import lol.simeon.testify.helper.api.HelperEvent
+import lol.simeon.testify.helper.api.HelperEventType
 import lol.simeon.testify.helper.api.HelperRequest
 import lol.simeon.testify.helper.api.HelperRequestType
 import lol.simeon.testify.helper.session.HelperJson
@@ -132,5 +139,20 @@ class TestifyContextTest {
         assertFailsWith<AssertionError> {
             context.assertions.playerNearLocation("Missing", LocationSnapshot("world", 0.0, 64.0, 0.0))
         }
+    }
+
+    @Test
+    fun `player visibility diagnostic summarizes helper events and bot transcript`() {
+        val bot = MinecraftBot(ServerAddress("127.0.0.1"), MinecraftVersion.V1_21_11, BotProfile("SlowBot"))
+        bot.transcript.record(BotEventType.PACKET_RECEIVED, "packet 42", packetId = 42)
+
+        val diagnostic = bot.playerVisibilityDiagnostic(
+            listOf(HelperEvent(HelperEventType.COMMAND, "console", "say ready")),
+        )
+
+        assertTrue(diagnostic.contains("Connected=false"))
+        assertTrue(diagnostic.contains("Last disconnect='<none>'"))
+        assertTrue(diagnostic.contains("COMMAND console: say ready"))
+        assertTrue(diagnostic.contains("PACKET_RECEIVED packet=42 'packet 42'"))
     }
 }

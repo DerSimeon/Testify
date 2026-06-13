@@ -464,7 +464,7 @@ public class MinecraftBot(
     private companion object {
         private const val CONNECT_TIMEOUT_MILLIS = 5000
         private const val READ_TIMEOUT_MILLIS = 5000
-        private val DEFAULT_CONNECTED_TIMEOUT: Duration = Duration.ofSeconds(10)
+        private val DEFAULT_CONNECTED_TIMEOUT: Duration = Duration.ofSeconds(30)
         private const val MAX_CHAT_LENGTH = 256
         private const val CHAT_PREVIEW_BYTES = 96
         private const val HEX_RADIX = 16

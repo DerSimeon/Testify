@@ -47,7 +47,7 @@ public class TestifyContext(
     public fun connectBot(name: String = nextBotName()): MinecraftBot =
         bot(name).apply {
             connect()
-            awaitServerVisiblePlayer(profile.name)
+            awaitServerVisiblePlayer(this)
         }
 
     /** Alias for [connectBot] for tests that read more fluently with noun-style setup. */
@@ -103,15 +103,21 @@ public class TestifyContext(
         return HelperSession(InMemoryHelperBackend())
     }
 
-    private fun awaitServerVisiblePlayer(name: String) {
+    private fun awaitServerVisiblePlayer(bot: MinecraftBot) {
         if (config.server.lifecycle != ServerLifecycle.MANAGED ||
             !config.helperPluginEnabled ||
             server.workDirectory == null
         ) {
             return
         }
-        await.until("player '$name' to be online on the managed server", PLAYER_READY_TIMEOUT) {
-            helper.player(name) != null
+        val name = bot.profile.name
+        try {
+            await.until("player '$name' to be online on the managed server", PLAYER_READY_TIMEOUT) {
+                helper.player(name) != null
+            }
+        } catch (failure: AssertionError) {
+            val helperEvents = runCatching { helper.events() }.getOrDefault(emptyList())
+            throw AssertionError("${failure.message} ${bot.playerVisibilityDiagnostic(helperEvents)}", failure)
         }
     }
 
@@ -123,6 +129,27 @@ public class TestifyContext(
     private companion object {
         private const val MAX_BOT_NAME_LENGTH = 16
         private const val HELPER_EVENTS_ARTIFACT = "helper-events.jsonl"
-        private val PLAYER_READY_TIMEOUT: Duration = Duration.ofSeconds(10)
+        private val PLAYER_READY_TIMEOUT: Duration = Duration.ofSeconds(30)
     }
 }
+
+internal fun MinecraftBot.playerVisibilityDiagnostic(helperEvents: List<HelperEvent> = emptyList()): String {
+    val recentEvents = helperEvents.takeLast(RECENT_HELPER_EVENTS).joinToString(
+        separator = "; ",
+        prefix = "[",
+        postfix = "]",
+    ) { event -> "${event.type} ${event.subject}: ${event.message}" }
+    val transcript = transcript.events.takeLast(RECENT_BOT_EVENTS).joinToString(
+        separator = "; ",
+        prefix = "[",
+        postfix = "]",
+    ) { event ->
+        val packet = event.packetId?.let { " packet=$it" }.orEmpty()
+        "${event.type}$packet '${event.message}'"
+    }
+    return "Connected=$isConnected. Last disconnect='${lastDisconnectReason?.message ?: "<none>"}'. " +
+        "Recent helper events=$recentEvents. Recent bot transcript=$transcript."
+}
+
+private const val RECENT_HELPER_EVENTS = 25
+private const val RECENT_BOT_EVENTS = 50

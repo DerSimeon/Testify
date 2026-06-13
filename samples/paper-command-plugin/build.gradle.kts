@@ -31,6 +31,10 @@ tasks.jar {
 tasks.test {
     useJUnitPlatform()
     dependsOn(tasks.jar)
+    testLogging {
+        events("failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
     systemProperty(
         "testify.realTests",
         providers.gradleProperty("testify.realTests")
