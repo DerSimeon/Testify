@@ -3,10 +3,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-01',
   site: {
     name: 'Testify',
-    url: 'https://dersimeon.github.io'
+    url: 'https://testify.simeon.lol'
   },
   llms: {
-    domain: 'https://dersimeon.github.io'
+    domain: 'https://testify.simeon.lol'
   },
   robots: {
     robotsTxt: false
@@ -74,7 +74,7 @@ export default defineNuxtConfig({
     }
   },
   app: {
-    baseURL: '/Testify/',
+    baseURL: '/',
     head: {
       title: 'Testify',
       meta: [
