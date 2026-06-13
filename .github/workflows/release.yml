@@ -19,8 +19,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 20.19.0
-          cache: yarn
-          cache-dependency-path: docs-site/yarn.lock
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew check docs
       - run: corepack enable
