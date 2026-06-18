@@ -17,6 +17,7 @@ import lol.simeon.testify.core.model.ServerAddress
  * Test code normally obtains bots from `TestifyContext.connectBot(...)` and then uses these
  * methods to send player-like chat, commands, movement, and interaction packets.
  */
+@Suppress("TooManyFunctions")
 public interface BotController : AutoCloseable {
     /** The offline-mode profile used by this bot. */
     public val profile: BotProfile
@@ -92,6 +93,21 @@ public interface BotController : AutoCloseable {
 
     /** Interacts with a block face using the selected hand. */
     public fun interactBlock(position: BlockPosition, face: BlockFace = BlockFace.UP, hand: Hand = Hand.MAIN): Unit
+
+    /**
+     * Attempts to place the currently held block against [position] on [face].
+     *
+     * The server applies normal survival/adventure validation, so the bot must be close enough
+     * and holding a placeable item for a real block to appear.
+     */
+    public fun placeBlock(position: BlockPosition, face: BlockFace = BlockFace.UP, hand: Hand = Hand.MAIN): Unit
+
+    /**
+     * Attempts to break the block at [position] by sending start and finish destroy actions.
+     *
+     * The server applies normal game-mode, tool, reach, and protection checks.
+     */
+    public fun breakBlock(position: BlockPosition, face: BlockFace = BlockFace.UP): Unit
 
     /** Interacts with an entity id using the selected hand. */
     public fun interactEntity(entityId: Int, hand: Hand = Hand.MAIN, sneaking: Boolean = false): Unit

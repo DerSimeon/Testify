@@ -9,6 +9,8 @@ public abstract interface class lol/simeon/testify/core/bot/BotController : java
 	public static synthetic fun awaitConnected$default (Llol/simeon/testify/core/bot/BotController;Ljava/time/Duration;ILjava/lang/Object;)Z
 	public abstract fun awaitDisconnect (Ljava/time/Duration;)Llol/simeon/testify/core/model/DisconnectReason;
 	public static synthetic fun awaitDisconnect$default (Llol/simeon/testify/core/bot/BotController;Ljava/time/Duration;ILjava/lang/Object;)Llol/simeon/testify/core/model/DisconnectReason;
+	public abstract fun breakBlock (Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;)V
+	public static synthetic fun breakBlock$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;ILjava/lang/Object;)V
 	public abstract fun chat (Ljava/lang/String;)V
 	public abstract fun command (Ljava/lang/String;)V
 	public abstract fun connect ()V
@@ -29,6 +31,8 @@ public abstract interface class lol/simeon/testify/core/bot/BotController : java
 	public abstract fun isConnected ()Z
 	public abstract fun jump ()V
 	public abstract fun look (FF)V
+	public abstract fun placeBlock (Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;Llol/simeon/testify/core/model/Hand;)V
+	public static synthetic fun placeBlock$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;Llol/simeon/testify/core/model/Hand;ILjava/lang/Object;)V
 	public abstract fun selectHotbarSlot (I)V
 	public abstract fun setSneaking (Z)V
 	public abstract fun strafeLeft (I)V
@@ -46,9 +50,11 @@ public abstract interface class lol/simeon/testify/core/bot/BotController : java
 public final class lol/simeon/testify/core/bot/BotController$DefaultImpls {
 	public static synthetic fun awaitConnected$default (Llol/simeon/testify/core/bot/BotController;Ljava/time/Duration;ILjava/lang/Object;)Z
 	public static synthetic fun awaitDisconnect$default (Llol/simeon/testify/core/bot/BotController;Ljava/time/Duration;ILjava/lang/Object;)Llol/simeon/testify/core/model/DisconnectReason;
+	public static synthetic fun breakBlock$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;ILjava/lang/Object;)V
 	public static synthetic fun disconnect$default (Llol/simeon/testify/core/bot/BotController;Ljava/lang/String;ILjava/lang/Object;)V
 	public static synthetic fun interactBlock$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;Llol/simeon/testify/core/model/Hand;ILjava/lang/Object;)V
 	public static synthetic fun interactEntity$default (Llol/simeon/testify/core/bot/BotController;ILlol/simeon/testify/core/model/Hand;ZILjava/lang/Object;)V
+	public static synthetic fun placeBlock$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;Llol/simeon/testify/core/model/Hand;ILjava/lang/Object;)V
 	public static synthetic fun strafeLeft$default (Llol/simeon/testify/core/bot/BotController;IILjava/lang/Object;)V
 	public static synthetic fun strafeRight$default (Llol/simeon/testify/core/bot/BotController;IILjava/lang/Object;)V
 	public static synthetic fun useHeldItem$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/Hand;ILjava/lang/Object;)V

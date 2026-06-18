@@ -230,6 +230,21 @@ public class MinecraftBot(
 
     override fun interactBlock(position: BlockPosition, face: BlockFace, hand: Hand) {
         transcript.record(BotEventType.ACTION_SENT, "interact_block $position $face ${hand.name.lowercase()}")
+        sendUseItemOn(position, face, hand)
+    }
+
+    override fun placeBlock(position: BlockPosition, face: BlockFace, hand: Hand) {
+        transcript.record(BotEventType.ACTION_SENT, "place_block $position $face ${hand.name.lowercase()}")
+        sendUseItemOn(position, face, hand)
+    }
+
+    override fun breakBlock(position: BlockPosition, face: BlockFace) {
+        transcript.record(BotEventType.ACTION_SENT, "break_block $position $face")
+        sendPlayerAction(START_DESTROY_BLOCK, position, face)
+        sendPlayerAction(STOP_DESTROY_BLOCK, position, face)
+    }
+
+    private fun sendUseItemOn(position: BlockPosition, face: BlockFace, hand: Hand) {
         sendPlayPacket(registry.play.useItemOnServerbound) {
             writeVarInt(hand.protocolId)
             writePosition(position)
@@ -239,6 +254,15 @@ public class MinecraftBot(
             writeFloat(0.5f)
             writeBoolean(false)
             writeBoolean(false)
+            writeVarInt(nextSequence())
+        }
+    }
+
+    private fun sendPlayerAction(action: Int, position: BlockPosition, face: BlockFace) {
+        sendPlayPacket(registry.play.playerActionServerbound) {
+            writeVarInt(action)
+            writePosition(position)
+            writeByte(face.ordinal)
             writeVarInt(nextSequence())
         }
     }
@@ -479,6 +503,8 @@ public class MinecraftBot(
         private const val START_SNEAKING = 0
         private const val STOP_SNEAKING = 1
         private const val INTERACT_TYPE_INTERACT = 0
+        private const val START_DESTROY_BLOCK = 0
+        private const val STOP_DESTROY_BLOCK = 2
         private val HOTBAR_RANGE = 0..8
     }
 }

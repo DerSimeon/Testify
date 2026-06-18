@@ -214,11 +214,20 @@ class MinecraftClientFakeServerTest {
         val chatMessage = AtomicReference<String>()
         val movements = AtomicReference<List<BotLocation>>()
         val rotation = AtomicReference<BotLocation>()
+        val blockActions = AtomicReference<List<BlockAction>>()
         val packetsSeen = CountDownLatch(1)
         FakeMinecraftServer(
             ::handleStatusConnection,
             { socket ->
-                handleLoginSuccessAndActions(socket, packetIds, chatMessage, movements, rotation, packetsSeen)
+                handleLoginSuccessAndActions(
+                    socket,
+                    packetIds,
+                    chatMessage,
+                    movements,
+                    rotation,
+                    blockActions,
+                    packetsSeen,
+                )
             },
         ).use { server ->
             val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("ActionBot"))
@@ -236,6 +245,8 @@ class MinecraftClientFakeServerTest {
             bot.selectHotbarSlot(2)
             bot.useHeldItem(Hand.OFF)
             bot.interactBlock(BlockPosition(3, 64, 5), BlockFace.NORTH, Hand.MAIN)
+            bot.placeBlock(BlockPosition(4, 64, 5), BlockFace.UP, Hand.OFF)
+            bot.breakBlock(BlockPosition(4, 64, 5), BlockFace.UP)
             bot.interactEntity(entityId = 42, hand = Hand.MAIN, sneaking = true)
 
             assertEquals(true, packetsSeen.await(5, TimeUnit.SECONDS))
@@ -246,6 +257,13 @@ class MinecraftClientFakeServerTest {
             assertEquals(90f, bot.location.yaw)
             assertEquals(20f, bot.location.pitch)
             assertEquals(BotLocation(yaw = 90f, pitch = 20f), rotation.get())
+            assertEquals(
+                listOf(
+                    BlockAction(START_DESTROY_BLOCK, BlockPosition(4, 64, 5), BlockFace.UP),
+                    BlockAction(STOP_DESTROY_BLOCK, BlockPosition(4, 64, 5), BlockFace.UP),
+                ),
+                blockActions.get(),
+            )
             assertEquals(2, bot.selectedHotbarSlot)
             assertEquals(1, bot.connectedPlayers.size)
 
@@ -453,6 +471,7 @@ class MinecraftClientFakeServerTest {
         chatMessage: AtomicReference<String>,
         movements: AtomicReference<List<BotLocation>>,
         rotation: AtomicReference<BotLocation>,
+        blockActions: AtomicReference<List<BlockAction>>,
         packetsSeen: CountDownLatch,
     ) {
         socket.use {
@@ -468,6 +487,11 @@ class MinecraftClientFakeServerTest {
                     .map(::readMovement),
             )
             rotation.set(readRotation(frames.first { frame -> frame.id == play.playerRotationServerbound }))
+            blockActions.set(
+                frames
+                    .filter { frame -> frame.id == play.playerActionServerbound }
+                    .map(::readBlockAction),
+            )
             packetsSeen.countDown()
         }
     }
@@ -518,6 +542,9 @@ class MinecraftClientFakeServerTest {
             play.setHeldItemServerbound,
             play.useItemServerbound,
             play.useItemOnServerbound,
+            play.useItemOnServerbound,
+            play.playerActionServerbound,
+            play.playerActionServerbound,
             play.interactServerbound,
         )
     }
@@ -539,6 +566,22 @@ class MinecraftClientFakeServerTest {
             pitch = reader.readFloat(),
             onGround = reader.readByte() and ON_GROUND_FLAG == ON_GROUND_FLAG,
         )
+    }
+
+    private fun readBlockAction(frame: lol.simeon.testify.protocol.transport.PacketFrame): BlockAction {
+        val reader = frame.reader()
+        return BlockAction(
+            action = reader.readVarInt(),
+            position = readPosition(reader.readLong()),
+            face = BlockFace.entries[reader.readByte()],
+        )
+    }
+
+    private fun readPosition(packed: Long): BlockPosition {
+        val x = packed shr POSITION_X_SHIFT
+        val y = packed shl POSITION_Y_LEFT_SHIFT shr POSITION_Y_RIGHT_SHIFT
+        val z = packed shl POSITION_Z_LEFT_SHIFT shr POSITION_Z_RIGHT_SHIFT
+        return BlockPosition(x.toInt(), y.toInt(), z.toInt())
     }
 
     private fun assertMovementSequence(actual: List<BotLocation>) {
@@ -621,12 +664,25 @@ class MinecraftClientFakeServerTest {
     }
 
     private companion object {
-        private const val ACTION_PACKET_COUNT = 14
+        private const val ACTION_PACKET_COUNT = 17
         private const val BYTE_BITS = 8
         private const val CONFIGURATION_KEEP_ALIVE_ID = 42L
         private const val ON_GROUND_FLAG = 0x01
+        private const val POSITION_X_SHIFT = 38
+        private const val POSITION_Y_LEFT_SHIFT = 52
+        private const val POSITION_Y_RIGHT_SHIFT = 52
+        private const val POSITION_Z_LEFT_SHIFT = 26
+        private const val POSITION_Z_RIGHT_SHIFT = 38
+        private const val START_DESTROY_BLOCK = 0
+        private const val STOP_DESTROY_BLOCK = 2
         private const val TAG_STRING: Byte = 8
         private const val TELEPORT_ID = 37
         private const val MOVEMENT_TOLERANCE = 0.000_001
     }
 }
+
+private data class BlockAction(
+    val action: Int,
+    val position: BlockPosition,
+    val face: BlockFace,
+)

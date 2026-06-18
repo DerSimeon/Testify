@@ -1,15 +1,121 @@
 # Bots
 
-Bots connect through Testify's protocol client and act like offline-mode players.
+Bots connect through Testify's protocol client and act like offline-mode players. Use them for player-visible behavior: joining a server, sending chat, running commands, moving, using items, interacting with blocks/entities, and observing server messages.
 
-Stable 1.0 bot operations include:
+Most tests should create bots through `TestifyContext`:
 
-- connect and disconnect
-- send chat
-- run player commands
-- tracked absolute movement with server teleport acknowledgement
-- sneaking and jumping
-- hotbar selection
-- basic item, block, and entity interactions
+```kotlin
+val bot = context.connectBot("Alice")
+```
 
-Use bot assertions for received chat, disconnect reasons, location, orientation, and selected hotbar slot. Use helper assertions for server-side state such as permissions and inventory.
+`connectBot(...)` opens the protocol connection and, when the helper plugin is enabled, waits until the server can resolve the Bukkit player. For black-box protocol tests you can use `context.bot("Alice")`, call `bot.connect()`, then wait with `bot.shouldBeConnected()`.
+
+## Bot Methods
+
+Connection and state:
+
+- `connect()` opens the socket, completes offline login, enters play state, and blocks until the play login packet is received.
+- `disconnect(reason = "Test complete")` closes the connection and records a transcript disconnect event.
+- `close()` closes the bot; use Kotlin `use { ... }` when you create bots directly.
+- `awaitConnected(timeout = Duration.ofSeconds(10))` returns `true` when the bot reaches play state.
+- `awaitDisconnect(timeout = Duration.ofSeconds(10))` waits for a server-side disconnect and returns the last reason, if any.
+- `isConnected` reports the current play-state connection flag.
+- `lastDisconnectReason` contains the latest structured disconnect message.
+- `profile`, `address`, and `version` expose the bot identity and target server.
+- `connectedPlayers` contains players observed from status samples or tab-list packets.
+- `transcript` records sent commands, sent chat, movement, actions, received chat, disconnects, and packet diagnostics.
+
+Chat and commands:
+
+- `chat(message)` sends a normal player chat message.
+- `command(command)` sends a player command. Both `"reward"` and `"/reward"` are accepted.
+
+Movement and view:
+
+- `walkForward(ticks = 1)` moves along the current yaw.
+- `walkBackward(ticks = 1)` moves backward from the current yaw.
+- `strafeLeft(ticks = 1)` and `strafeRight(ticks = 1)` move sideways.
+- `jump()` emits a simple jump movement sequence.
+- `look(yaw, pitch)` rotates the bot view.
+- `location` exposes the last tracked `BotLocation`.
+- `setSneaking(enabled)` sends start/stop sneaking actions.
+
+Inventory hand and interactions:
+
+- `selectedHotbarSlot` exposes the tracked selected slot.
+- `selectHotbarSlot(slot)` selects a hotbar slot from `0` to `8`.
+- `useHeldItem(hand = Hand.MAIN)` uses the currently held item.
+- `interactBlock(position, face = BlockFace.UP, hand = Hand.MAIN)` right-clicks a block face.
+- `placeBlock(position, face = BlockFace.UP, hand = Hand.MAIN)` attempts to place the currently held block against a target block face.
+- `breakBlock(position, face = BlockFace.UP)` attempts to break a block by sending start and finish destroy actions.
+- `interactEntity(entityId, hand = Hand.MAIN, sneaking = false)` interacts with an entity id.
+
+Block placement and breaking use vanilla server validation. The bot must be in range, in an allowed game mode, and holding the right item or tool. Use helper fixtures or console commands to set up inventory, permissions, position, or world state before the bot action.
+
+## Common Examples
+
+Run a player command and assert chat:
+
+```kotlin
+@Test
+fun `reward command thanks player`(context: TestifyContext) {
+    val bot = context.connectBot("RewardBot")
+
+    context.helper.grantPermission("RewardBot", "example.reward")
+    bot.command("reward")
+
+    bot.shouldHaveSentCommand("reward")
+    bot.shouldReceiveChatContaining("Reward granted")
+}
+```
+
+Move, rotate, and assert tracked bot state:
+
+```kotlin
+@Test
+fun `bot reaches pressure plate`(context: TestifyContext) {
+    val bot = context.connectBot("Mover")
+
+    bot.look(yaw = 90f, pitch = 0f)
+    bot.walkForward(ticks = 4)
+
+    bot.shouldLookAt(yaw = 90f, pitch = 0f)
+    bot.shouldBeAt(x = 0.86, y = 0.0, z = 0.0, tolerance = 0.05)
+}
+```
+
+Place and break blocks after preparing inventory through server commands:
+
+```kotlin
+@Test
+fun `bot can place and break a marker block`(context: TestifyContext) {
+    val bot = context.connectBot("Builder")
+
+    context.helper.dispatchConsoleCommand("give Builder minecraft:stone 1")
+    bot.selectHotbarSlot(0)
+    bot.placeBlock(BlockPosition(0, 64, 0), BlockFace.UP)
+    bot.breakBlock(BlockPosition(0, 65, 0), BlockFace.UP)
+
+    bot.shouldHaveSelectedHotbarSlot(0)
+}
+```
+
+Interact with a block UI and assert server-side state with the helper plugin:
+
+```kotlin
+@Test
+fun `menu gives player emerald`(context: TestifyContext) {
+    val bot = context.connectBot("Shopper")
+
+    bot.interactBlock(BlockPosition(12, 64, -3), BlockFace.NORTH)
+    bot.shouldReceiveChatContaining("Purchased")
+
+    context.assertions.playerInventoryContains("Shopper", "EMERALD")
+}
+```
+
+## When To Use Helper Assertions
+
+Protocol bots intentionally see only what the client protocol exposes. Use `context.assertions` and `context.helper` for server-side state such as inventory contents, permissions, exact Bukkit location, helper events, or console output.
+
+A useful pattern is: make the bot perform the player action, assert the player-visible response with bot assertions, then assert authoritative server state with helper assertions.

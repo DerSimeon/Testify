@@ -51,6 +51,8 @@ class FakeBot(
     override fun selectHotbarSlot(slot: Int) = Unit
     override fun useHeldItem(hand: Hand) = Unit
     override fun interactBlock(position: BlockPosition, face: BlockFace, hand: Hand) = Unit
+    override fun placeBlock(position: BlockPosition, face: BlockFace, hand: Hand) = Unit
+    override fun breakBlock(position: BlockPosition, face: BlockFace) = Unit
     override fun interactEntity(entityId: Int, hand: Hand, sneaking: Boolean) = Unit
     override fun close() = Unit
 }

@@ -42,3 +42,34 @@ bot.shouldBeConnected()
 ```
 
 `connect()` blocks until the bot receives the play login packet. `ctx.connectBot(...)` goes one step further for managed helper-plugin tests and waits until Bukkit can resolve the player by name, which avoids races with immediate console commands.
+## Assertion Examples
+
+Bot assertions wait until the condition is true or the timeout expires. They add transcript and packet diagnostics to common failures.
+
+```kotlin
+bot.shouldBeConnected()
+bot.shouldHaveSentCommand("reward")
+bot.shouldReceiveChatContaining("Reward granted")
+bot.shouldDisconnectWith("restart")
+bot.shouldBeAt(x = 10.0, y = 64.0, z = -5.0, tolerance = 0.25)
+bot.shouldLookAt(yaw = 180f, pitch = 15f)
+bot.shouldHaveSelectedHotbarSlot(2)
+```
+
+Helper assertions inspect authoritative server-side snapshots. Use them when the protocol bot cannot directly observe the state you care about.
+
+```kotlin
+context.assertions.playerInventoryContains("RewardBot", "DIAMOND")
+context.assertions.playerHasPermission("RewardBot", "example.reward")
+context.assertions.logContains("Enabled ExamplePlugin")
+```
+
+Plain Kotlin/JUnit assertions are still useful around Testify state:
+
+```kotlin
+assertTrue(bot.isConnected)
+assertEquals("RewardBot", bot.profile.name)
+assertTrue(bot.transcript.containsMessage(BotEventType.CHAT_RECEIVED, "Reward"))
+```
+
+For reliable integration tests, prefer one user-visible assertion and one server-state assertion per behavior. For example, after `bot.command("reward")`, assert chat with `bot.shouldReceiveChatContaining(...)` and inventory with `context.assertions.playerInventoryContains(...)`.

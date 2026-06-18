@@ -5,7 +5,7 @@ Testify is a Kotlin/JVM testing toolkit for Minecraft Java plugin developers.
 Use normal JUnit tests, start an isolated managed Paper server, connect protocol bots, run player commands, and assert Minecraft state through the optional helper plugin.
 
 ::alert{type="info"}
-Testify 1.0.0 targets Paper `1.21.11` as the production runtime. Purpur is smoke-tested. Folia, Velocity, and Spigot are preview or manual modes.
+Testify 1.1.0 targets Paper `1.21.11` as the production runtime. Purpur is smoke-tested. Folia, Velocity, and Spigot are preview or manual modes.
 ::
 
 ## Start Here

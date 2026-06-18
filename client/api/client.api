@@ -11,6 +11,7 @@ public final class lol/simeon/testify/client/bot/MinecraftBot : lol/simeon/testi
 	public synthetic fun <init> (Llol/simeon/testify/core/model/ServerAddress;Llol/simeon/testify/core/model/MinecraftVersion;Llol/simeon/testify/core/model/BotProfile;Llol/simeon/testify/protocol/status/StatusClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun awaitConnected (Ljava/time/Duration;)Z
 	public fun awaitDisconnect (Ljava/time/Duration;)Llol/simeon/testify/core/model/DisconnectReason;
+	public fun breakBlock (Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;)V
 	public fun chat (Ljava/lang/String;)V
 	public fun close ()V
 	public fun command (Ljava/lang/String;)V
@@ -30,6 +31,7 @@ public final class lol/simeon/testify/client/bot/MinecraftBot : lol/simeon/testi
 	public fun isConnected ()Z
 	public fun jump ()V
 	public fun look (FF)V
+	public fun placeBlock (Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;Llol/simeon/testify/core/model/Hand;)V
 	public fun selectHotbarSlot (I)V
 	public fun setSneaking (Z)V
 	public fun strafeLeft (I)V
