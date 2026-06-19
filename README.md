@@ -13,7 +13,7 @@
 
 Testify is a Kotlin/JVM testing toolkit for Minecraft Java plugin developers. Write ordinary JUnit tests, start isolated offline-mode Paper servers, connect protocol bots, run player commands, and assert Minecraft-visible state through optional helper-plugin fixtures.
 
-Testify `1.1.0` production support targets Paper `1.21.11`. Purpur is compatibility-smoke supported. Folia, Velocity, and Spigot are preview or manual modes.
+Testify `1.1.2` production support targets Paper `1.21.11`. Purpur is compatibility-smoke supported. Folia, Velocity, and Spigot are preview or manual modes.
 
 ## Getting Started
 
@@ -27,7 +27,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
-    testImplementation("lol.simeon:testify-junit:1.1.0")
+    testImplementation("lol.simeon:testify-junit:1.1.2")
 }
 
 tasks.test {

@@ -91,7 +91,7 @@ public final class lol/simeon/testify/protocol/registry/LoginPackets {
 
 public final class lol/simeon/testify/protocol/registry/PlayPackets {
 	public static final field Companion Llol/simeon/testify/protocol/registry/PlayPackets$Companion;
-	public fun <init> (IIIIIIIIIIIIIIIIIIIIIIII)V
+	public fun <init> (IIIIIIIIIIIIIIIIIIIIIIIIIIIIII)V
 	public final fun component1 ()I
 	public final fun component10 ()I
 	public final fun component11 ()I
@@ -109,30 +109,42 @@ public final class lol/simeon/testify/protocol/registry/PlayPackets {
 	public final fun component22 ()I
 	public final fun component23 ()I
 	public final fun component24 ()I
+	public final fun component25 ()I
+	public final fun component26 ()I
+	public final fun component27 ()I
+	public final fun component28 ()I
+	public final fun component29 ()I
 	public final fun component3 ()I
+	public final fun component30 ()I
 	public final fun component4 ()I
 	public final fun component5 ()I
 	public final fun component6 ()I
 	public final fun component7 ()I
 	public final fun component8 ()I
 	public final fun component9 ()I
-	public final fun copy (IIIIIIIIIIIIIIIIIIIIIIII)Llol/simeon/testify/protocol/registry/PlayPackets;
-	public static synthetic fun copy$default (Llol/simeon/testify/protocol/registry/PlayPackets;IIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Object;)Llol/simeon/testify/protocol/registry/PlayPackets;
+	public final fun copy (IIIIIIIIIIIIIIIIIIIIIIIIIIIIII)Llol/simeon/testify/protocol/registry/PlayPackets;
+	public static synthetic fun copy$default (Llol/simeon/testify/protocol/registry/PlayPackets;IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Object;)Llol/simeon/testify/protocol/registry/PlayPackets;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAcceptTeleportationServerbound ()I
 	public final fun getChatCommandServerbound ()I
 	public final fun getChatMessageServerbound ()I
+	public final fun getClientTickEndServerbound ()I
+	public final fun getContainerClickServerbound ()I
+	public final fun getContainerSetContentClientbound ()I
+	public final fun getContainerSetSlotClientbound ()I
 	public final fun getDisconnectClientbound ()I
 	public final fun getDisguisedChatClientbound ()I
 	public final fun getInteractServerbound ()I
 	public final fun getKeepAliveClientbound ()I
 	public final fun getKeepAliveServerbound ()I
 	public final fun getLoginClientbound ()I
+	public final fun getOpenScreenClientbound ()I
 	public final fun getPingClientbound ()I
 	public final fun getPlayerActionServerbound ()I
 	public final fun getPlayerChatClientbound ()I
 	public final fun getPlayerCommandServerbound ()I
 	public final fun getPlayerInfoUpdateClientbound ()I
+	public final fun getPlayerInputServerbound ()I
 	public final fun getPlayerLoadedServerbound ()I
 	public final fun getPlayerPositionClientbound ()I
 	public final fun getPlayerPositionRotationServerbound ()I

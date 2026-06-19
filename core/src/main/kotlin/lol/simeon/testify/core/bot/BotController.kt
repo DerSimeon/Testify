@@ -94,6 +94,25 @@ public interface BotController : AutoCloseable {
     /** Interacts with a block face using the selected hand. */
     public fun interactBlock(position: BlockPosition, face: BlockFace = BlockFace.UP, hand: Hand = Hand.MAIN): Unit
 
+    /** Opens a chest-like block by sending a normal block interaction packet. */
+    public fun openChest(position: BlockPosition, face: BlockFace = BlockFace.UP, hand: Hand = Hand.MAIN): Unit
+
+    /**
+     * Moves the item stack from [playerInventorySlot] into [chestSlot] in the currently open chest menu.
+     *
+     * Slot numbers are raw menu slot ids: for a single chest, chest slots are 0..26,
+     * player inventory slots are 27..53, and hotbar slots are 54..62.
+     */
+    public fun placeItemInChest(chestSlot: Int, playerInventorySlot: Int): Unit
+
+    /**
+     * Moves the item stack from [chestSlot] into [playerInventorySlot] in the currently open chest menu.
+     *
+     * Slot numbers are raw menu slot ids: for a single chest, chest slots are 0..26,
+     * player inventory slots are 27..53, and hotbar slots are 54..62.
+     */
+    public fun takeItemFromChest(chestSlot: Int, playerInventorySlot: Int): Unit
+
     /**
      * Attempts to place the currently held block against [position] on [face].
      *

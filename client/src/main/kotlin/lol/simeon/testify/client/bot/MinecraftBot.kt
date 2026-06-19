@@ -49,6 +49,15 @@ public class MinecraftBot(
     @Volatile
     private var disconnectLatch = CountDownLatch(1)
 
+    @Volatile
+    private var containerOpenLatch = CountDownLatch(1)
+
+    @Volatile
+    private var activeContainerId: Int? = null
+
+    @Volatile
+    private var activeContainerStateId: Int = 0
+
     private val players = Collections.synchronizedList(mutableListOf<PlayerInfo>())
     private val movementLock = Any()
 
@@ -66,6 +75,7 @@ public class MinecraftBot(
 
     @Volatile
     private var currentLocation: BotLocation = BotLocation()
+
 
     @Volatile
     private var currentHotbarSlot: Int = 0
@@ -99,6 +109,9 @@ public class MinecraftBot(
         check(state == BotState.DISCONNECTED) { "Bot is already connected or connecting." }
         connectedLatch = CountDownLatch(1)
         disconnectLatch = CountDownLatch(1)
+        containerOpenLatch = CountDownLatch(1)
+        activeContainerId = null
+        activeContainerStateId = 0
         lastDisconnectReason = null
         latestStatus = runCatching { statusClient.ping(address, version) }.getOrNull()
         refreshPlayersFromStatus()
@@ -146,7 +159,7 @@ public class MinecraftBot(
         transcript.record(BotEventType.CHAT_SENT, message)
         sendPlayPacket(registry.play.chatMessageServerbound) {
             writeString(message)
-            writeInstant(Instant.now())
+            writeLong(Instant.now().toEpochMilli())
             writeLong(0L)
             writeBoolean(false)
             writeEmptyLastSeenUpdate()
@@ -184,17 +197,14 @@ public class MinecraftBot(
 
     override fun jump() {
         val startY = currentLocation.y
-        move(yDelta = JUMP_DELTA, onGround = false)
+        move(yDelta = JUMP_DELTA, onGround = false, inputFlags = INPUT_JUMP)
         moveTo(currentLocation.copy(y = startY, onGround = true))
     }
 
     override fun setSneaking(enabled: Boolean) {
         transcript.record(BotEventType.ACTION_SENT, if (enabled) "start_sneaking" else "stop_sneaking")
-        sendPlayPacket(registry.play.playerCommandServerbound) {
-            writeVarInt(0)
-            writeVarInt(if (enabled) START_SNEAKING else STOP_SNEAKING)
-            writeVarInt(0)
-        }
+        sendPlayerInput(if (enabled) INPUT_SHIFT else INPUT_NONE)
+        sendClientTickEnd()
     }
 
     override fun look(yaw: Float, pitch: Float) {
@@ -207,6 +217,7 @@ public class MinecraftBot(
             writeFloat(pitch)
             writeMovementFlags(next.onGround)
         }
+        sendClientTickEnd()
     }
 
     override fun selectHotbarSlot(slot: Int) {
@@ -231,6 +242,36 @@ public class MinecraftBot(
     override fun interactBlock(position: BlockPosition, face: BlockFace, hand: Hand) {
         transcript.record(BotEventType.ACTION_SENT, "interact_block $position $face ${hand.name.lowercase()}")
         sendUseItemOn(position, face, hand)
+    }
+
+    override fun openChest(position: BlockPosition, face: BlockFace, hand: Hand) {
+        transcript.record(BotEventType.ACTION_SENT, "open_chest $position $face ${hand.name.lowercase()}")
+        activeContainerId = null
+        activeContainerStateId = 0
+        containerOpenLatch = CountDownLatch(1)
+        sendUseItemOn(position, face, hand)
+    }
+
+    override fun placeItemInChest(chestSlot: Int, playerInventorySlot: Int) {
+        requireContainerSlot(chestSlot, "Chest slot")
+        requireContainerSlot(playerInventorySlot, "Player inventory slot")
+        transcript.record(
+            BotEventType.ACTION_SENT,
+            "place_item_in_chest chestSlot=$chestSlot playerInventorySlot=$playerInventorySlot",
+        )
+        sendContainerLeftClick(playerInventorySlot)
+        sendContainerLeftClick(chestSlot)
+    }
+
+    override fun takeItemFromChest(chestSlot: Int, playerInventorySlot: Int) {
+        requireContainerSlot(chestSlot, "Chest slot")
+        requireContainerSlot(playerInventorySlot, "Player inventory slot")
+        transcript.record(
+            BotEventType.ACTION_SENT,
+            "take_item_from_chest chestSlot=$chestSlot playerInventorySlot=$playerInventorySlot",
+        )
+        sendContainerLeftClick(chestSlot)
+        sendContainerLeftClick(playerInventorySlot)
     }
 
     override fun placeBlock(position: BlockPosition, face: BlockFace, hand: Hand) {
@@ -265,6 +306,25 @@ public class MinecraftBot(
             writeByte(face.ordinal)
             writeVarInt(nextSequence())
         }
+    }
+
+    private fun sendContainerLeftClick(slot: Int) {
+        val containerId = awaitActiveContainer()
+        sendPlayPacket(registry.play.containerClickServerbound) {
+            writeVarInt(containerId)
+            writeVarInt(activeContainerStateId)
+            writeShort(slot)
+            writeByte(LEFT_MOUSE_BUTTON)
+            writeVarInt(CONTAINER_CLICK_PICKUP)
+            writeVarInt(0)
+            writeEmptyHashedStack()
+        }
+    }
+
+    private fun awaitActiveContainer(): Int {
+        val ready = containerOpenLatch.await(CONTAINER_OPEN_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+        check(ready || containerOpenLatch.count == 0L) { "Bot does not have a ready chest/container menu." }
+        return checkNotNull(activeContainerId) { "Bot does not have an open chest/container menu." }
     }
 
     override fun interactEntity(entityId: Int, hand: Hand, sneaking: Boolean) {
@@ -319,6 +379,9 @@ public class MinecraftBot(
             frame.id == registry.play.pingClientbound -> handlePlayPing(frame)
             frame.id == registry.play.disconnectClientbound -> handlePlayDisconnect(frame)
             frame.id == registry.play.playerPositionClientbound -> handlePlayerPosition(frame)
+            frame.id == registry.play.openScreenClientbound -> handleOpenScreen(frame)
+            frame.id == registry.play.containerSetContentClientbound -> handleContainerSetContent(frame)
+            frame.id == registry.play.containerSetSlotClientbound -> handleContainerSetSlot(frame)
             isChatFrame(frame, registry.play) && recordChatIfPresent(frame) -> Unit
             isChatFrame(frame, registry.play) -> recordUnparsedChatFrame(frame)
             else -> transcript.record(BotEventType.PACKET_RECEIVED, "packet ${frame.id}", frame.id)
@@ -360,6 +423,54 @@ public class MinecraftBot(
         disconnectLatch.countDown()
     }
 
+    private fun handleOpenScreen(frame: PacketFrame) {
+        val reader = frame.reader()
+        val containerId = reader.readVarInt()
+        val menuType = reader.readVarInt()
+        activeContainerId = containerId
+        activeContainerStateId = 0
+        transcript.record(
+            BotEventType.PACKET_RECEIVED,
+            "open_screen containerId=$containerId menuType=$menuType",
+            frame.id,
+        )
+    }
+
+    private fun handleContainerSetContent(frame: PacketFrame) {
+        val reader = frame.reader()
+        val containerId = reader.readVarInt()
+        val stateId = reader.readVarInt()
+        updateContainerState(containerId, stateId)
+        transcript.record(
+            BotEventType.PACKET_RECEIVED,
+            "container_content containerId=$containerId stateId=$stateId",
+            frame.id,
+        )
+    }
+
+    private fun handleContainerSetSlot(frame: PacketFrame) {
+        val reader = frame.reader()
+        val containerId = reader.readByte()
+        val stateId = reader.readVarInt()
+        updateContainerState(containerId, stateId)
+        transcript.record(
+            BotEventType.PACKET_RECEIVED,
+            "container_slot containerId=$containerId stateId=$stateId",
+            frame.id,
+        )
+    }
+
+    private fun updateContainerState(containerId: Int, stateId: Int) {
+        if (
+            activeContainerId == containerId ||
+            activeContainerId == null && containerId > PLAYER_INVENTORY_CONTAINER_ID
+        ) {
+            activeContainerId = containerId
+            activeContainerStateId = stateId
+            containerOpenLatch.countDown()
+        }
+    }
+
     private fun handlePlayerPosition(frame: PacketFrame) {
         val reader = frame.reader()
         val teleportId = reader.readVarInt()
@@ -389,6 +500,7 @@ public class MinecraftBot(
         activeTransport.writeFrame(registry.play.acceptTeleportationServerbound) {
             writeVarInt(teleportId)
         }
+        sendClientTickEnd()
         transcript.record(
             BotEventType.MOVEMENT_SENT,
             "accept_teleportation id=$teleportId location=$next",
@@ -425,6 +537,7 @@ public class MinecraftBot(
         move(
             xDelta = forwardX * forwardBlocks + strafeX * strafeBlocks,
             zDelta = forwardZ * forwardBlocks + strafeZ * strafeBlocks,
+            inputFlags = movementInputFlags(forwardTicks, strafeTicks),
         )
     }
 
@@ -433,6 +546,7 @@ public class MinecraftBot(
         yDelta: Double = 0.0,
         zDelta: Double = 0.0,
         onGround: Boolean = true,
+        inputFlags: Int = INPUT_NONE,
     ) {
         val next = synchronized(movementLock) {
             currentLocation.copy(
@@ -442,20 +556,39 @@ public class MinecraftBot(
                 onGround = onGround,
             ).also { currentLocation = it }
         }
-        moveTo(next)
+        moveTo(next, inputFlags)
     }
 
-    private fun moveTo(next: BotLocation) {
+    private fun moveTo(next: BotLocation, inputFlags: Int = INPUT_NONE) {
         synchronized(movementLock) {
             currentLocation = next
         }
         transcript.record(BotEventType.MOVEMENT_SENT, "move location=$next")
+        if (inputFlags != INPUT_NONE) {
+            sendPlayerInput(inputFlags)
+            sendClientTickEnd()
+        }
         sendPlayPacket(registry.play.playerPositionServerbound) {
             writeDouble(next.x)
             writeDouble(next.y)
             writeDouble(next.z)
             writeMovementFlags(next.onGround)
         }
+        sendClientTickEnd()
+        if (inputFlags != INPUT_NONE) {
+            sendPlayerInput(INPUT_NONE)
+            sendClientTickEnd()
+        }
+    }
+
+    private fun sendPlayerInput(flags: Int) {
+        sendPlayPacket(registry.play.playerInputServerbound) {
+            writeByte(flags)
+        }
+    }
+
+    private fun sendClientTickEnd() {
+        sendPlayPacket(registry.play.clientTickEndServerbound) {}
     }
 
     private fun sendPlayPacket(packetId: Int, block: PacketWriter.() -> Unit) {
@@ -500,9 +633,11 @@ public class MinecraftBot(
         private const val RELATIVE_Z = 0x04
         private const val RELATIVE_YAW = 0x08
         private const val RELATIVE_PITCH = 0x10
-        private const val START_SNEAKING = 0
-        private const val STOP_SNEAKING = 1
         private const val INTERACT_TYPE_INTERACT = 0
+        private const val LEFT_MOUSE_BUTTON = 0
+        private const val CONTAINER_CLICK_PICKUP = 0
+        private const val CONTAINER_OPEN_TIMEOUT_MILLIS = 2000L
+        private const val PLAYER_INVENTORY_CONTAINER_ID = 0
         private const val START_DESTROY_BLOCK = 0
         private const val STOP_DESTROY_BLOCK = 2
         private val HOTBAR_RANGE = 0..8
@@ -530,14 +665,22 @@ private fun requirePositiveTicks(ticks: Int) {
     require(ticks > 0) { "Movement ticks must be positive." }
 }
 
+private fun requireContainerSlot(slot: Int, label: String) {
+    require(slot >= 0) { "$label must be zero or greater." }
+}
+private fun movementInputFlags(forwardTicks: Int, strafeTicks: Int): Int {
+    var flags = INPUT_NONE
+    if (forwardTicks > 0) flags = flags or INPUT_FORWARD
+    if (forwardTicks < 0) flags = flags or INPUT_BACKWARD
+    if (strafeTicks < 0) flags = flags or INPUT_LEFT
+    if (strafeTicks > 0) flags = flags or INPUT_RIGHT
+    return flags
+}
+
 private fun PacketWriter.writeMovementFlags(onGround: Boolean) {
     writeByte(if (onGround) ON_GROUND_FLAG else 0)
 }
 
-private fun PacketWriter.writeInstant(value: Instant) {
-    writeLong(value.epochSecond)
-    writeInt(value.nano)
-}
 
 private fun PacketWriter.writeEmptyLastSeenUpdate() {
     writeVarInt(0)
@@ -545,6 +688,17 @@ private fun PacketWriter.writeEmptyLastSeenUpdate() {
     writeByte(LAST_SEEN_CHECKSUM_IGNORE)
 }
 
+private fun PacketWriter.writeEmptyHashedStack() {
+    writeBoolean(false)
+}
+
+private const val INPUT_NONE = 0x00
+private const val INPUT_FORWARD = 0x01
+private const val INPUT_BACKWARD = 0x02
+private const val INPUT_LEFT = 0x04
+private const val INPUT_RIGHT = 0x08
+private const val INPUT_JUMP = 0x10
+private const val INPUT_SHIFT = 0x20
 private const val ON_GROUND_FLAG = 0x01
 private const val LAST_SEEN_BITSET_BYTES = 3
 private const val LAST_SEEN_CHECKSUM_IGNORE = 0

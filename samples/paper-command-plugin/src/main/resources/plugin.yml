@@ -7,6 +7,15 @@ commands:
   reward:
     description: Grants a test reward to the player.
     usage: /reward
+  samplecheck:
+    description: Verifies sample test state on the server.
+    usage: /samplecheck <block|chest> <label> ...
+  sampleentity:
+    description: Spawns a target entity and logs its protocol id.
+    usage: /sampleentity <label> <x> <y> <z>
+  sampleclear:
+    description: Clears recorded sample events.
+    usage: /sampleclear [player]
 permissions:
   testify.reward:
     description: Allows the player to claim the sample reward.

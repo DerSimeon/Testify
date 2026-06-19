@@ -46,11 +46,16 @@ Inventory hand and interactions:
 - `selectHotbarSlot(slot)` selects a hotbar slot from `0` to `8`.
 - `useHeldItem(hand = Hand.MAIN)` uses the currently held item.
 - `interactBlock(position, face = BlockFace.UP, hand = Hand.MAIN)` right-clicks a block face.
+- `openChest(position, face = BlockFace.UP, hand = Hand.MAIN)` opens a chest-like block with the normal block interaction packet.
+- `placeItemInChest(chestSlot, playerInventorySlot)` moves an item stack from a raw player inventory menu slot into a raw chest menu slot.
+- `takeItemFromChest(chestSlot, playerInventorySlot)` moves an item stack from a raw chest menu slot into a raw player inventory menu slot.
 - `placeBlock(position, face = BlockFace.UP, hand = Hand.MAIN)` attempts to place the currently held block against a target block face.
 - `breakBlock(position, face = BlockFace.UP)` attempts to break a block by sending start and finish destroy actions.
 - `interactEntity(entityId, hand = Hand.MAIN, sneaking = false)` interacts with an entity id.
 
-Block placement and breaking use vanilla server validation. The bot must be in range, in an allowed game mode, and holding the right item or tool. Use helper fixtures or console commands to set up inventory, permissions, position, or world state before the bot action.
+Block placement, breaking, chest opening, and chest item moves use vanilla server validation. The bot must be in range, in an allowed game mode, and holding the right item or tool. Use helper fixtures or console commands to set up inventory, permissions, position, or world state before the bot action.
+
+Chest item methods use raw menu slot ids because those are what the protocol sends. For a single chest, chest slots are `0..26`, player inventory slots are `27..53`, and hotbar slots are `54..62`.
 
 ## Common Examples
 
@@ -97,6 +102,25 @@ fun `bot can place and break a marker block`(context: TestifyContext) {
     bot.breakBlock(BlockPosition(0, 65, 0), BlockFace.UP)
 
     bot.shouldHaveSelectedHotbarSlot(0)
+}
+```
+
+Move an item through a chest menu using protocol clicks:
+
+```kotlin
+@Test
+fun `bot stores a diamond in a chest`(context: TestifyContext) {
+    val bot = context.connectBot("Sorter")
+    val chest = BlockPosition(0, 64, 0)
+
+    context.helper.dispatchConsoleCommand("setblock 0 64 0 minecraft:chest")
+    context.helper.dispatchConsoleCommand("give Sorter minecraft:diamond 1")
+    context.helper.dispatchConsoleCommand("tp Sorter 0 64 2")
+
+    bot.selectHotbarSlot(0)
+    bot.openChest(chest)
+    bot.placeItemInChest(chestSlot = 0, playerInventorySlot = 54)
+    bot.takeItemFromChest(chestSlot = 0, playerInventorySlot = 54)
 }
 ```
 

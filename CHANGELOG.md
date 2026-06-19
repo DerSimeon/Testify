@@ -2,6 +2,12 @@
 
 All notable changes to Testify are documented here.
 
+## 1.1.2 - 2026-06-19
+
+- Corrected Paper 1.21.11 serverbound play packet IDs for real bot movement, block, item, chest, and entity interaction packets.
+- Added dogfood coverage that validates bot actions through a sample Paper plugin observing real server events and state changes.
+- Added chest open/place/take bot helpers backed by container click packets.
+
 ## 1.1.0 - 2026-06-18
 
 - Add bot block placement and block breaking methods backed by play-state packets.

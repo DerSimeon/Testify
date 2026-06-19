@@ -31,11 +31,14 @@ public final class lol/simeon/testify/client/bot/MinecraftBot : lol/simeon/testi
 	public fun isConnected ()Z
 	public fun jump ()V
 	public fun look (FF)V
+	public fun openChest (Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;Llol/simeon/testify/core/model/Hand;)V
 	public fun placeBlock (Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;Llol/simeon/testify/core/model/Hand;)V
+	public fun placeItemInChest (II)V
 	public fun selectHotbarSlot (I)V
 	public fun setSneaking (Z)V
 	public fun strafeLeft (I)V
 	public fun strafeRight (I)V
+	public fun takeItemFromChest (II)V
 	public fun useHeldItem (Llol/simeon/testify/core/model/Hand;)V
 	public fun walkBackward (I)V
 	public fun walkForward (I)V

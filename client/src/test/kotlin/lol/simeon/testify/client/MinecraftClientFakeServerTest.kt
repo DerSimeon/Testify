@@ -31,6 +31,7 @@ import lol.simeon.testify.protocol.status.NEXT_STATE_LOGIN
 import lol.simeon.testify.protocol.status.NEXT_STATE_STATUS
 import lol.simeon.testify.protocol.transport.PacketTransport
 
+@Suppress("LargeClass")
 class MinecraftClientFakeServerTest {
     @Test
     fun `status reads motd version and players`() {
@@ -271,6 +272,59 @@ class MinecraftClientFakeServerTest {
         }
     }
 
+    @Test
+    fun `bot opens chest and moves items with container click packets`() {
+        val clicks = AtomicReference<List<ContainerClick>>()
+        val clicksSeen = CountDownLatch(1)
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            { socket -> handleLoginSuccessAndChest(socket, clicks, clicksSeen) },
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("ChestBot"))
+
+            bot.connect()
+            bot.openChest(BlockPosition(8, 64, 8), BlockFace.UP)
+            bot.placeItemInChest(chestSlot = 0, playerInventorySlot = 54)
+            bot.takeItemFromChest(chestSlot = 0, playerInventorySlot = 55)
+
+            assertEquals(true, clicksSeen.await(5, TimeUnit.SECONDS))
+            assertEquals(
+                listOf(
+                    ContainerClick(
+                        CHEST_CONTAINER_ID,
+                        CHEST_CONTAINER_STATE_ID,
+                        54,
+                        LEFT_MOUSE_BUTTON,
+                        CONTAINER_CLICK_PICKUP,
+                    ),
+                    ContainerClick(
+                        CHEST_CONTAINER_ID,
+                        CHEST_CONTAINER_STATE_ID,
+                        0,
+                        LEFT_MOUSE_BUTTON,
+                        CONTAINER_CLICK_PICKUP,
+                    ),
+                    ContainerClick(
+                        CHEST_CONTAINER_ID,
+                        CHEST_CONTAINER_STATE_ID,
+                        0,
+                        LEFT_MOUSE_BUTTON,
+                        CONTAINER_CLICK_PICKUP,
+                    ),
+                    ContainerClick(
+                        CHEST_CONTAINER_ID,
+                        CHEST_CONTAINER_STATE_ID,
+                        55,
+                        LEFT_MOUSE_BUTTON,
+                        CONTAINER_CLICK_PICKUP,
+                    ),
+                ),
+                clicks.get(),
+            )
+            bot.close()
+        }
+    }
+
     private fun handleStatusConnection(socket: Socket) {
         socket.use {
             val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
@@ -496,6 +550,33 @@ class MinecraftClientFakeServerTest {
         }
     }
 
+    private fun handleLoginSuccessAndChest(
+        socket: Socket,
+        clicks: AtomicReference<List<ContainerClick>>,
+        clicksSeen: CountDownLatch,
+    ) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "ChestBot")
+            val play = ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play
+            assertEquals(play.useItemOnServerbound, transport.readFrame().id)
+            transport.writeFrame(play.openScreenClientbound) {
+                writeVarInt(CHEST_CONTAINER_ID)
+                writeVarInt(SINGLE_CHEST_MENU_TYPE)
+            }
+            transport.writeFrame(play.containerSetContentClientbound) {
+                writeVarInt(CHEST_CONTAINER_ID)
+                writeVarInt(CHEST_CONTAINER_STATE_ID)
+            }
+            clicks.set(
+                List(CHEST_CLICK_PACKET_COUNT) {
+                    readContainerClick(transport.readFrame(), play.containerClickServerbound)
+                },
+            )
+            clicksSeen.countDown()
+        }
+    }
+
     private fun completeConfiguration(transport: PacketTransport, profileName: String) {
         readLoginStart(transport)
         transport.writeFrame(LoginPackets.LOGIN_SUCCESS_CLIENTBOUND) {
@@ -530,15 +611,44 @@ class MinecraftClientFakeServerTest {
         val play = ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play
         return listOf(
             play.chatMessageServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
             play.playerPositionServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
             play.playerPositionServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
             play.playerPositionServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
             play.playerPositionServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
             play.playerPositionServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
             play.playerPositionServerbound,
-            play.playerCommandServerbound,
-            play.playerCommandServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
+            play.playerInputServerbound,
+            play.clientTickEndServerbound,
             play.playerRotationServerbound,
+            play.clientTickEndServerbound,
             play.setHeldItemServerbound,
             play.useItemServerbound,
             play.useItemOnServerbound,
@@ -548,7 +658,6 @@ class MinecraftClientFakeServerTest {
             play.interactServerbound,
         )
     }
-
     private fun readMovement(frame: lol.simeon.testify.protocol.transport.PacketFrame): BotLocation {
         val reader = frame.reader()
         return BotLocation(
@@ -566,6 +675,24 @@ class MinecraftClientFakeServerTest {
             pitch = reader.readFloat(),
             onGround = reader.readByte() and ON_GROUND_FLAG == ON_GROUND_FLAG,
         )
+    }
+
+    private fun readContainerClick(
+        frame: lol.simeon.testify.protocol.transport.PacketFrame,
+        expectedPacketId: Int,
+    ): ContainerClick {
+        assertEquals(expectedPacketId, frame.id)
+        val reader = frame.reader()
+        val click = ContainerClick(
+            containerId = reader.readVarInt(),
+            stateId = reader.readVarInt(),
+            slot = reader.readShort(),
+            button = reader.readByte(),
+            clickType = reader.readVarInt(),
+        )
+        assertEquals(0, reader.readVarInt())
+        assertEquals(false, reader.readBoolean())
+        return click
     }
 
     private fun readBlockAction(frame: lol.simeon.testify.protocol.transport.PacketFrame): BlockAction {
@@ -650,7 +777,9 @@ class MinecraftClientFakeServerTest {
 
     private fun writePlayLogin(transport: PacketTransport) {
         val play = ProtocolRegistry.forVersion(MinecraftVersion.V1_21_11).play
-        transport.writeFrame(play.loginClientbound)
+        transport.writeFrame(play.loginClientbound) {
+            writeInt(FAKE_PLAYER_ENTITY_ID)
+        }
     }
 
     private fun binaryStringComponent(text: String): ByteArray {
@@ -664,8 +793,15 @@ class MinecraftClientFakeServerTest {
     }
 
     private companion object {
-        private const val ACTION_PACKET_COUNT = 17
+        private const val FAKE_PLAYER_ENTITY_ID = 1234
+        private const val ACTION_PACKET_COUNT = 46
         private const val BYTE_BITS = 8
+        private const val CHEST_CLICK_PACKET_COUNT = 4
+        private const val CHEST_CONTAINER_ID = 3
+        private const val CHEST_CONTAINER_STATE_ID = 7
+        private const val CONTAINER_CLICK_PICKUP = 0
+        private const val LEFT_MOUSE_BUTTON = 0
+        private const val SINGLE_CHEST_MENU_TYPE = 10
         private const val CONFIGURATION_KEEP_ALIVE_ID = 42L
         private const val ON_GROUND_FLAG = 0x01
         private const val POSITION_X_SHIFT = 38
@@ -685,4 +821,12 @@ private data class BlockAction(
     val action: Int,
     val position: BlockPosition,
     val face: BlockFace,
+)
+
+private data class ContainerClick(
+    val containerId: Int,
+    val stateId: Int,
+    val slot: Int,
+    val button: Int,
+    val clickType: Int,
 )

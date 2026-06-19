@@ -14,6 +14,6 @@
 - Velocity
 - Spigot
 
-Protocol support is limited to `1.21.11` and `26.1.2` for Testify 1.1.0.
+Protocol support is limited to `1.21.11` and `26.1.2` for Testify 1.1.2.
 
-Online/Microsoft auth, RCON-only workflows, modded servers, and broad legacy version matrices are outside the 1.1.0 support promise.
+Online/Microsoft auth, RCON-only workflows, modded servers, and broad legacy version matrices are outside the 1.1.2 support promise.
