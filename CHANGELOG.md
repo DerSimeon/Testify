@@ -11,6 +11,8 @@ All notable changes to Testify are documented here.
 - Updated `ServerboundInteract` for the 26.1 layout (hand, location, sneaking; no action type) and `ServerboundAcceptTeleportation` for the 26.3 position and rotation fields.
 - Added the `testify.version` system property to override `@TestifyServer(version = ...)`.
 - Run the real Paper sample tests in CI as a matrix over 1.21.11, 26.1.2, 26.2, and 26.3.
+- Managed servers now write `white-list=false`; 26.x servers enable the whitelist by default and kicked every bot.
+- Default managed work directories are now `build/testify-server/<version>/...`, so switching versions no longer reuses a world an older server cannot load.
 
 ## 1.1.2 - 2026-06-19
 
