@@ -217,7 +217,9 @@ class MinecraftClientFakeServerTest {
         val interactionSeen = CountDownLatch(1)
         FakeMinecraftServer(
             ::handleStatusConnection,
-            { socket -> handleModernTeleportAndInteract(socket, acknowledged, interaction, teleportSeen, interactionSeen) },
+            { socket ->
+                handleModernTeleportAndInteract(socket, acknowledged, interaction, teleportSeen, interactionSeen)
+            },
         ).use { server ->
             val bot = MinecraftClient().bot(server.address, MinecraftVersion.V26_3, BotProfile("ModernBot"))
 
@@ -433,7 +435,10 @@ class MinecraftClientFakeServerTest {
             val keepAlive = transport.readFrame()
             assertEquals(ConfigurationPackets.KEEP_ALIVE_SERVERBOUND, keepAlive.id)
             assertEquals(CONFIGURATION_KEEP_ALIVE_ID, keepAlive.reader().readLong())
-            transport.writeFrame(ConfigurationPackets.selectKnownPacksClientbound(MinecraftVersion.V1_21_11), ::writeKnownPackSelection)
+            transport.writeFrame(
+                ConfigurationPackets.selectKnownPacksClientbound(MinecraftVersion.V1_21_11),
+                ::writeKnownPackSelection,
+            )
             val selectedPacks = transport.readFrame()
             assertEquals(ConfigurationPackets.SELECT_KNOWN_PACKS_SERVERBOUND, selectedPacks.id)
             assertKnownPackSelection(selectedPacks)
@@ -580,7 +585,8 @@ class MinecraftClientFakeServerTest {
                 ),
             )
             teleportSeen.countDown()
-            val interact = generateSequence { transport.readFrame() }.first { frame -> frame.id == play.interactServerbound }
+            val interact = generateSequence { transport.readFrame() }
+                .first { frame -> frame.id == play.interactServerbound }
             val reader = interact.reader()
             interaction.set(listOf(reader.readVarInt(), reader.readVarInt(), reader.readByte(), reader.readBoolean()))
             interactionSeen.countDown()
