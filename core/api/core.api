@@ -370,7 +370,10 @@ public final class lol/simeon/testify/core/model/Hand$Companion {
 public final class lol/simeon/testify/core/model/MinecraftVersion : java/lang/Enum {
 	public static final field Companion Llol/simeon/testify/core/model/MinecraftVersion$Companion;
 	public static final field V1_21_11 Llol/simeon/testify/core/model/MinecraftVersion;
+	public static final field V26_1_1 Llol/simeon/testify/core/model/MinecraftVersion;
 	public static final field V26_1_2 Llol/simeon/testify/core/model/MinecraftVersion;
+	public static final field V26_2 Llol/simeon/testify/core/model/MinecraftVersion;
+	public static final field V26_3 Llol/simeon/testify/core/model/MinecraftVersion;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getProtocolVersion ()I

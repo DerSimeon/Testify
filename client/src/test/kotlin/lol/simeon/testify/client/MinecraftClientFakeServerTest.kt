@@ -409,7 +409,7 @@ class MinecraftClientFakeServerTest {
             val keepAlive = transport.readFrame()
             assertEquals(ConfigurationPackets.KEEP_ALIVE_SERVERBOUND, keepAlive.id)
             assertEquals(CONFIGURATION_KEEP_ALIVE_ID, keepAlive.reader().readLong())
-            transport.writeFrame(ConfigurationPackets.SELECT_KNOWN_PACKS_CLIENTBOUND, ::writeKnownPackSelection)
+            transport.writeFrame(ConfigurationPackets.selectKnownPacksClientbound(MinecraftVersion.V1_21_11), ::writeKnownPackSelection)
             val selectedPacks = transport.readFrame()
             assertEquals(ConfigurationPackets.SELECT_KNOWN_PACKS_SERVERBOUND, selectedPacks.id)
             assertKnownPackSelection(selectedPacks)

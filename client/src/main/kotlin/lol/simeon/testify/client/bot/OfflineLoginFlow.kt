@@ -66,7 +66,7 @@ internal class OfflineLoginFlow(
             ConfigurationPackets.PING_CLIENTBOUND -> {
                 frame.reader().readInt()
             }
-            ConfigurationPackets.SELECT_KNOWN_PACKS_CLIENTBOUND -> {
+            ConfigurationPackets.selectKnownPacksClientbound(version) -> {
                 transport.writeFrame(ConfigurationPackets.SELECT_KNOWN_PACKS_SERVERBOUND) {
                     writeBytes(frame.data)
                 }
