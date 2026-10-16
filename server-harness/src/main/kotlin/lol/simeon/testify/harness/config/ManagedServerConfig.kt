@@ -6,7 +6,7 @@ import lol.simeon.testify.harness.platform.TestifyPlatform
 
 public data class ManagedServerConfig(
     public val platform: TestifyPlatform = TestifyPlatform.PAPER,
-    public val version: MinecraftVersion = MinecraftVersion.V1_21_11,
+    public val version: MinecraftVersion = MinecraftVersion.V26_3,
     public val network: ServerNetworkConfig = ServerNetworkConfig(),
     public val artifacts: ServerArtifactsConfig = ServerArtifactsConfig(),
     public val plugins: List<Path> = emptyList(),

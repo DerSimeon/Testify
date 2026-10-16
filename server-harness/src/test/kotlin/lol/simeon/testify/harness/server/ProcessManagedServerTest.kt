@@ -77,7 +77,7 @@ class ProcessManagedServerTest {
                 assertTrue(Files.isRegularFile(server.workDirectory?.resolve("plugins")?.resolve(plugin.fileName)))
             }
 
-            assertTrue(Files.isRegularFile(directory.resolve("cache").resolve("paper-1.21.11.jar")))
+            assertTrue(Files.isRegularFile(directory.resolve("cache").resolve("paper-26.3.jar")))
             assertEquals(1, http.requestCount("/fake-server.jar"))
         }
     }
@@ -223,7 +223,7 @@ class ProcessManagedServerTest {
         val manifest = Manifest()
         manifest.mainAttributes[Attributes.Name.MANIFEST_VERSION] = "1.0"
         manifest.mainAttributes[Attributes.Name.MAIN_CLASS] = "org.bukkit.craftbukkit.Main"
-        val jar = outputDirectory.resolve("paper-1.21.11.jar")
+        val jar = outputDirectory.resolve("paper-26.3.jar")
         jarClasses(classesDirectory, jar, manifest)
         return jar
     }

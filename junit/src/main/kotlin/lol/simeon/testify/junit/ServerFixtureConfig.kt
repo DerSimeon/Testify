@@ -20,7 +20,7 @@ import lol.simeon.testify.helper.session.HelperSession
 public data class ServerFixtureConfig(
     public val lifecycle: ServerLifecycle = ServerLifecycle.MANAGED,
     public val platform: TestifyPlatform = TestifyPlatform.PAPER,
-    public val version: MinecraftVersion = MinecraftVersion.V1_21_11,
+    public val version: MinecraftVersion = MinecraftVersion.V26_3,
     public val host: String = "127.0.0.1",
     public val port: Int = 0,
     public val plugins: List<Path> = emptyList(),

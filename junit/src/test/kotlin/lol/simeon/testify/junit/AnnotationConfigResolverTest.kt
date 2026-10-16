@@ -34,6 +34,19 @@ class AnnotationConfigResolverTest {
     }
 
     @Test
+    fun `testify version system property overrides annotation version`() {
+        val annotation = AnnotatedVersionTest::class.java.getAnnotation(TestifyServer::class.java)
+        System.setProperty("testify.version", "1.21.11")
+        try {
+            val config = AnnotationConfigResolver.resolve(annotation)
+
+            assertEquals(MinecraftVersion.V1_21_11, config.server.version)
+        } finally {
+            System.clearProperty("testify.version")
+        }
+    }
+
+    @Test
     fun `external server config ignores managed download settings`() {
         val fixture = ServerFixtureConfig(
             lifecycle = ServerLifecycle.EXTERNAL,
@@ -89,3 +102,6 @@ class AnnotationConfigResolverTest {
         assertFalse(managed.helperPluginEnabled)
     }
 }
+
+@TestifyServer(version = "26.3")
+private class AnnotatedVersionTest

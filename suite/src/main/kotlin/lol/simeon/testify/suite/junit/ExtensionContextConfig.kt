@@ -12,7 +12,9 @@ internal fun ExtensionContext.resolveConfig(): TestifyConfig {
     } else {
         TestifyConfig(
             address = ServerAddress(annotation.host, annotation.port),
-            version = MinecraftVersion.parse(annotation.version),
+            version = MinecraftVersion.parse(
+                System.getProperty("testify.version")?.takeIf { it.isNotBlank() } ?: annotation.version,
+            ),
             botNamePrefix = annotation.botNamePrefix,
         )
     }

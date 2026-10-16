@@ -5,7 +5,7 @@ import lol.simeon.testify.core.model.ServerAddress
 
 public data class TestifyConfig(
     public val address: ServerAddress = ServerAddress("localhost"),
-    public val version: MinecraftVersion = MinecraftVersion.V1_21_11,
+    public val version: MinecraftVersion = MinecraftVersion.V26_3,
     public val botNamePrefix: String = "Testify",
 ) {
     init {

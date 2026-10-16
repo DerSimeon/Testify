@@ -21,7 +21,9 @@ internal object AnnotationConfigResolver {
         val fixture = ServerFixtureConfig(
             lifecycle = annotation.lifecycle,
             platform = annotation.platform,
-            version = MinecraftVersion.parse(annotation.version),
+            version = MinecraftVersion.parse(
+                System.getProperty("testify.version")?.takeIf { it.isNotBlank() } ?: annotation.version,
+            ),
             host = annotation.host,
             port = annotation.port,
             plugins = annotation.plugins.map(Path::of),
