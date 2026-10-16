@@ -19,7 +19,7 @@ plugins {
 }
 
 group = "lol.simeon"
-version = "1.1.2"
+version = "1.2.0"
 
 dependencies {
     kover(project(":core"))

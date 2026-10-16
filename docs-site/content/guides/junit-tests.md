@@ -4,9 +4,10 @@
 
 Production Paper tests usually need:
 
-- `version = "1.21.11"`
 - `plugins = ["build/libs/plugin.jar"]`
 - `helperPlugin = true`
+
+`version` defaults to `26.3`. Set it only to pin another supported version.
 
 Inject `TestifyContext` into normal test methods to connect bots, run commands, inspect logs, and assert helper snapshots.
 
@@ -16,7 +17,6 @@ For slower integration classes, set `runOnce = true` to start one managed server
 
 ```kotlin
 @TestifyServer(
-  version = "1.21.11",
   plugins = ["build/libs/plugin.jar"],
   runOnce = true,
   resetActions = [
@@ -26,6 +26,22 @@ For slower integration classes, set `runOnce = true` to start one managed server
   maxRam = "2G",
 )
 class PluginFlowTest
+```
+
+## Overriding The Server Version
+
+The `testify.version` JVM system property overrides the `@TestifyServer(version = ...)` value, so one test suite can run against several Minecraft versions. Forward a Gradle property to the test JVM only when it is set:
+
+```kotlin
+tasks.test {
+  providers.gradleProperty("testify.version").orNull?.let { systemProperty("testify.version", it) }
+}
+```
+
+Then pick the version per run:
+
+```bash
+./gradlew test -Ptestify.version=1.21.11
 ```
 
 `resetActions` run after the managed server shuts down, so reusable server directories can keep downloaded libraries while deleting world and player state.

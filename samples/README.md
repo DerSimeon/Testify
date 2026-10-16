@@ -15,7 +15,7 @@ Then run the Paper command sample:
 ./gradlew -p samples/paper-command-plugin test -Ptestify.realTests=true
 ```
 
-The real test starts managed Paper `1.21.11`, installs the sample plugin plus the Testify helper plugin, connects a bot, runs `/reward`, checks chat, and verifies the inventory through the helper channel.
+The real test starts managed Paper `26.3` (the default version; override it with `-Ptestify.version=1.21.11`), installs the sample plugin plus the Testify helper plugin, connects a bot, runs `/reward`, checks chat, and verifies the inventory through the helper channel.
 
 ## Sample Status
 

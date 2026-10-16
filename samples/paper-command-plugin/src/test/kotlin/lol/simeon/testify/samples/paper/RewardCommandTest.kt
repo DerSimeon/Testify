@@ -7,7 +7,6 @@ import org.junit.jupiter.api.condition.EnabledIf
 import org.junit.jupiter.api.Test
 
 @TestifyServer(
-    version = "1.21.11",
     plugins = ["build/libs/paper-command-plugin.jar"],
     helperPlugin = true,
 )

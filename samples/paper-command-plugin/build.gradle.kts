@@ -42,4 +42,5 @@ tasks.test {
             .orElse("false")
             .get(),
     )
+    providers.gradleProperty("testify.version").orNull?.let { systemProperty("testify.version", it) }
 }

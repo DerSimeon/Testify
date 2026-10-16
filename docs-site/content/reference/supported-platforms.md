@@ -2,10 +2,16 @@
 
 ## Production
 
+- Paper `26.3` (default)
+- Paper `26.2`
+- Paper `26.1.2`
 - Paper `1.21.11`
 
 ## Compatibility Smoke
 
+- Purpur `26.3`
+- Purpur `26.2`
+- Purpur `26.1.2`
 - Purpur `1.21.11`
 
 ## Preview Or Manual
@@ -14,6 +20,10 @@
 - Velocity
 - Spigot
 
-Protocol support is limited to `1.21.11` and `26.1.2` for Testify 1.1.2.
+Protocol support covers `1.21.11` (protocol 774), `26.1.1` and `26.1.2` (protocol 775), `26.2` (protocol 776), and `26.3` (protocol 777) for Testify 1.2.0.
 
-Online/Microsoft auth, RCON-only workflows, modded servers, and broad legacy version matrices are outside the 1.1.2 support promise.
+`26.1.1` is accepted because it shares protocol 775 with `26.1.2`, but it is not CI-tested: Paper only publishes alpha builds for it and Purpur has no build.
+
+26.x servers require Java 25. `1.21.11` runs on Java 21.
+
+Online/Microsoft auth, RCON-only workflows, modded servers, and broad legacy version matrices are outside the 1.2.0 support promise.
