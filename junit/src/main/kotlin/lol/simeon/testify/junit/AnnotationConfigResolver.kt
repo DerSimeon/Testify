@@ -10,18 +10,20 @@ internal object AnnotationConfigResolver {
         val annotation = context.requiredTestMethod.getAnnotation(TestifyServer::class.java)
             ?: context.requiredTestClass.getAnnotation(TestifyServer::class.java)
             ?: return TestifyConfig()
-        return resolve(annotation, defaultWorkDirectory(context, annotation))
+        return resolve(annotation, context)
     }
 
     fun resolve(annotation: TestifyServer): TestifyConfig {
         return resolve(annotation, null)
     }
 
-    private fun resolve(annotation: TestifyServer, defaultWorkDirectory: Path?): TestifyConfig {
+    private fun resolve(annotation: TestifyServer, context: ExtensionContext?): TestifyConfig {
+        val version = resolveVersion(annotation)
+        val defaultWorkDirectory = context?.let { defaultWorkDirectory(it, annotation, version) }
         val fixture = ServerFixtureConfig(
             lifecycle = annotation.lifecycle,
             platform = annotation.platform,
-            version = resolveVersion(annotation),
+            version = version,
             host = annotation.host,
             port = annotation.port,
             plugins = annotation.plugins.map(Path::of),
@@ -45,7 +47,11 @@ internal object AnnotationConfigResolver {
         )
     }
 
-    private fun defaultWorkDirectory(context: ExtensionContext, annotation: TestifyServer): Path? {
+    private fun defaultWorkDirectory(
+        context: ExtensionContext,
+        annotation: TestifyServer,
+        version: MinecraftVersion,
+    ): Path? {
         if (annotation.lifecycle != ServerLifecycle.MANAGED) {
             return null
         }
@@ -56,7 +62,7 @@ internal object AnnotationConfigResolver {
             context.requiredTestMethod.name + "-" + Integer.toHexString(context.uniqueId.hashCode())
         }
         // Per-version directories: a failed run keeps its world, and older servers cannot load newer worlds.
-        return Path.of("build", "testify-server", resolveVersion(annotation).id, sanitize("$className-$methodName"))
+        return Path.of("build", "testify-server", version.id, sanitize("$className-$methodName"))
     }
 
     private fun resolveVersion(annotation: TestifyServer): MinecraftVersion =

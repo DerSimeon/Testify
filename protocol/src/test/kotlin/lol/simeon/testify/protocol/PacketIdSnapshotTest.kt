@@ -21,9 +21,9 @@ class PacketIdSnapshotTest {
     fun `registry packet ids match server data generator reports`() {
         MinecraftVersion.entries.forEach { version ->
             val report = loadReport(version)
-            val play = PlayPackets.forVersion(version)
-            val expected = registryIds(version, play).mapValues { (key, _) -> report.getValue(key) }
-            assertEquals(expected, registryIds(version, play), "Packet ids for ${version.id}")
+            val actual = registryIds(version, PlayPackets.forVersion(version))
+            val expected = actual.mapValues { (key, _) -> report.getValue(key) }
+            assertEquals(expected, actual, "Packet ids for ${version.id}")
         }
     }
 
