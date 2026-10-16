@@ -21,9 +21,7 @@ internal object AnnotationConfigResolver {
         val fixture = ServerFixtureConfig(
             lifecycle = annotation.lifecycle,
             platform = annotation.platform,
-            version = MinecraftVersion.parse(
-                System.getProperty("testify.version")?.takeIf { it.isNotBlank() } ?: annotation.version,
-            ),
+            version = resolveVersion(annotation),
             host = annotation.host,
             port = annotation.port,
             plugins = annotation.plugins.map(Path::of),
@@ -57,8 +55,12 @@ internal object AnnotationConfigResolver {
         } else {
             context.requiredTestMethod.name + "-" + Integer.toHexString(context.uniqueId.hashCode())
         }
-        return Path.of("build", "testify-server", sanitize("$className-$methodName"))
+        // Per-version directories: a failed run keeps its world, and older servers cannot load newer worlds.
+        return Path.of("build", "testify-server", resolveVersion(annotation).id, sanitize("$className-$methodName"))
     }
+
+    private fun resolveVersion(annotation: TestifyServer): MinecraftVersion =
+        MinecraftVersion.parse(System.getProperty("testify.version")?.takeIf { it.isNotBlank() } ?: annotation.version)
 
     private fun sanitize(value: String): String =
         value.replace(UNSAFE_PATH_CHARS, "-").trim('-').ifBlank { "test" }
