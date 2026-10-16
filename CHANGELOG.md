@@ -7,6 +7,7 @@ All notable changes to Testify are documented here.
 - Added support for Minecraft 26.1.1, 26.2, and 26.3 alongside 1.21.11 and 26.1.2.
 - Fixed 26.1.2 play packet IDs, which previously reused the 1.21.11 IDs.
 - Changed the default server version to 26.3.
+- Breaking: removed `ConfigurationPackets.SELECT_KNOWN_PACKS_CLIENTBOUND`; use `ConfigurationPackets.selectKnownPacksClientbound(version)`, since the id moves to `0x0F` in 26.3.
 - Added packet-ID snapshot tests generated from each server jar's data-generator `packets.json` report.
 - Updated `ServerboundInteract` for the 26.1 layout (hand, location, sneaking; no action type) and `ServerboundAcceptTeleportation` for the 26.3 position and rotation fields.
 - Added the `testify.version` system property to override `@TestifyServer(version = ...)`.
