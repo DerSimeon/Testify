@@ -18,7 +18,6 @@ import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.event.player.PlayerCommandPreprocessEvent
-import org.bukkit.event.player.PlayerInteractAtEntityEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerInputEvent
@@ -262,12 +261,6 @@ class RewardPlugin : JavaPlugin(), TabExecutor, Listener {
 
     @EventHandler
     fun onEntityInteract(event: PlayerInteractEntityEvent) {
-        record("interact-entity", event.player.name, event.rightClicked.entityId.toString())
-    }
-
-    // 26.x servers fire only this subclass for entity interactions, and Bukkit does not deliver it to parent listeners.
-    @EventHandler
-    fun onEntityInteractAt(event: PlayerInteractAtEntityEvent) {
         record("interact-entity", event.player.name, event.rightClicked.entityId.toString())
     }
 
