@@ -88,16 +88,18 @@ class MinecraftClientFakeServerTest {
 
     @Test
     fun `bot answers configuration keepalive ping and known packs`() {
-        FakeMinecraftServer(
-            ::handleStatusConnection,
-            ::handleConfigurationNegotiation,
-        ).use { server ->
-            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, BotProfile("ConfigBot"))
+        listOf(MinecraftVersion.V1_21_11, MinecraftVersion.V26_3).forEach { version ->
+            FakeMinecraftServer(
+                ::handleStatusConnection,
+                { socket -> handleConfigurationNegotiation(socket, version) },
+            ).use { server ->
+                val bot = MinecraftClient().bot(server.address, version, BotProfile("ConfigBot"))
 
-            bot.connect()
+                bot.connect()
 
-            assertEquals(null, bot.lastDisconnectReason)
-            bot.close()
+                assertEquals(null, bot.lastDisconnectReason, "Configuration for ${version.id}")
+                bot.close()
+            }
         }
     }
 
@@ -218,7 +220,24 @@ class MinecraftClientFakeServerTest {
         FakeMinecraftServer(
             ::handleStatusConnection,
             { socket ->
-                handleModernTeleportAndInteract(socket, acknowledged, interaction, teleportSeen, interactionSeen)
+                handleTeleportAndInteract(
+                    socket,
+                    MinecraftVersion.V26_3,
+                    { ack, _ ->
+                        acknowledged.set(
+                            BotLocation(
+                                x = ack.readDouble(),
+                                y = ack.readDouble(),
+                                z = ack.readDouble(),
+                                yaw = ack.readFloat(),
+                                pitch = ack.readFloat(),
+                            ),
+                        )
+                    },
+                    interaction,
+                    teleportSeen,
+                    interactionSeen,
+                )
             },
         ).use { server ->
             val bot = MinecraftClient().bot(server.address, MinecraftVersion.V26_3, BotProfile("ModernBot"))
@@ -229,6 +248,39 @@ class MinecraftClientFakeServerTest {
 
             assertEquals(true, interactionSeen.await(5, TimeUnit.SECONDS))
             assertEquals(BotLocation(x = 10.0, y = 64.0, z = -5.0, yaw = 180f, pitch = 15f), acknowledged.get())
+            assertEquals(listOf<Any>(42, 1, 0, true), interaction.get())
+
+            bot.close()
+        }
+    }
+
+    @Test
+    fun `bot uses 26_1 entity interaction layout with plain teleport acknowledgement on 26_2`() {
+        val acknowledgedPayload = AtomicReference<Int>()
+        val interaction = AtomicReference<List<Any>>()
+        val teleportSeen = CountDownLatch(1)
+        val interactionSeen = CountDownLatch(1)
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            { socket ->
+                handleTeleportAndInteract(
+                    socket,
+                    MinecraftVersion.V26_2,
+                    { _, frameSize -> acknowledgedPayload.set(frameSize) },
+                    interaction,
+                    teleportSeen,
+                    interactionSeen,
+                )
+            },
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V26_2, BotProfile("ModernBot"))
+
+            bot.connect()
+            assertEquals(true, teleportSeen.await(5, TimeUnit.SECONDS))
+            bot.interactEntity(entityId = 42, hand = Hand.OFF, sneaking = true)
+
+            assertEquals(true, interactionSeen.await(5, TimeUnit.SECONDS))
+            assertEquals(1, acknowledgedPayload.get(), "Only the one-byte teleport id")
             assertEquals(listOf<Any>(42, 1, 0, true), interaction.get())
 
             bot.close()
@@ -418,7 +470,7 @@ class MinecraftClientFakeServerTest {
         }
     }
 
-    private fun handleConfigurationNegotiation(socket: Socket) {
+    private fun handleConfigurationNegotiation(socket: Socket, version: MinecraftVersion) {
         socket.use {
             val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
             readLoginStart(transport)
@@ -436,7 +488,7 @@ class MinecraftClientFakeServerTest {
             assertEquals(ConfigurationPackets.KEEP_ALIVE_SERVERBOUND, keepAlive.id)
             assertEquals(CONFIGURATION_KEEP_ALIVE_ID, keepAlive.reader().readLong())
             transport.writeFrame(
-                ConfigurationPackets.selectKnownPacksClientbound(MinecraftVersion.V1_21_11),
+                ConfigurationPackets.selectKnownPacksClientbound(version),
                 ::writeKnownPackSelection,
             )
             val selectedPacks = transport.readFrame()
@@ -444,8 +496,8 @@ class MinecraftClientFakeServerTest {
             assertKnownPackSelection(selectedPacks)
             transport.writeFrame(ConfigurationPackets.FINISH_CONFIGURATION_CLIENTBOUND)
             assertEquals(ConfigurationPackets.FINISH_CONFIGURATION_SERVERBOUND, transport.readFrame().id)
-            writePlayLogin(transport)
-            assertPlayerLoaded(transport)
+            writePlayLogin(transport, version)
+            assertPlayerLoaded(transport, version)
         }
     }
 
@@ -548,17 +600,18 @@ class MinecraftClientFakeServerTest {
         }
     }
 
-    private fun handleModernTeleportAndInteract(
+    private fun handleTeleportAndInteract(
         socket: Socket,
-        acknowledged: AtomicReference<BotLocation>,
+        version: MinecraftVersion,
+        readAcknowledgement: (reader: PacketReader, frameSize: Int) -> Unit,
         interaction: AtomicReference<List<Any>>,
         teleportSeen: CountDownLatch,
         interactionSeen: CountDownLatch,
     ) {
         socket.use {
             val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
-            completeConfiguration(transport, "ModernBot", MinecraftVersion.V26_3)
-            val play = ProtocolRegistry.forVersion(MinecraftVersion.V26_3).play
+            completeConfiguration(transport, "ModernBot", version)
+            val play = ProtocolRegistry.forVersion(version).play
             transport.writeFrame(play.playerPositionClientbound) {
                 writeVarInt(TELEPORT_ID)
                 writeDouble(10.0)
@@ -575,15 +628,7 @@ class MinecraftClientFakeServerTest {
             assertEquals(play.acceptTeleportationServerbound, ack.id)
             val ackReader = ack.reader()
             assertEquals(TELEPORT_ID, ackReader.readVarInt())
-            acknowledged.set(
-                BotLocation(
-                    x = ackReader.readDouble(),
-                    y = ackReader.readDouble(),
-                    z = ackReader.readDouble(),
-                    yaw = ackReader.readFloat(),
-                    pitch = ackReader.readFloat(),
-                ),
-            )
+            readAcknowledgement(ackReader, ack.data.size)
             teleportSeen.countDown()
             val interact = generateSequence { transport.readFrame() }
                 .first { frame -> frame.id == play.interactServerbound }
