@@ -34,7 +34,10 @@ public annotation class TestifyServer(
     public val aikarFlags: Boolean = true,
     public val javaArgs: Array<String> = [],
     public val resetActions: Array<ResetAction> = [],
-    /** Extra `server.properties` entries as `key=value`, such as `level-type=minecraft:flat`; they override Testify's defaults. */
+    /**
+     * Extra `server.properties` entries as `key=value`, such as `level-type=minecraft:flat`.
+     * They override Testify's defaults.
+     */
     public val serverProperties: Array<String> = [],
     public val botNamePrefix: String = "Testify",
     public val reportDir: String = "build/testify-artifacts",

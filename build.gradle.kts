@@ -157,6 +157,9 @@ subprojects {
             "--report",
             "sarif:${reports.resolve("detekt.sarif").absolutePath}",
         )
+        // Without declared inputs Gradle treats the task as up to date after any earlier run and skips changed sources.
+        this.inputs.files(sourceDirectories)
+        this.inputs.file(rootProject.file("config/detekt/detekt.yml"))
         outputs.files(
             reports.resolve("detekt.xml"),
             reports.resolve("detekt.html"),
