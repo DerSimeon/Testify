@@ -292,8 +292,8 @@ class MinecraftClientFakeServerTest {
         val packetIds = AtomicReference<List<Int>>()
         val chatMessage = AtomicReference<String>()
         val movements = AtomicReference<List<BotLocation>>()
-        val rotation = AtomicReference<BotLocation>()
-        val useItemRotation = AtomicReference<BotLocation>()
+        // The player_rotation packet, then the rotation carried by use_item.
+        val rotations = AtomicReference<List<BotLocation>>()
         val blockActions = AtomicReference<List<BlockAction>>()
         val packetsSeen = CountDownLatch(1)
         FakeMinecraftServer(
@@ -304,8 +304,7 @@ class MinecraftClientFakeServerTest {
                     packetIds,
                     chatMessage,
                     movements,
-                    rotation,
-                    useItemRotation,
+                    rotations,
                     blockActions,
                     packetsSeen,
                 )
@@ -337,8 +336,7 @@ class MinecraftClientFakeServerTest {
             assertLocation(bot.location, x = 0.43, y = 0.0, z = 0.215)
             assertEquals(90f, bot.location.yaw)
             assertEquals(20f, bot.location.pitch)
-            assertEquals(BotLocation(yaw = 90f, pitch = 20f), rotation.get())
-            assertEquals(BotLocation(yaw = 90f, pitch = 20f), useItemRotation.get(), "use_item carries the bot rotation")
+            assertEquals(List(2) { BotLocation(yaw = 90f, pitch = 20f) }, rotations.get())
             assertEquals(
                 listOf(
                     BlockAction(START_DESTROY_BLOCK, BlockPosition(4, 64, 5), BlockFace.UP),
@@ -646,8 +644,7 @@ class MinecraftClientFakeServerTest {
         packetIds: AtomicReference<List<Int>>,
         chatMessage: AtomicReference<String>,
         movements: AtomicReference<List<BotLocation>>,
-        rotation: AtomicReference<BotLocation>,
-        useItemRotation: AtomicReference<BotLocation>,
+        rotations: AtomicReference<List<BotLocation>>,
         blockActions: AtomicReference<List<BlockAction>>,
         packetsSeen: CountDownLatch,
     ) {
@@ -663,11 +660,11 @@ class MinecraftClientFakeServerTest {
                     .filter { frame -> frame.id == play.playerPositionServerbound }
                     .map(::readMovement),
             )
-            rotation.set(readRotation(frames.first { frame -> frame.id == play.playerRotationServerbound }))
+            val rotation = readRotation(frames.first { frame -> frame.id == play.playerRotationServerbound })
             val useItem = PacketReader(frames.first { frame -> frame.id == play.useItemServerbound }.data)
             useItem.readVarInt()
             useItem.readVarInt()
-            useItemRotation.set(BotLocation(yaw = useItem.readFloat(), pitch = useItem.readFloat()))
+            rotations.set(listOf(rotation, BotLocation(yaw = useItem.readFloat(), pitch = useItem.readFloat())))
             blockActions.set(
                 frames
                     .filter { frame -> frame.id == play.playerActionServerbound }
