@@ -14,6 +14,10 @@ All notable changes to Testify are documented here.
 - Run the real Paper sample tests in CI as a matrix over 1.21.11, 26.1.2, 26.2, and 26.3.
 - Managed servers now write `white-list=false`; 26.x servers enable the whitelist by default and kicked every bot.
 - Default managed work directories are now `build/testify-server/<version>/...`, so switching versions no longer reuses a world an older server cannot load.
+- Added `@TestifyServer(serverProperties = ["key=value"])` for extra `server.properties` entries, such as `level-type=minecraft:flat`. Breaking for binary callers: `ServerFixtureConfig` gained a `serverProperties` constructor parameter.
+- Fixed bots being disconnected with `Frame length cannot be zero`: the reader thread's keep-alive and teleport replies could interleave with action packets on the socket.
+- Fixed `useHeldItem` sending yaw and pitch `0`, which made the server turn the bot before ray-tracing the use.
+- Added a `realTests` task to the Paper sample that runs every supported version in parallel.
 
 ## 1.1.2 - 2026-06-19
 

@@ -46,6 +46,15 @@ Then pick the version per run:
 
 `resetActions` run after the managed server shuts down, so reusable server directories can keep downloaded libraries while deleting world and player state.
 
+Managed servers generate a normal world with a random seed, so terrain differs on every run. Tests that place blocks or spawn entities at fixed coordinates are more reliable in a flat world. Pass extra `server.properties` entries as `key=value` strings; they override Testify's defaults:
+
+```kotlin
+@TestifyServer(
+  plugins = ["build/libs/plugin.jar"],
+  serverProperties = ["level-type=minecraft:flat"],
+)
+```
+
 Managed server JVMs use Aikar-style G1 flags by default. Tune memory with `minRam` and `maxRam`, disable the flags with `aikarFlags = false`, or append custom JVM settings with `javaArgs`.
 
 Bots expose explicit connection state:

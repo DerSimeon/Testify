@@ -44,3 +44,29 @@ tasks.test {
     )
     providers.gradleProperty("testify.version").orNull?.let { systemProperty("testify.version", it) }
 }
+
+// One task per version so `realTests` runs every version at once; the configuration cache lets them run in parallel.
+val realTestVersions = listOf("1.21.11", "26.1.2", "26.2", "26.3")
+val realTestTasks = realTestVersions.map { minecraftVersion ->
+    tasks.register<Test>("realTest-$minecraftVersion") {
+        description = "Runs the real Paper sample tests on Minecraft $minecraftVersion."
+        group = "verification"
+        testClassesDirs = sourceSets.test.get().output.classesDirs
+        classpath = sourceSets.test.get().runtimeClasspath
+        useJUnitPlatform()
+        dependsOn(tasks.jar)
+        testLogging {
+            events("failed", "skipped")
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
+        systemProperty("testify.realTests", "true")
+        systemProperty("testify.version", minecraftVersion)
+        outputs.upToDateWhen { false }
+    }
+}
+
+tasks.register("realTests") {
+    description = "Runs the real Paper sample tests on every supported version in parallel."
+    group = "verification"
+    dependsOn(realTestTasks)
+}

@@ -39,6 +39,11 @@ internal object AnnotationConfigResolver {
             aikarFlags = annotation.aikarFlags,
             javaArguments = annotation.javaArgs.toList(),
             resetActions = annotation.resetActions.toList(),
+            serverProperties = annotation.serverProperties.associate { entry ->
+                val key = entry.substringBefore('=', missingDelimiterValue = "")
+                require(key.isNotBlank()) { "Server property '$entry' must be written as key=value." }
+                key to entry.substringAfter('=')
+            },
         )
         return TestifyConfig(
             server = fixture,

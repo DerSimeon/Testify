@@ -293,6 +293,7 @@ class MinecraftClientFakeServerTest {
         val chatMessage = AtomicReference<String>()
         val movements = AtomicReference<List<BotLocation>>()
         val rotation = AtomicReference<BotLocation>()
+        val useItemRotation = AtomicReference<BotLocation>()
         val blockActions = AtomicReference<List<BlockAction>>()
         val packetsSeen = CountDownLatch(1)
         FakeMinecraftServer(
@@ -304,6 +305,7 @@ class MinecraftClientFakeServerTest {
                     chatMessage,
                     movements,
                     rotation,
+                    useItemRotation,
                     blockActions,
                     packetsSeen,
                 )
@@ -336,6 +338,7 @@ class MinecraftClientFakeServerTest {
             assertEquals(90f, bot.location.yaw)
             assertEquals(20f, bot.location.pitch)
             assertEquals(BotLocation(yaw = 90f, pitch = 20f), rotation.get())
+            assertEquals(BotLocation(yaw = 90f, pitch = 20f), useItemRotation.get(), "use_item carries the bot rotation")
             assertEquals(
                 listOf(
                     BlockAction(START_DESTROY_BLOCK, BlockPosition(4, 64, 5), BlockFace.UP),
@@ -644,6 +647,7 @@ class MinecraftClientFakeServerTest {
         chatMessage: AtomicReference<String>,
         movements: AtomicReference<List<BotLocation>>,
         rotation: AtomicReference<BotLocation>,
+        useItemRotation: AtomicReference<BotLocation>,
         blockActions: AtomicReference<List<BlockAction>>,
         packetsSeen: CountDownLatch,
     ) {
@@ -660,6 +664,10 @@ class MinecraftClientFakeServerTest {
                     .map(::readMovement),
             )
             rotation.set(readRotation(frames.first { frame -> frame.id == play.playerRotationServerbound }))
+            val useItem = PacketReader(frames.first { frame -> frame.id == play.useItemServerbound }.data)
+            useItem.readVarInt()
+            useItem.readVarInt()
+            useItemRotation.set(BotLocation(yaw = useItem.readFloat(), pitch = useItem.readFloat()))
             blockActions.set(
                 frames
                     .filter { frame -> frame.id == play.playerActionServerbound }

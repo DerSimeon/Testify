@@ -78,6 +78,8 @@ class RewardPlugin : JavaPlugin(), TabExecutor, Listener {
         armorStand.addScoreboardTag(label)
         armorStand.isInvisible = false
         armorStand.isInvulnerable = true
+        // Without gravity it stays within the bot's reach instead of falling to the random terrain below.
+        armorStand.setGravity(false)
         logger.info("TESTIFY_SAMPLE_ENTITY $label ${armorStand.entityId}")
         return true
     }

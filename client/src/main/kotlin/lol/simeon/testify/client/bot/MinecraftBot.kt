@@ -231,11 +231,13 @@ public class MinecraftBot(
 
     override fun useHeldItem(hand: Hand) {
         transcript.record(BotEventType.ACTION_SENT, "use_item ${hand.name.lowercase()}")
+        val rotation = synchronized(movementLock) { currentLocation }
+        // The server snaps the player to this rotation before ray-tracing, so it must be the bot's own.
         sendPlayPacket(registry.play.useItemServerbound) {
             writeVarInt(hand.protocolId)
             writeVarInt(nextSequence())
-            writeFloat(0f)
-            writeFloat(0f)
+            writeFloat(rotation.yaw)
+            writeFloat(rotation.pitch)
         }
     }
 

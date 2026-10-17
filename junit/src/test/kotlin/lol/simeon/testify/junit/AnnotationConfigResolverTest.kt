@@ -32,6 +32,10 @@ class AnnotationConfigResolverTest {
         assertFalse(config.server.aikarFlags)
         assertEquals(listOf("-Dtestify.test=true"), config.server.javaArguments)
         assertEquals(listOf(ResetAction.DELETE_WORLD, ResetAction.DELETE_PLAYER_DATA), config.server.resetActions)
+        assertEquals(
+            mapOf("level-type" to "minecraft:flat", "motd" to "a=b"),
+            config.server.managed(helperPluginEnabled = false).properties.extraProperties,
+        )
     }
 
     @Test

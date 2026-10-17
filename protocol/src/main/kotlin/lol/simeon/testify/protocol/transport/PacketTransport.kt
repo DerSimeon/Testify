@@ -37,6 +37,8 @@ public class PacketTransport(
         writePayload(PacketWriter.packet(packetId, block))
     }
 
+    // Synchronized because the bot's reader thread answers keep-alives and teleports while tests send actions.
+    @Synchronized
     public fun writePayload(payload: ByteArray): Unit {
         val frame = if (compressionThreshold >= 0) {
             compressPacket(payload)
