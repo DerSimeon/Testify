@@ -122,6 +122,7 @@ public class MinecraftBot(
         activeContainerId = null
         activeContainerStateId = 0
         lastDisconnectReason = null
+        synchronized(movementLock) { heldInputFlags = INPUT_NONE }
         latestStatus = runCatching { statusClient.ping(address, version) }.getOrNull()
         refreshPlayersFromStatus()
         state = BotState.CONNECTING
