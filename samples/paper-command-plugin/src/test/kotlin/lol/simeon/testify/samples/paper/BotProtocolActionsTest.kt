@@ -102,6 +102,27 @@ class BotProtocolActionsTest {
     }
 
     @Test
+    fun `bot movement is accepted right after a cross-world teleport`(context: TestifyContext) {
+        val bot = context.connectBot("NetherBot")
+        context.helper.dispatchConsoleCommand("gamemode creative ${bot.profile.name}")
+        waitForTeleportAck(context, bot) {
+            // Above the nether roof, so the spot is air whatever the terrain.
+            context.helper.dispatchConsoleCommand("execute in minecraft:the_nether run tp ${bot.profile.name} 0.5 130 0.5")
+        }
+        context.await.until("${bot.profile.name} to announce player loaded", Duration.ofSeconds(10)) {
+            bot.transcript.containsMessage(BotEventType.ACTION_SENT, "player_loaded")
+        }
+        val arrived = context.helper.player(bot.profile.name)?.location
+        assertTrue(arrived?.world.orEmpty().contains("nether"), "Expected the nether but was $arrived")
+
+        // Paper drops movement until the client reports loaded or 60 ticks pass, so move right away.
+        bot.look(yaw = 0f, pitch = 0f)
+        bot.walkForward(ticks = 2)
+
+        context.assertions.playerNearLocation(bot.profile.name, checkNotNull(arrived).copy(z = 0.93), tolerance = 0.1)
+    }
+
+    @Test
     fun `bot held slot and item use packets have server-visible happy and unhappy paths`(context: TestifyContext) {
         val happy = context.connectBot("ItemBot")
         context.helper.dispatchConsoleCommand("gamemode creative ${happy.profile.name}")

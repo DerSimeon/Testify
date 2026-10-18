@@ -36,6 +36,7 @@ public data class PlayPackets(
     public val playerChatClientbound: Int,
     public val playerInfoUpdateClientbound: Int,
     public val playerPositionClientbound: Int,
+    public val respawnClientbound: Int,
     public val systemChatClientbound: Int,
 ) {
     public companion object {
@@ -82,6 +83,7 @@ public data class PlayPackets(
             playerChatClientbound = 0x3F,
             playerInfoUpdateClientbound = 0x44,
             playerPositionClientbound = 0x46,
+            respawnClientbound = 0x50,
             systemChatClientbound = 0x77,
         )
 
@@ -113,6 +115,7 @@ public data class PlayPackets(
             playerChatClientbound = 0x41,
             playerInfoUpdateClientbound = 0x46,
             playerPositionClientbound = 0x48,
+            respawnClientbound = 0x52,
             systemChatClientbound = 0x79,
         )
 
@@ -126,6 +129,7 @@ public data class PlayPackets(
             playerChatClientbound = 0x42,
             playerInfoUpdateClientbound = 0x47,
             playerPositionClientbound = 0x49,
+            respawnClientbound = 0x54,
             systemChatClientbound = 0x7C,
         )
     }

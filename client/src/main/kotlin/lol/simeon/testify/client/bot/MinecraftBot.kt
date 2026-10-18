@@ -86,6 +86,10 @@ public class MinecraftBot(
     @Volatile
     private var currentHotbarSlot: Int = 0
 
+    /** Set by a respawn (death or world change) until the position sync that follows it is acknowledged. */
+    @Volatile
+    private var awaitingRespawnPosition: Boolean = false
+
     private val activeTransport: PacketTransport
         get() = checkNotNull(transport) { "Bot transport is not initialized." }
 
@@ -118,6 +122,7 @@ public class MinecraftBot(
         containerOpenLatch = CountDownLatch(1)
         activeContainerId = null
         activeContainerStateId = 0
+        awaitingRespawnPosition = false
         lastDisconnectReason = null
         latestStatus = runCatching { statusClient.ping(address, version) }.getOrNull()
         refreshPlayersFromStatus()
@@ -414,6 +419,8 @@ public class MinecraftBot(
         }
     }
 
+    // One branch per handled packet; splitting the dispatch would only hide it.
+    @Suppress("CyclomaticComplexMethod")
     private fun handlePlayFrame(frame: PacketFrame) {
         when {
             frame.id == registry.play.keepAliveClientbound -> handlePlayKeepAlive(frame)
@@ -421,6 +428,7 @@ public class MinecraftBot(
             frame.id == registry.play.pingClientbound -> handlePlayPing(frame)
             frame.id == registry.play.disconnectClientbound -> handlePlayDisconnect(frame)
             frame.id == registry.play.playerPositionClientbound -> handlePlayerPosition(frame)
+            frame.id == registry.play.respawnClientbound -> handleRespawn(frame)
             frame.id == registry.play.openScreenClientbound -> handleOpenScreen(frame)
             frame.id == registry.play.containerSetContentClientbound -> handleContainerSetContent(frame)
             frame.id == registry.play.containerSetSlotClientbound -> handleContainerSetSlot(frame)
@@ -577,6 +585,25 @@ public class MinecraftBot(
             "accept_teleportation id=$teleportId location=$next",
             registry.play.acceptTeleportationServerbound,
         )
+        if (awaitingRespawnPosition) {
+            awaitingRespawnPosition = false
+            announcePlayerLoaded()
+            transcript.record(BotEventType.ACTION_SENT, "player_loaded", registry.play.playerLoadedServerbound)
+        }
+    }
+
+    /**
+     * The server restarts its 60-tick client-load timer before sending respawn and ignores movement until the
+     * client reports loaded again. Like vanilla, the bot announces it after acknowledging the position sync that
+     * follows the respawn (see [handlePlayerPosition]).
+     */
+    private fun handleRespawn(frame: PacketFrame) {
+        val reader = frame.reader()
+        // Dimension type registry id, then the dimension key.
+        reader.readVarInt()
+        val dimension = reader.readString()
+        awaitingRespawnPosition = true
+        transcript.record(BotEventType.PACKET_RECEIVED, "respawn dimension=$dimension", frame.id)
     }
 
     private fun recordChatIfPresent(frame: PacketFrame): Boolean {

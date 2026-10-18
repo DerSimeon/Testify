@@ -2,6 +2,10 @@
 
 All notable changes to Testify are documented here.
 
+## Unreleased
+
+- Fixed the server ignoring a bot's movement for 60 ticks after a death respawn or cross-world teleport. The bot now handles the respawn packet and sends player-loaded again after acknowledging the position sync that follows it, recording `respawn dimension=<key>` and `player_loaded` in the transcript. Breaking for binary callers: `PlayPackets` gained a `respawnClientbound` constructor parameter.
+
 ## 1.3.0 - 2026-10-18
 
 - Added `BotController.tabComplete(text)`, which asks the server for command suggestions like pressing Tab and returns the matches, plus the `shouldTabComplete(text, contains, excludes)` bot assertion. Breaking for implementers: `BotController` gained `tabComplete`, and `PlayPackets` gained `commandSuggestionServerbound` and `commandSuggestionsClientbound`.
