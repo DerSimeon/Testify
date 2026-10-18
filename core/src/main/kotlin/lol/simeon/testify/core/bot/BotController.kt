@@ -64,6 +64,18 @@ public interface BotController : AutoCloseable {
     /** Sends a player command, with or without a leading slash. */
     public fun command(command: String): Unit
 
+    /**
+     * Asks the server for command suggestions as if the player pressed Tab after typing [text],
+     * the full chat input including the leading `/`, and returns the suggested matches.
+     *
+     * Suggestions come from the server's command tree for this player, so commands and arguments
+     * the player lacks permission for are absent. Paper sends no response when there is nothing
+     * to suggest, so an input without matches fails after [timeout] like a lost response.
+     *
+     * @throws IllegalStateException when no suggestions arrive within [timeout].
+     */
+    public fun tabComplete(text: String, timeout: Duration = Duration.ofSeconds(5)): List<String>
+
     /** Moves the bot forward for the requested number of server ticks. */
     public fun walkForward(ticks: Int = 1): Unit
 

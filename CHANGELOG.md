@@ -2,6 +2,10 @@
 
 All notable changes to Testify are documented here.
 
+## Unreleased
+
+- Added `BotController.tabComplete(text)`, which asks the server for command suggestions like pressing Tab and returns the matches, plus the `shouldTabComplete(text, contains, excludes)` bot assertion. Breaking for implementers: `BotController` gained `tabComplete`, and `PlayPackets` gained `commandSuggestionServerbound` and `commandSuggestionsClientbound`.
+
 ## 1.2.0 - 2026-10-17
 
 - Added support for Minecraft 26.1.1, 26.2, and 26.3 alongside 1.21.11 and 26.1.2.

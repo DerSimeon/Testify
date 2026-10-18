@@ -23,6 +23,8 @@ public final class lol/simeon/testify/junit/BotAssertionsKt {
 	public static synthetic fun shouldLookAt$default (Llol/simeon/testify/core/bot/BotController;FFFLjava/time/Duration;ILjava/lang/Object;)V
 	public static final fun shouldReceiveChatContaining (Llol/simeon/testify/core/bot/BotController;Ljava/lang/String;Ljava/time/Duration;)V
 	public static synthetic fun shouldReceiveChatContaining$default (Llol/simeon/testify/core/bot/BotController;Ljava/lang/String;Ljava/time/Duration;ILjava/lang/Object;)V
+	public static final fun shouldTabComplete (Llol/simeon/testify/core/bot/BotController;Ljava/lang/String;Ljava/util/Collection;Ljava/util/Collection;Ljava/time/Duration;)Ljava/util/List;
+	public static synthetic fun shouldTabComplete$default (Llol/simeon/testify/core/bot/BotController;Ljava/lang/String;Ljava/util/Collection;Ljava/util/Collection;Ljava/time/Duration;ILjava/lang/Object;)Ljava/util/List;
 }
 
 public final class lol/simeon/testify/junit/ResetAction : java/lang/Enum {

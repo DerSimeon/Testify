@@ -49,6 +49,28 @@ public fun BotController.shouldHaveSentCommand(command: String, timeout: Duratio
 }
 
 /**
+ * Tab-completes [text] and asserts the server suggested every entry of [contains] and none of [excludes].
+ *
+ * Returns the suggested matches for further checks.
+ */
+public fun BotController.shouldTabComplete(
+    text: String,
+    contains: Collection<String> = emptyList(),
+    excludes: Collection<String> = emptyList(),
+    timeout: Duration = Duration.ofSeconds(5),
+): List<String> {
+    val matches = tabComplete(text, timeout)
+    val missing = contains - matches.toSet()
+    val unexpected = excludes.filter { it in matches }
+    if (missing.isNotEmpty() || unexpected.isNotEmpty()) {
+        throw AssertionError(
+            "Tab completion of '$text' suggested $matches; missing $missing, unexpected $unexpected.",
+        )
+    }
+    return matches
+}
+
+/**
  * Waits until this bot disconnects with a reason containing [fragment].
  */
 public fun BotController.shouldDisconnectWith(fragment: String, timeout: Duration = Duration.ofSeconds(10)): Unit {

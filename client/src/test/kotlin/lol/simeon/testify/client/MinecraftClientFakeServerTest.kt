@@ -404,6 +404,34 @@ class MinecraftClientFakeServerTest {
         }
     }
 
+    @Test
+    fun `bot tab completes commands and times out without a response`() {
+        val requests = AtomicReference<List<String>>()
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            { socket -> handleLoginSuccessAndSuggestions(socket, requests) },
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, MinecraftVersion.V26_3, BotProfile("TabBot"))
+
+            bot.connect()
+
+            assertEquals(listOf("create", "remove"), bot.tabComplete("/wayfarer "))
+            val failure = assertFailsWith<IllegalStateException> {
+                bot.tabComplete("/recorder ", Duration.ofMillis(200))
+            }
+            assertTrue(failure.message.orEmpty().contains("\"/recorder \""))
+            assertEquals(listOf("/wayfarer ", "/recorder "), requests.get())
+            assertTrue(bot.transcript.containsMessage(BotEventType.ACTION_SENT, "tab_complete id=1 text=/wayfarer "))
+            assertTrue(
+                bot.transcript.containsMessage(
+                    BotEventType.PACKET_RECEIVED,
+                    "command_suggestions id=1 matches=[create, remove]",
+                ),
+            )
+            bot.close()
+        }
+    }
+
     private fun handleStatusConnection(socket: Socket) {
         socket.use {
             val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
@@ -701,6 +729,41 @@ class MinecraftClientFakeServerTest {
         }
     }
 
+    private fun handleLoginSuccessAndSuggestions(socket: Socket, requests: AtomicReference<List<String>>) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "TabBot", MinecraftVersion.V26_3)
+            val play = ProtocolRegistry.forVersion(MinecraftVersion.V26_3).play
+            val first = transport.readFrame()
+            assertEquals(play.commandSuggestionServerbound, first.id)
+            val firstReader = first.reader()
+            val transactionId = firstReader.readVarInt()
+            val firstText = firstReader.readString()
+            // A response for another transaction must not complete this request.
+            transport.writeFrame(play.commandSuggestionsClientbound) {
+                writeVarInt(transactionId + 100)
+                writeVarInt(0)
+                writeVarInt(0)
+                writeVarInt(0)
+            }
+            transport.writeFrame(play.commandSuggestionsClientbound) {
+                writeVarInt(transactionId)
+                writeVarInt(firstText.length)
+                writeVarInt(0)
+                writeVarInt(2)
+                writeString("create")
+                writeBoolean(true)
+                writeBytes(compoundTextComponent("Create a route"))
+                writeString("remove")
+                writeBoolean(false)
+            }
+            val second = transport.readFrame()
+            assertEquals(play.commandSuggestionServerbound, second.id)
+            requests.set(listOf(firstText, second.reader().apply { readVarInt() }.readString()))
+            TimeUnit.MILLISECONDS.sleep(300)
+        }
+    }
+
     private fun completeConfiguration(
         transport: PacketTransport,
         profileName: String,
@@ -920,6 +983,13 @@ class MinecraftClientFakeServerTest {
         ) + payload
     }
 
+    private fun compoundTextComponent(text: String): ByteArray {
+        val key = "text".toByteArray(StandardCharsets.UTF_8)
+        val value = text.toByteArray(StandardCharsets.UTF_8)
+        return byteArrayOf(TAG_COMPOUND, TAG_STRING, 0, key.size.toByte()) + key +
+            byteArrayOf(0, value.size.toByte()) + value + byteArrayOf(TAG_END)
+    }
+
     private companion object {
         private const val FAKE_PLAYER_ENTITY_ID = 1234
         private const val ACTION_PACKET_COUNT = 46
@@ -939,7 +1009,9 @@ class MinecraftClientFakeServerTest {
         private const val POSITION_Z_RIGHT_SHIFT = 38
         private const val START_DESTROY_BLOCK = 0
         private const val STOP_DESTROY_BLOCK = 2
+        private const val TAG_END: Byte = 0
         private const val TAG_STRING: Byte = 8
+        private const val TAG_COMPOUND: Byte = 10
         private const val TELEPORT_ID = 37
         private const val MOVEMENT_TOLERANCE = 0.000_001
     }

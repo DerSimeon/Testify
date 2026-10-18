@@ -5,8 +5,12 @@ import java.net.Socket
 import java.time.Duration
 import java.time.Instant
 import java.util.Collections
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlin.math.cos
 import kotlin.math.sin
@@ -59,6 +63,8 @@ public class MinecraftBot(
     private var activeContainerStateId: Int = 0
 
     private val players = Collections.synchronizedList(mutableListOf<PlayerInfo>())
+    private val pendingSuggestions = ConcurrentHashMap<Int, CompletableFuture<List<String>>>()
+    private val nextSuggestionId = AtomicInteger()
     private val movementLock = Any()
 
     @Volatile
@@ -172,6 +178,24 @@ public class MinecraftBot(
         transcript.record(BotEventType.COMMAND_SENT, normalized)
         sendPlayPacket(registry.play.chatCommandServerbound) {
             writeString(normalized)
+        }
+    }
+
+    override fun tabComplete(text: String, timeout: Duration): List<String> {
+        val transactionId = nextSuggestionId.incrementAndGet()
+        val response = CompletableFuture<List<String>>()
+        pendingSuggestions[transactionId] = response
+        try {
+            transcript.record(BotEventType.ACTION_SENT, "tab_complete id=$transactionId text=$text")
+            sendPlayPacket(registry.play.commandSuggestionServerbound) {
+                writeVarInt(transactionId)
+                writeString(text)
+            }
+            return response.get(timeout.toMillis(), TimeUnit.MILLISECONDS)
+        } catch (timedOut: TimeoutException) {
+            throw IllegalStateException("No command suggestions for \"$text\" arrived within $timeout.", timedOut)
+        } finally {
+            pendingSuggestions.remove(transactionId)
         }
     }
 
@@ -389,6 +413,7 @@ public class MinecraftBot(
             frame.id == registry.play.openScreenClientbound -> handleOpenScreen(frame)
             frame.id == registry.play.containerSetContentClientbound -> handleContainerSetContent(frame)
             frame.id == registry.play.containerSetSlotClientbound -> handleContainerSetSlot(frame)
+            frame.id == registry.play.commandSuggestionsClientbound -> handleCommandSuggestions(frame)
             isChatFrame(frame, registry.play) && recordChatIfPresent(frame) -> Unit
             isChatFrame(frame, registry.play) -> recordUnparsedChatFrame(frame)
             else -> transcript.record(BotEventType.PACKET_RECEIVED, "packet ${frame.id}", frame.id)
@@ -465,6 +490,27 @@ public class MinecraftBot(
             "container_slot containerId=$containerId stateId=$stateId",
             frame.id,
         )
+    }
+
+    private fun handleCommandSuggestions(frame: PacketFrame) {
+        val reader = frame.reader()
+        val transactionId = reader.readVarInt()
+        // Start and length of the input range the matches replace.
+        reader.readVarInt()
+        reader.readVarInt()
+        val matches = List(reader.readVarInt()) {
+            reader.readString().also {
+                if (reader.readBoolean()) {
+                    reader.readBinaryTag()
+                }
+            }
+        }
+        transcript.record(
+            BotEventType.PACKET_RECEIVED,
+            "command_suggestions id=$transactionId matches=$matches",
+            frame.id,
+        )
+        pendingSuggestions[transactionId]?.complete(matches)
     }
 
     private fun updateContainerState(containerId: Int, stateId: Int) {
