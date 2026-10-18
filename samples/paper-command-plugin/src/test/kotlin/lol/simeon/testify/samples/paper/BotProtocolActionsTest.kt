@@ -97,8 +97,14 @@ class BotProtocolActionsTest {
         bot.setSneaking(true)
         assertServerEvent(context, "sneak-start", "input", bot.profile.name, contains = "sneak")
 
+        // Third input event is the post-walk release, which used to clear sneaking.
+        bot.walkForward(ticks = 2)
+        assertServerEvent(context, "sneak-walk", "input", bot.profile.name, minCount = 3, contains = "forward,sneak")
+        assertServerCheck(context, "sneak-kept", "samplecheck sneaking sneak-kept ${bot.profile.name} true")
+
         bot.setSneaking(false)
         assertServerEvent(context, "sneak-stop", "input", bot.profile.name, contains = "none")
+        assertServerCheck(context, "sneak-cleared", "samplecheck sneaking sneak-cleared ${bot.profile.name} false")
     }
 
     @Test
