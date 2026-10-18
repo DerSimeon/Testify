@@ -101,6 +101,7 @@ class PacketIdSnapshotTest {
             "play/clientbound/player_chat" to play.playerChatClientbound,
             "play/clientbound/player_info_update" to play.playerInfoUpdateClientbound,
             "play/clientbound/player_position" to play.playerPositionClientbound,
+            "play/clientbound/respawn" to play.respawnClientbound,
             "play/clientbound/system_chat" to play.systemChatClientbound,
         )
 }

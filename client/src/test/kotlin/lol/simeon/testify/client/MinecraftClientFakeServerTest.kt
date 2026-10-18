@@ -213,6 +213,38 @@ class MinecraftClientFakeServerTest {
     }
 
     @Test
+    fun `bot announces player loaded after acknowledging the position sync that follows a respawn`() {
+        listOf(MinecraftVersion.V1_21_11, MinecraftVersion.V26_3).forEach { version ->
+            val play = ProtocolRegistry.forVersion(version).play
+            val packetIds = AtomicReference<List<Int>>()
+            val packetsSeen = CountDownLatch(1)
+            FakeMinecraftServer(
+                ::handleStatusConnection,
+                { socket -> handleRespawnAndTeleport(socket, version, packetIds, packetsSeen) },
+            ).use { server ->
+                val bot = MinecraftClient().bot(server.address, version, BotProfile("RespawnBot"))
+
+                bot.connect()
+
+                assertEquals(true, packetsSeen.await(5, TimeUnit.SECONDS), "Packets for ${version.id}")
+                assertEquals(
+                    listOf(
+                        play.acceptTeleportationServerbound,
+                        play.clientTickEndServerbound,
+                        play.playerLoadedServerbound,
+                    ),
+                    packetIds.get(),
+                    "Respawn packets for ${version.id}",
+                )
+                val respawn = "respawn dimension=minecraft:the_nether"
+                assertTrue(bot.transcript.containsMessage(BotEventType.PACKET_RECEIVED, respawn))
+                assertTrue(waitUntilTranscriptContains(bot, BotEventType.ACTION_SENT, "player_loaded"))
+                bot.close()
+            }
+        }
+    }
+
+    @Test
     fun `bot uses 26_3 teleport acknowledgement and entity interaction layouts`() {
         val acknowledged = AtomicReference<BotLocation>()
         val interaction = AtomicReference<List<Any>>()
@@ -743,6 +775,34 @@ class MinecraftClientFakeServerTest {
             assertEquals(play.acceptTeleportationServerbound, ack.id)
             teleportAccepted.set(ack.reader().readVarInt())
             teleportSeen.countDown()
+            TimeUnit.MILLISECONDS.sleep(100)
+        }
+    }
+
+    private fun handleRespawnAndTeleport(
+        socket: Socket,
+        version: MinecraftVersion,
+        packetIds: AtomicReference<List<Int>>,
+        packetsSeen: CountDownLatch,
+    ) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "RespawnBot", version)
+            val play = ProtocolRegistry.forVersion(version).play
+            // The bot only reads the dimension type id and dimension key; the rest of the spawn info is ignored.
+            transport.writeFrame(play.respawnClientbound) {
+                writeVarInt(1)
+                writeString("minecraft:the_nether")
+            }
+            transport.writeFrame(play.playerPositionClientbound) {
+                writeVarInt(TELEPORT_ID)
+                repeat(6) { writeDouble(0.0) }
+                writeFloat(0f)
+                writeFloat(0f)
+                writeVarInt(0)
+            }
+            packetIds.set(List(3) { transport.readFrame().id })
+            packetsSeen.countDown()
             TimeUnit.MILLISECONDS.sleep(100)
         }
     }
