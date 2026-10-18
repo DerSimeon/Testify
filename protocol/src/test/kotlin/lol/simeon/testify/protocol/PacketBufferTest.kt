@@ -27,6 +27,17 @@ class PacketBufferTest {
     }
 
     @Test
+    fun `binary tag read leaves the cursor after the tag`() {
+        // Compound { "text": "hi" }, then a trailing string.
+        val tag = byteArrayOf(10, 8, 0, 4) + "text".toByteArray() +
+            byteArrayOf(0, 2) + "hi".toByteArray() + byteArrayOf(0)
+        val reader = PacketReader(tag + PacketWriter().apply { writeString("next") }.toByteArray())
+
+        assertEquals(mapOf("text" to "hi"), reader.readBinaryTag())
+        assertEquals("next", reader.readString())
+    }
+
+    @Test
     fun `malformed varint is rejected`() {
         assertFailsWith<IllegalArgumentException> {
             PacketReader(byteArrayOf(-1, -1, -1, -1, -1, 1)).readVarInt()

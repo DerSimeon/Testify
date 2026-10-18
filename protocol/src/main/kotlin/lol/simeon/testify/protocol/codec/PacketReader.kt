@@ -2,6 +2,7 @@ package lol.simeon.testify.protocol.codec
 
 import java.nio.charset.StandardCharsets
 import java.util.UUID
+import lol.simeon.testify.protocol.nbt.BinaryTagReader
 
 public class PacketReader(
     private val input: ByteArray,
@@ -72,6 +73,12 @@ public class PacketReader(
         require(length in 0..maxBytes) { "Invalid string length $length." }
         val bytes = readBytes(length)
         return String(bytes, StandardCharsets.UTF_8)
+    }
+
+    /** Reads one network binary tag (type byte, no root name), the encoding of modern text components. */
+    public fun readBinaryTag(): Any? {
+        val tags = BinaryTagReader(input.copyOfRange(cursor, input.size))
+        return tags.readRootTag().also { cursor += tags.bytesRead }
     }
 
     public fun readUuid(): UUID = UUID(readLong(), readLong())

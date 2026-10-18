@@ -24,6 +24,17 @@ class BotAssertionsTest {
     }
 
     @Test
+    fun `asserts tab completion suggestions`() {
+        val bot = FakeBot().apply { suggestions = listOf("create", "remove") }
+
+        bot.shouldTabComplete("/wayfarer ", contains = listOf("create"), excludes = listOf("reload"))
+        val failure = assertFailsWith<AssertionError> {
+            bot.shouldTabComplete("/wayfarer ", contains = listOf("reload"))
+        }
+        assertTrue(failure.message.orEmpty().contains("missing [reload]"))
+    }
+
+    @Test
     fun `asserts disconnect reason from the bot state`() {
         val bot = FakeBot()
         bot.disconnect("Server closed for restart")

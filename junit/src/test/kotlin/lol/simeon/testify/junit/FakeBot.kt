@@ -24,6 +24,7 @@ class FakeBot(
     override val selectedHotbarSlot: Int = 0
     override val transcript: BotTranscript = BotTranscript()
     override var lastDisconnectReason: DisconnectReason? = null
+    var suggestions: List<String> = emptyList()
     override var isConnected: Boolean = false
         private set
 
@@ -41,6 +42,7 @@ class FakeBot(
     override fun awaitConnected(timeout: Duration): Boolean = isConnected
     override fun chat(message: String) = Unit
     override fun command(command: String) = Unit
+    override fun tabComplete(text: String, timeout: Duration): List<String> = suggestions
     override fun walkForward(ticks: Int) = Unit
     override fun walkBackward(ticks: Int) = Unit
     override fun strafeLeft(ticks: Int) = Unit

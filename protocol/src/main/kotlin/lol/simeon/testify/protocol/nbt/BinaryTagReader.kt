@@ -7,6 +7,9 @@ public class BinaryTagReader(
 ) {
     private var cursor = 0
 
+    /** Number of bytes consumed so far. */
+    public val bytesRead: Int get() = cursor
+
     public fun readRootTag(): Any? {
         val type = readUnsignedByte()
         return if (type == TAG_END) null else readPayload(type)

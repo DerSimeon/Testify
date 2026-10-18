@@ -44,6 +44,8 @@ public abstract interface class lol/simeon/testify/core/bot/BotController : java
 	public static synthetic fun strafeRight$default (Llol/simeon/testify/core/bot/BotController;IILjava/lang/Object;)V
 	public abstract fun swing (Llol/simeon/testify/core/model/Hand;)V
 	public static synthetic fun swing$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/Hand;ILjava/lang/Object;)V
+	public abstract fun tabComplete (Ljava/lang/String;Ljava/time/Duration;)Ljava/util/List;
+	public static synthetic fun tabComplete$default (Llol/simeon/testify/core/bot/BotController;Ljava/lang/String;Ljava/time/Duration;ILjava/lang/Object;)Ljava/util/List;
 	public abstract fun takeItemFromChest (II)V
 	public abstract fun useHeldItem (Llol/simeon/testify/core/model/Hand;)V
 	public static synthetic fun useHeldItem$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/Hand;ILjava/lang/Object;)V
@@ -65,6 +67,7 @@ public final class lol/simeon/testify/core/bot/BotController$DefaultImpls {
 	public static synthetic fun strafeLeft$default (Llol/simeon/testify/core/bot/BotController;IILjava/lang/Object;)V
 	public static synthetic fun strafeRight$default (Llol/simeon/testify/core/bot/BotController;IILjava/lang/Object;)V
 	public static synthetic fun swing$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/Hand;ILjava/lang/Object;)V
+	public static synthetic fun tabComplete$default (Llol/simeon/testify/core/bot/BotController;Ljava/lang/String;Ljava/time/Duration;ILjava/lang/Object;)Ljava/util/List;
 	public static synthetic fun useHeldItem$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/Hand;ILjava/lang/Object;)V
 	public static synthetic fun walkBackward$default (Llol/simeon/testify/core/bot/BotController;IILjava/lang/Object;)V
 	public static synthetic fun walkForward$default (Llol/simeon/testify/core/bot/BotController;IILjava/lang/Object;)V
