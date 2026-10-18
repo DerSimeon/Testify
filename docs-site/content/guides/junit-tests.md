@@ -46,6 +46,8 @@ Then pick the version per run:
 
 `resetActions` run after the managed server shuts down, so reusable server directories can keep downloaded libraries while deleting world and player state.
 
+Each start replaces the plugin jars in `plugins/` with the configured ones but keeps plugin data folders such as `plugins/MyPlugin/`. Set `wipePluginData = true` to delete the whole `plugins/` directory on every start instead.
+
 Managed servers generate a normal world with a random seed, so terrain differs on every run. Tests that place blocks or spawn entities at fixed coordinates are more reliable in a flat world. Pass extra `server.properties` entries as `key=value` strings; they override Testify's defaults:
 
 ```kotlin

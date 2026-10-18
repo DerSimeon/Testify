@@ -52,6 +52,9 @@ public class RunCommand : Callable<Int> {
     @Option(names = ["--work-dir"])
     public var workDirectory: File? = null
 
+    @Option(names = ["--wipe-plugin-data"], defaultValue = "false")
+    public var wipePluginData: Boolean = false
+
     @Option(names = ["--min-ram"], defaultValue = ServerLaunchConfig.DEFAULT_MINIMUM_HEAP)
     public lateinit var minimumHeap: String
 
@@ -101,6 +104,7 @@ public class RunCommand : Callable<Int> {
                 download = ServerDownloadConfig(enabled = downloadServer, build = serverBuild),
                 artifactDirectory = reportDir.toPath(),
                 workDirectory = workDirectory?.toPath(),
+                wipePluginData = wipePluginData,
             ),
             plugins = plugins.map { it.toPath() },
             launch = ServerLaunchConfig(

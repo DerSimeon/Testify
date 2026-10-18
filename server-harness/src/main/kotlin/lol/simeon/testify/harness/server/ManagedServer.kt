@@ -29,10 +29,15 @@ public interface ManagedServer : AutoCloseable {
     /** Console abstraction for commands and logs. */
     public val console: ServerConsole
 
-    /** Starts the server if it is not already running. */
+    /**
+     * Starts the server if it is not already running.
+     *
+     * Restarting on the same work directory keeps the world and plugin data folders. Plugin jars are
+     * replaced with the configured ones, and `server.properties` is regenerated from the config.
+     */
     public fun start(): Unit
 
-    /** Stops the server and flushes artifacts. */
+    /** Stops the server and flushes artifacts. The work directory stays in place for a later [start]. */
     public fun stop(): Unit
 
     public override fun close(): Unit {
