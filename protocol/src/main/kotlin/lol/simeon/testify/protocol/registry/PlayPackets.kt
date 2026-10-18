@@ -17,6 +17,8 @@ public data class PlayPackets(
     public val playerPositionRotationServerbound: Int,
     public val playerLoadedServerbound: Int,
     public val setHeldItemServerbound: Int,
+    /** Arm swing: `swing` (hand payload) before 26.3, the payload-less `punch` from 26.3. */
+    public val swingServerbound: Int,
     public val useItemOnServerbound: Int,
     public val useItemServerbound: Int,
     public val containerSetContentClientbound: Int,
@@ -60,6 +62,7 @@ public data class PlayPackets(
             playerPositionRotationServerbound = 0x1E,
             playerLoadedServerbound = 0x2B,
             setHeldItemServerbound = 0x34,
+            swingServerbound = 0x3C,
             useItemOnServerbound = 0x3F,
             useItemServerbound = 0x40,
             containerSetContentClientbound = 0x12,
@@ -93,6 +96,7 @@ public data class PlayPackets(
             playerPositionRotationServerbound = 0x1F,
             playerLoadedServerbound = 0x2C,
             setHeldItemServerbound = 0x35,
+            swingServerbound = 0x3F,
             useItemOnServerbound = 0x42,
             useItemServerbound = 0x43,
             keepAliveServerbound = 0x1C,
@@ -109,6 +113,7 @@ public data class PlayPackets(
 
         private val V26_3 = V26_1.copy(
             setHeldItemServerbound = 0x36,
+            swingServerbound = 0x2E,
             keepAliveClientbound = 0x2D,
             loginClientbound = 0x32,
             openScreenClientbound = 0x3C,

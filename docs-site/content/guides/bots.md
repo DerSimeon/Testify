@@ -45,6 +45,7 @@ Inventory hand and interactions:
 - `selectedHotbarSlot` exposes the tracked selected slot.
 - `selectHotbarSlot(slot)` selects a hotbar slot from `0` to `8`.
 - `useHeldItem(hand = Hand.MAIN)` uses the currently held item.
+- `swing(hand = Hand.MAIN)` swings the bot's arm. 26.3 has no off-hand swing packet, so `Hand.OFF` throws there.
 - `interactBlock(position, face = BlockFace.UP, hand = Hand.MAIN)` right-clicks a block face.
 - `openChest(position, face = BlockFace.UP, hand = Hand.MAIN)` opens a chest-like block with the normal block interaction packet.
 - `placeItemInChest(chestSlot, playerInventorySlot)` moves an item stack from a raw player inventory menu slot into a raw chest menu slot.

@@ -5,6 +5,8 @@ import lol.simeon.testify.core.bot.BotController
 import lol.simeon.testify.core.bot.BotEventType
 import lol.simeon.testify.core.model.BlockFace
 import lol.simeon.testify.core.model.BlockPosition
+import lol.simeon.testify.core.model.Hand
+import lol.simeon.testify.core.model.MinecraftVersion
 import lol.simeon.testify.helper.api.LocationSnapshot
 import lol.simeon.testify.junit.ResetAction
 import lol.simeon.testify.junit.TestifyContext
@@ -125,6 +127,24 @@ class BotProtocolActionsTest {
 
         empty.useHeldItem()
         assertServerNoEvent(context, "use-item-empty", "use-item", empty.profile.name)
+    }
+
+    @Test
+    fun `bot arm swing packets are visible to the server`(context: TestifyContext) {
+        val bot = context.connectBot("SwingBot")
+        context.helper.dispatchConsoleCommand("gamemode creative ${bot.profile.name}")
+        // On 26.3 the swing ray-traces like a left click, so look at the sky.
+        bot.look(yaw = 0f, pitch = -90f)
+
+        bot.swing()
+        assertServerEvent(context, "swing-main", "swing", bot.profile.name, contains = "ARM_SWING:HAND")
+
+        if (bot.version < MinecraftVersion.V26_3) {
+            bot.swing(Hand.OFF)
+            assertServerEvent(context, "swing-off", "swing", bot.profile.name, contains = "ARM_SWING:OFF_HAND")
+        } else {
+            assertThrows(IllegalArgumentException::class.java) { bot.swing(Hand.OFF) }
+        }
     }
 
     @Test

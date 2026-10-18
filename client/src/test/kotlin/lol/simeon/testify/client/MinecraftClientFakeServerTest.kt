@@ -12,6 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import lol.simeon.testify.client.bot.MinecraftBot
 import lol.simeon.testify.core.bot.BotEventType
 import lol.simeon.testify.core.model.BlockFace
 import lol.simeon.testify.core.model.BlockPosition
@@ -284,6 +285,102 @@ class MinecraftClientFakeServerTest {
             assertEquals(listOf<Any>(42, 1, 0, true), interaction.get())
 
             bot.close()
+        }
+    }
+
+    @Test
+    fun `bot sends swing packets with the hand before 26_3`() {
+        listOf(MinecraftVersion.V1_21_11, MinecraftVersion.V26_2).forEach { version ->
+            val play = ProtocolRegistry.forVersion(version).play
+            val frames = connectAndSwing(version) { bot ->
+                bot.swing()
+                bot.swing(Hand.OFF)
+            }
+
+            assertEquals(
+                listOf(
+                    play.chatCommandServerbound to "before",
+                    play.swingServerbound to "00",
+                    play.clientTickEndServerbound to "",
+                    play.swingServerbound to "01",
+                    play.clientTickEndServerbound to "",
+                    play.chatCommandServerbound to "after",
+                ),
+                frames.first,
+                "Swing packets for ${version.id}",
+            )
+            assertEquals(
+                listOf("before", "swing main", "swing off", "after"),
+                frames.second,
+                "Swing transcript for ${version.id}",
+            )
+        }
+    }
+
+    @Test
+    fun `bot sends payload-less punch packet as swing on 26_3`() {
+        val play = ProtocolRegistry.forVersion(MinecraftVersion.V26_3).play
+        val frames = connectAndSwing(MinecraftVersion.V26_3) { bot ->
+            bot.swing()
+            assertFailsWith<IllegalArgumentException> { bot.swing(Hand.OFF) }
+        }
+
+        assertEquals(
+            listOf(
+                play.chatCommandServerbound to "before",
+                play.swingServerbound to "",
+                play.clientTickEndServerbound to "",
+                play.chatCommandServerbound to "after",
+            ),
+            frames.first,
+        )
+        assertEquals(listOf("before", "swing main", "after"), frames.second)
+    }
+
+    /**
+     * Sends `/before`, runs [swings], then sends `/after`, and returns the packets the fake server
+     * read as (id, payload) pairs plus the bot's command and action transcript.
+     */
+    private fun connectAndSwing(
+        version: MinecraftVersion,
+        swings: (MinecraftBot) -> Unit,
+    ): Pair<List<Pair<Int, String>>, List<String>> {
+        val packets = AtomicReference<List<Pair<Int, String>>>()
+        val packetsSeen = CountDownLatch(1)
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            { socket ->
+                socket.use {
+                    val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+                    completeConfiguration(transport, "SwingBot", version)
+                    val commandId = ProtocolRegistry.forVersion(version).play.chatCommandServerbound
+                    val read = mutableListOf<Pair<Int, String>>()
+                    while (read.lastOrNull()?.second != "after") {
+                        val frame = transport.readFrame()
+                        val payload = if (frame.id == commandId) {
+                            frame.reader().readString()
+                        } else {
+                            frame.data.joinToString("") { byte -> "%02x".format(byte) }
+                        }
+                        read += frame.id to payload
+                    }
+                    packets.set(read)
+                    packetsSeen.countDown()
+                }
+            },
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, version, BotProfile("SwingBot"))
+            bot.connect()
+            bot.command("before")
+            swings(bot)
+            bot.command("after")
+
+            assertEquals(true, packetsSeen.await(5, TimeUnit.SECONDS))
+            val transcript = bot.transcript.events
+                .filter { event -> event.type == BotEventType.COMMAND_SENT || event.type == BotEventType.ACTION_SENT }
+                .map { event -> event.message }
+            bot.close()
+            return packets.get() to transcript
         }
     }
 

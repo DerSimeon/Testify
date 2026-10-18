@@ -4,6 +4,7 @@ All notable changes to Testify are documented here.
 
 ## Unreleased
 
+- Added `BotController.swing(hand = Hand.MAIN)`, which makes the server fire `PlayerAnimationEvent`. On 26.3 it sends the hand-less `punch` packet, so `Hand.OFF` is rejected there. Breaking for binary callers: `PlayPackets` gained a `swingServerbound` constructor parameter.
 - Fixed managed server restarts deleting plugin data folders: `start()` now only replaces the plugin jars in `plugins/` and removes the stale `TestifyHelper/helper.properties` marker. Set `@TestifyServer(wipePluginData = true)`, `ServerArtifactsConfig.wipePluginData`, or `--wipe-plugin-data` to get the old behaviour back.
 - Fixed `ManagedServer.start()` after `stop()` returning before the restarted server was ready, and `console.awaitLineContaining(...)` matching lines from the previous run. It now only matches the current run; `console.lines()` still returns every run.
 - Fixed an injected `ServerConsole` writing to the dead process after a restart. `ManagedServer.console` is now one instance per server that follows restarts, and `send(...)` throws `IllegalStateException` while the server is stopped. The injected `HelperSession` (and any session from `HelperSession.remoteFrom(...)`) follows restarts too: it re-reads the helper's port file on each request.
