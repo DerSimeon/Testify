@@ -67,6 +67,9 @@ public class MinecraftBot(
     private val nextSuggestionId = AtomicInteger()
     private val movementLock = Any()
 
+    /** Input flags the bot keeps pressed (sneak) and ORs into every player-input packet; guarded by [movementLock]. */
+    private var heldInputFlags = INPUT_NONE
+
     @Volatile
     private var socket: Socket? = null
 
@@ -119,6 +122,7 @@ public class MinecraftBot(
         activeContainerId = null
         activeContainerStateId = 0
         lastDisconnectReason = null
+        synchronized(movementLock) { heldInputFlags = INPUT_NONE }
         latestStatus = runCatching { statusClient.ping(address, version) }.getOrNull()
         refreshPlayersFromStatus()
         state = BotState.CONNECTING
@@ -227,7 +231,10 @@ public class MinecraftBot(
 
     override fun setSneaking(enabled: Boolean) {
         transcript.record(BotEventType.ACTION_SENT, if (enabled) "start_sneaking" else "stop_sneaking")
-        sendPlayerInput(if (enabled) INPUT_SHIFT else INPUT_NONE)
+        synchronized(movementLock) {
+            heldInputFlags = if (enabled) heldInputFlags or INPUT_SHIFT else heldInputFlags and INPUT_SHIFT.inv()
+        }
+        sendPlayerInput(INPUT_NONE)
         sendClientTickEnd()
     }
 
@@ -652,9 +659,11 @@ public class MinecraftBot(
         }
     }
 
+    /** Sends [flags] plus the held flags, since the server reads a missing shift bit as releasing sneak. */
     private fun sendPlayerInput(flags: Int) {
+        val held = synchronized(movementLock) { heldInputFlags }
         sendPlayPacket(registry.play.playerInputServerbound) {
-            writeByte(flags)
+            writeByte(held or flags)
         }
     }
 

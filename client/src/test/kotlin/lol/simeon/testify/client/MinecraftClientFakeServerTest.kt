@@ -292,7 +292,7 @@ class MinecraftClientFakeServerTest {
     fun `bot sends swing packets with the hand before 26_3`() {
         listOf(MinecraftVersion.V1_21_11, MinecraftVersion.V26_2).forEach { version ->
             val play = ProtocolRegistry.forVersion(version).play
-            val frames = connectAndSwing(version) { bot ->
+            val frames = connectAndRecord(version) { bot ->
                 bot.swing()
                 bot.swing(Hand.OFF)
             }
@@ -320,7 +320,7 @@ class MinecraftClientFakeServerTest {
     @Test
     fun `bot sends payload-less punch packet as swing on 26_3`() {
         val play = ProtocolRegistry.forVersion(MinecraftVersion.V26_3).play
-        val frames = connectAndSwing(MinecraftVersion.V26_3) { bot ->
+        val frames = connectAndRecord(MinecraftVersion.V26_3) { bot ->
             bot.swing()
             assertFailsWith<IllegalArgumentException> { bot.swing(Hand.OFF) }
         }
@@ -337,13 +337,34 @@ class MinecraftClientFakeServerTest {
         assertEquals(listOf("before", "swing main", "after"), frames.second)
     }
 
+    @Test
+    fun `bot keeps sneaking in player input while walking and jumping`() {
+        MinecraftVersion.entries.forEach { version ->
+            val play = ProtocolRegistry.forVersion(version).play
+            val frames = connectAndRecord(version) { bot ->
+                bot.setSneaking(true)
+                bot.walkForward()
+                bot.jump()
+                bot.setSneaking(false)
+                bot.walkForward()
+            }
+
+            // 0x20 shift, 0x01 forward, 0x10 jump: every movement input keeps shift until setSneaking(false).
+            assertEquals(
+                listOf("20", "21", "20", "30", "20", "00", "01", "00"),
+                frames.first.filter { (id, _) -> id == play.playerInputServerbound }.map { (_, payload) -> payload },
+                "Player input bytes for ${version.id}",
+            )
+        }
+    }
+
     /**
-     * Sends `/before`, runs [swings], then sends `/after`, and returns the packets the fake server
+     * Sends `/before`, runs [actions], then sends `/after`, and returns the packets the fake server
      * read as (id, payload) pairs plus the bot's command and action transcript.
      */
-    private fun connectAndSwing(
+    private fun connectAndRecord(
         version: MinecraftVersion,
-        swings: (MinecraftBot) -> Unit,
+        actions: (MinecraftBot) -> Unit,
     ): Pair<List<Pair<Int, String>>, List<String>> {
         val packets = AtomicReference<List<Pair<Int, String>>>()
         val packetsSeen = CountDownLatch(1)
@@ -372,7 +393,7 @@ class MinecraftClientFakeServerTest {
             val bot = MinecraftClient().bot(server.address, version, BotProfile("SwingBot"))
             bot.connect()
             bot.command("before")
-            swings(bot)
+            actions(bot)
             bot.command("after")
 
             assertEquals(true, packetsSeen.await(5, TimeUnit.SECONDS))

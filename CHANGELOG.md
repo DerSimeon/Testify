@@ -2,6 +2,10 @@
 
 All notable changes to Testify are documented here.
 
+## Unreleased
+
+- Fixed bot movement clearing sneaking: player-input packets now always carry the held sneak flag, so `setSneaking(true)` survives `walkForward`, strafing and `jump` until `setSneaking(false)`.
+
 ## 1.3.0 - 2026-10-18
 
 - Added `BotController.tabComplete(text)`, which asks the server for command suggestions like pressing Tab and returns the matches, plus the `shouldTabComplete(text, contains, excludes)` bot assertion. Breaking for implementers: `BotController` gained `tabComplete`, and `PlayPackets` gained `commandSuggestionServerbound` and `commandSuggestionsClientbound`.
