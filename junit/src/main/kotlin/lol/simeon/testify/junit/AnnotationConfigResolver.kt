@@ -10,18 +10,20 @@ internal object AnnotationConfigResolver {
         val annotation = context.requiredTestMethod.getAnnotation(TestifyServer::class.java)
             ?: context.requiredTestClass.getAnnotation(TestifyServer::class.java)
             ?: return TestifyConfig()
-        return resolve(annotation, defaultWorkDirectory(context, annotation))
+        return resolve(annotation, context)
     }
 
     fun resolve(annotation: TestifyServer): TestifyConfig {
         return resolve(annotation, null)
     }
 
-    private fun resolve(annotation: TestifyServer, defaultWorkDirectory: Path?): TestifyConfig {
+    private fun resolve(annotation: TestifyServer, context: ExtensionContext?): TestifyConfig {
+        val version = resolveVersion(annotation)
+        val defaultWorkDirectory = context?.let { defaultWorkDirectory(it, annotation, version) }
         val fixture = ServerFixtureConfig(
             lifecycle = annotation.lifecycle,
             platform = annotation.platform,
-            version = MinecraftVersion.parse(annotation.version),
+            version = version,
             host = annotation.host,
             port = annotation.port,
             plugins = annotation.plugins.map(Path::of),
@@ -37,6 +39,11 @@ internal object AnnotationConfigResolver {
             aikarFlags = annotation.aikarFlags,
             javaArguments = annotation.javaArgs.toList(),
             resetActions = annotation.resetActions.toList(),
+            serverProperties = annotation.serverProperties.associate { entry ->
+                val key = entry.substringBefore('=', missingDelimiterValue = "")
+                require(key.isNotBlank()) { "Server property '$entry' must be written as key=value." }
+                key to entry.substringAfter('=')
+            },
         )
         return TestifyConfig(
             server = fixture,
@@ -45,7 +52,11 @@ internal object AnnotationConfigResolver {
         )
     }
 
-    private fun defaultWorkDirectory(context: ExtensionContext, annotation: TestifyServer): Path? {
+    private fun defaultWorkDirectory(
+        context: ExtensionContext,
+        annotation: TestifyServer,
+        version: MinecraftVersion,
+    ): Path? {
         if (annotation.lifecycle != ServerLifecycle.MANAGED) {
             return null
         }
@@ -55,8 +66,12 @@ internal object AnnotationConfigResolver {
         } else {
             context.requiredTestMethod.name + "-" + Integer.toHexString(context.uniqueId.hashCode())
         }
-        return Path.of("build", "testify-server", sanitize("$className-$methodName"))
+        // Per-version directories: a failed run keeps its world, and older servers cannot load newer worlds.
+        return Path.of("build", "testify-server", version.id, sanitize("$className-$methodName"))
     }
+
+    private fun resolveVersion(annotation: TestifyServer): MinecraftVersion =
+        MinecraftVersion.parse(System.getProperty("testify.version")?.takeIf { it.isNotBlank() } ?: annotation.version)
 
     private fun sanitize(value: String): String =
         value.replace(UNSAFE_PATH_CHARS, "-").trim('-').ifBlank { "test" }

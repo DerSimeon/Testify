@@ -2,7 +2,7 @@
 kotlin = "2.3.21"
 junit = "6.0.3"
 paper-api = "1.21.11-R0.1-SNAPSHOT"
-testify = "1.1.2"
+testify = "1.2.0"
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

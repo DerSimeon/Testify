@@ -103,6 +103,41 @@ class PacketBufferTest {
     }
 
     @Test
+    fun `concurrent writers never interleave frames`() {
+        val framesPerWriter = 50
+        val written = ByteArrayOutputStream()
+        val slowOutput = object : java.io.OutputStream() {
+            override fun write(b: Int) = written.write(b)
+
+            override fun write(b: ByteArray, off: Int, len: Int) {
+                written.write(b, off, len)
+                Thread.sleep(1)
+            }
+        }
+        val transport = PacketTransport(ByteArrayInputStream(ByteArray(0)), slowOutput).apply {
+            compressionThreshold = 128
+        }
+        val writers = listOf(0x10, 0x20).map { packetId ->
+            Thread {
+                repeat(framesPerWriter) { index ->
+                    transport.writeFrame(packetId) { writeVarInt(index) }
+                }
+            }
+        }
+        writers.forEach(Thread::start)
+        writers.forEach(Thread::join)
+
+        val reader = PacketTransport(ByteArrayInputStream(written.toByteArray()), ByteArrayOutputStream()).apply {
+            compressionThreshold = 128
+        }
+        val frames = List(framesPerWriter * 2) { reader.readFrame() }
+        listOf(0x10, 0x20).forEach { packetId ->
+            val indices = frames.filter { it.id == packetId }.map { it.reader().readVarInt() }
+            assertEquals((0 until framesPerWriter).toList(), indices)
+        }
+    }
+
+    @Test
     fun `transport rejects truncated frames`() {
         val packet = PacketWriter().apply {
             writeVarInt(4)

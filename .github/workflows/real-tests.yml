@@ -8,6 +8,11 @@ on:
 jobs:
   paper:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 26.1.1 is accepted but skipped here: Paper only ships ALPHA builds for it.
+        version: ['1.21.11', '26.1.2', '26.2', '26.3']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -16,11 +21,11 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew publishToMavenLocal
-      - run: ./gradlew -p samples/paper-command-plugin test -Ptestify.realTests=true
+      - run: ./gradlew -p samples/paper-command-plugin test -Ptestify.realTests=true -Ptestify.version=${{ matrix.version }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: paper-real-test-artifacts
+          name: paper-real-test-artifacts-${{ matrix.version }}
           path: |
             samples/paper-command-plugin/build/test-results/test/
             samples/paper-command-plugin/build/reports/tests/test/

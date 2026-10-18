@@ -19,7 +19,8 @@ public annotation class TestifyServer(
     public val platform: TestifyPlatform = TestifyPlatform.PAPER,
     public val host: String = "127.0.0.1",
     public val port: Int = 0,
-    public val version: String = "1.21.11",
+    /** Minecraft version; the JVM system property `testify.version`, when set and non-blank, overrides it. */
+    public val version: String = "26.3",
     public val plugins: Array<String> = [],
     public val serverJar: String = "",
     public val downloadServer: Boolean = true,
@@ -33,6 +34,11 @@ public annotation class TestifyServer(
     public val aikarFlags: Boolean = true,
     public val javaArgs: Array<String> = [],
     public val resetActions: Array<ResetAction> = [],
+    /**
+     * Extra `server.properties` entries as `key=value`, such as `level-type=minecraft:flat`.
+     * They override Testify's defaults.
+     */
+    public val serverProperties: Array<String> = [],
     public val botNamePrefix: String = "Testify",
     public val reportDir: String = "build/testify-artifacts",
 )

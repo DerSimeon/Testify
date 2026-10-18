@@ -18,5 +18,6 @@ import lol.simeon.testify.harness.platform.TestifyPlatform
     aikarFlags = false,
     javaArgs = ["-Dtestify.test=true"],
     resetActions = [ResetAction.DELETE_WORLD, ResetAction.DELETE_PLAYER_DATA],
+    serverProperties = ["level-type=minecraft:flat", "motd=a=b"],
 )
 class AnnotatedManagedTest

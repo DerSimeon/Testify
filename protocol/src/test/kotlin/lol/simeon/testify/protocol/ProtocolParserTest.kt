@@ -109,7 +109,7 @@ class ProtocolParserTest {
         val registry = ProtocolRegistry.forVersion(MinecraftVersion.V26_1_2)
 
         assertEquals(MinecraftVersion.V26_1_2, registry.version)
-        assertEquals(0x06, registry.play.chatCommandServerbound)
+        assertEquals(0x07, registry.play.chatCommandServerbound)
         assertEquals(StatusPackets.STATUS_REQUEST_SERVERBOUND, registry.status.STATUS_REQUEST_SERVERBOUND)
     }
 

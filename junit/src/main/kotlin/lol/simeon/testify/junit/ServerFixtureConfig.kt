@@ -10,6 +10,7 @@ import lol.simeon.testify.harness.config.ServerArtifactsConfig
 import lol.simeon.testify.harness.config.ServerDownloadConfig
 import lol.simeon.testify.harness.config.ServerLaunchConfig
 import lol.simeon.testify.harness.config.ServerNetworkConfig
+import lol.simeon.testify.harness.config.ServerPropertiesConfig
 import lol.simeon.testify.harness.lifecycle.ServerLifecycle
 import lol.simeon.testify.harness.platform.TestifyPlatform
 import lol.simeon.testify.helper.session.HelperSession
@@ -20,7 +21,7 @@ import lol.simeon.testify.helper.session.HelperSession
 public data class ServerFixtureConfig(
     public val lifecycle: ServerLifecycle = ServerLifecycle.MANAGED,
     public val platform: TestifyPlatform = TestifyPlatform.PAPER,
-    public val version: MinecraftVersion = MinecraftVersion.V1_21_11,
+    public val version: MinecraftVersion = MinecraftVersion.V26_3,
     public val host: String = "127.0.0.1",
     public val port: Int = 0,
     public val plugins: List<Path> = emptyList(),
@@ -36,6 +37,7 @@ public data class ServerFixtureConfig(
     public val aikarFlags: Boolean = true,
     public val javaArguments: List<String> = emptyList(),
     public val resetActions: List<ResetAction> = emptyList(),
+    public val serverProperties: Map<String, String> = emptyMap(),
 ) {
     /**
      * Converts this fixture into a managed-server harness config.
@@ -63,6 +65,7 @@ public data class ServerFixtureConfig(
                     aikarFlags = aikarFlags,
                 ) + javaArguments,
             ),
+            properties = ServerPropertiesConfig(extraProperties = serverProperties),
             helperPluginEnabled = helperPluginEnabled,
         )
 

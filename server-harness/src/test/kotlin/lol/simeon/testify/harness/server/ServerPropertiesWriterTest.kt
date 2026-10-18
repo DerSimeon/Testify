@@ -24,6 +24,7 @@ class ServerPropertiesWriterTest {
 
         val properties = directory.resolve("server.properties").readText()
         assertTrue(properties.contains("online-mode=false"))
+        assertTrue(properties.contains("white-list=false"))
         assertTrue(properties.contains("server-port=25565"))
         assertTrue(properties.contains("view-distance=2"))
         assertTrue(properties.contains("simulation-distance=2"))

@@ -9,6 +9,7 @@ import kotlin.test.assertTrue
 import lol.simeon.testify.core.model.MinecraftVersion
 import lol.simeon.testify.harness.lifecycle.ServerLifecycle
 import lol.simeon.testify.harness.platform.TestifyPlatform
+import org.junit.jupiter.api.extension.ExtensionContext
 
 class AnnotationConfigResolverTest {
     @Test
@@ -31,6 +32,46 @@ class AnnotationConfigResolverTest {
         assertFalse(config.server.aikarFlags)
         assertEquals(listOf("-Dtestify.test=true"), config.server.javaArguments)
         assertEquals(listOf(ResetAction.DELETE_WORLD, ResetAction.DELETE_PLAYER_DATA), config.server.resetActions)
+        assertEquals(
+            mapOf("level-type" to "minecraft:flat", "motd" to "a=b"),
+            config.server.managed(helperPluginEnabled = false).properties.extraProperties,
+        )
+    }
+
+    @Test
+    fun `testify version system property overrides annotation version`() {
+        val annotation = AnnotatedVersionTest::class.java.getAnnotation(TestifyServer::class.java)
+        System.setProperty("testify.version", "1.21.11")
+        try {
+            val config = AnnotationConfigResolver.resolve(annotation)
+
+            assertEquals(MinecraftVersion.V1_21_11, config.server.version)
+        } finally {
+            System.clearProperty("testify.version")
+        }
+    }
+
+    @Test
+    fun `default managed work directory is separated by resolved version`() {
+        val context = java.lang.reflect.Proxy.newProxyInstance(
+            ExtensionContext::class.java.classLoader,
+            arrayOf(ExtensionContext::class.java),
+        ) { _, method, _ ->
+            when (method.name) {
+                "getRequiredTestClass" -> AnnotatedVersionTest::class.java
+                "getRequiredTestMethod" -> Any::class.java.getMethod("toString")
+                "getUniqueId" -> "[engine:junit-jupiter]"
+                else -> error("Unexpected ExtensionContext call: ${method.name}")
+            }
+        } as ExtensionContext
+        System.setProperty("testify.version", "1.21.11")
+        try {
+            val workDirectory = checkNotNull(AnnotationConfigResolver.resolve(context).server.workDirectory)
+
+            assertEquals(Path.of("build", "testify-server", "1.21.11"), workDirectory.parent)
+        } finally {
+            System.clearProperty("testify.version")
+        }
     }
 
     @Test
@@ -89,3 +130,6 @@ class AnnotationConfigResolverTest {
         assertFalse(managed.helperPluginEnabled)
     }
 }
+
+@TestifyServer(version = "26.3")
+private class AnnotatedVersionTest

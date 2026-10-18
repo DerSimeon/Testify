@@ -12,6 +12,7 @@ internal object ServerPropertiesWriter {
             "server-ip" to config.network.host,
             "server-port" to port.toString(),
             "online-mode" to config.properties.onlineMode.toString(),
+            "white-list" to "false",
             "motd" to "Testify ${config.platform} ${config.version.id}",
             "enable-command-block" to "true",
             "spawn-protection" to "0",

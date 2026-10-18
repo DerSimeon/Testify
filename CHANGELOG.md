@@ -2,6 +2,23 @@
 
 All notable changes to Testify are documented here.
 
+## 1.2.0 - 2026-10-17
+
+- Added support for Minecraft 26.1.1, 26.2, and 26.3 alongside 1.21.11 and 26.1.2.
+- Fixed 26.1.2 play packet IDs, which previously reused the 1.21.11 IDs.
+- Changed the default server version to 26.3.
+- Breaking: removed `ConfigurationPackets.SELECT_KNOWN_PACKS_CLIENTBOUND`; use `ConfigurationPackets.selectKnownPacksClientbound(version)`, since the id moves to `0x0F` in 26.3.
+- Added packet-ID snapshot tests generated from each server jar's data-generator `packets.json` report.
+- Updated `ServerboundInteract` for the 26.1 layout (hand, location, sneaking; no action type) and `ServerboundAcceptTeleportation` for the 26.3 position and rotation fields.
+- Added the `testify.version` system property to override `@TestifyServer(version = ...)`.
+- Run the real Paper sample tests in CI as a matrix over 1.21.11, 26.1.2, 26.2, and 26.3.
+- Managed servers now write `white-list=false`; 26.x servers enable the whitelist by default and kicked every bot.
+- Default managed work directories are now `build/testify-server/<version>/...`, so switching versions no longer reuses a world an older server cannot load.
+- Added `@TestifyServer(serverProperties = ["key=value"])` for extra `server.properties` entries, such as `level-type=minecraft:flat`. Breaking for binary callers: `ServerFixtureConfig` gained a `serverProperties` constructor parameter.
+- Fixed bots being disconnected with `Frame length cannot be zero`: the reader thread's keep-alive and teleport replies could interleave with action packets on the socket.
+- Fixed `useHeldItem` sending yaw and pitch `0`, which made the server turn the bot before ray-tracing the use.
+- Added a `realTests` task to the Paper sample that runs every supported version in parallel.
+
 ## 1.1.2 - 2026-06-19
 
 - Corrected Paper 1.21.11 serverbound play packet IDs for real bot movement, block, item, chest, and entity interaction packets.

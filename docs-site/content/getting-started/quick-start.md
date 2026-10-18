@@ -4,7 +4,6 @@ Add Testify to a Paper plugin project, write a normal JUnit test, and let Testif
 
 ```kotlin
 @TestifyServer(
-  version = "1.21.11",
   plugins = ["build/libs/my-plugin.jar"],
   helperPlugin = true,
 )

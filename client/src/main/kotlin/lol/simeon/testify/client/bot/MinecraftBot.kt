@@ -231,11 +231,13 @@ public class MinecraftBot(
 
     override fun useHeldItem(hand: Hand) {
         transcript.record(BotEventType.ACTION_SENT, "use_item ${hand.name.lowercase()}")
+        val rotation = synchronized(movementLock) { currentLocation }
+        // The server snaps the player to this rotation before ray-tracing, so it must be the bot's own.
         sendPlayPacket(registry.play.useItemServerbound) {
             writeVarInt(hand.protocolId)
             writeVarInt(nextSequence())
-            writeFloat(0f)
-            writeFloat(0f)
+            writeFloat(rotation.yaw)
+            writeFloat(rotation.pitch)
         }
     }
 
@@ -332,8 +334,13 @@ public class MinecraftBot(
         transcript.record(BotEventType.ACTION_SENT, event)
         sendPlayPacket(registry.play.interactServerbound) {
             writeVarInt(entityId)
-            writeVarInt(INTERACT_TYPE_INTERACT)
-            writeVarInt(hand.protocolId)
+            if (version >= MinecraftVersion.V26_1_1) {
+                writeVarInt(hand.protocolId)
+                writeByte(ZERO_LP_VEC3)
+            } else {
+                writeVarInt(INTERACT_TYPE_INTERACT)
+                writeVarInt(hand.protocolId)
+            }
             writeBoolean(sneaking)
         }
     }
@@ -499,6 +506,13 @@ public class MinecraftBot(
         )
         activeTransport.writeFrame(registry.play.acceptTeleportationServerbound) {
             writeVarInt(teleportId)
+            if (version >= MinecraftVersion.V26_3) {
+                writeDouble(next.x)
+                writeDouble(next.y)
+                writeDouble(next.z)
+                writeFloat(next.yaw)
+                writeFloat(next.pitch)
+            }
         }
         sendClientTickEnd()
         transcript.record(
@@ -634,6 +648,9 @@ public class MinecraftBot(
         private const val RELATIVE_YAW = 0x08
         private const val RELATIVE_PITCH = 0x10
         private const val INTERACT_TYPE_INTERACT = 0
+
+        /** 26.1+ interaction location as an LpVec3; a zero vector encodes as one zero byte. */
+        private const val ZERO_LP_VEC3 = 0
         private const val LEFT_MOUSE_BUTTON = 0
         private const val CONTAINER_CLICK_PICKUP = 0
         private const val CONTAINER_OPEN_TIMEOUT_MILLIS = 2000L

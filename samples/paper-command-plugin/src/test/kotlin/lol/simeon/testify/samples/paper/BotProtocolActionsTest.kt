@@ -6,6 +6,7 @@ import lol.simeon.testify.core.bot.BotEventType
 import lol.simeon.testify.core.model.BlockFace
 import lol.simeon.testify.core.model.BlockPosition
 import lol.simeon.testify.helper.api.LocationSnapshot
+import lol.simeon.testify.junit.ResetAction
 import lol.simeon.testify.junit.TestifyContext
 import lol.simeon.testify.junit.TestifyServer
 import lol.simeon.testify.junit.shouldReceiveChatContaining
@@ -17,9 +18,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIf
 
 @TestifyServer(
-    version = "1.21.11",
     plugins = ["build/libs/paper-command-plugin.jar"],
     helperPlugin = true,
+    resetActions = [ResetAction.DELETE_WORLD],
+    // Random terrain buried test blocks, blocked chests, and dropped gravel onto placed blocks.
+    serverProperties = ["level-type=minecraft:flat"],
 )
 @EnabledIf("realTestsEnabled")
 class BotProtocolActionsTest {
@@ -108,6 +111,8 @@ class BotProtocolActionsTest {
         assertServerEvent(context, "slot-happy", "held-slot", happy.profile.name, contains = "2")
         assertServerCheck(context, "held-happy", "samplecheck held held-happy ${happy.profile.name} 2")
 
+        // Paper reports use-item as a block click when the view ray hits a block, so look at the sky.
+        happy.look(yaw = 0f, pitch = -90f)
         happy.useHeldItem()
         assertServerEvent(context, "use-item-happy", "use-item", happy.profile.name, contains = "SNOWBALL")
 
@@ -131,14 +136,14 @@ class BotProtocolActionsTest {
 
         context.helper.dispatchConsoleCommand("gamemode creative ${bot.profile.name}")
         context.helper.dispatchConsoleCommand("clear ${bot.profile.name}")
-        context.helper.dispatchConsoleCommand("setblock ${interactTarget.x} ${interactTarget.y} ${interactTarget.z} minecraft:note_block")
-        context.helper.dispatchConsoleCommand("setblock ${placeTarget.x} ${placeTarget.y} ${placeTarget.z} minecraft:stone")
-        context.helper.dispatchConsoleCommand("setblock ${placed.x} ${placed.y} ${placed.z} minecraft:air")
         context.helper.dispatchConsoleCommand("give ${bot.profile.name} minecraft:stone 1")
         waitForTeleportAck(context, bot) {
             context.helper.dispatchConsoleCommand("tp ${bot.profile.name} 10 80 12")
         }
         context.assertions.playerNearLocation(bot.profile.name, LocationSnapshot("world", 10.5, 80.0, 12.5))
+        setBlock(context, interactTarget, "minecraft:note_block")
+        setBlock(context, placeTarget, "minecraft:stone")
+        setBlock(context, placed, "minecraft:air")
         context.assertions.playerInventoryContains(bot.profile.name, "STONE")
 
         bot.selectHotbarSlot(1)
@@ -166,12 +171,12 @@ class BotProtocolActionsTest {
 
         context.helper.dispatchConsoleCommand("gamemode creative ${bot.profile.name}")
         context.helper.dispatchConsoleCommand("clear ${bot.profile.name}")
-        context.helper.dispatchConsoleCommand("setblock ${target.x} ${target.y} ${target.z} minecraft:stone")
-        context.helper.dispatchConsoleCommand("setblock ${placed.x} ${placed.y} ${placed.z} minecraft:air")
         waitForTeleportAck(context, bot) {
             context.helper.dispatchConsoleCommand("tp ${bot.profile.name} 14 80 12")
         }
         context.assertions.playerNearLocation(bot.profile.name, LocationSnapshot("world", 14.5, 80.0, 12.5))
+        setBlock(context, target, "minecraft:stone")
+        setBlock(context, placed, "minecraft:air")
         context.helper.dispatchConsoleCommand("gamemode survival ${bot.profile.name}")
 
         bot.selectHotbarSlot(0)
@@ -196,13 +201,15 @@ class BotProtocolActionsTest {
 
         context.helper.dispatchConsoleCommand("gamemode creative ${bot.profile.name}")
         context.helper.dispatchConsoleCommand("clear ${bot.profile.name}")
-        context.helper.dispatchConsoleCommand("setblock ${chest.x} ${chest.y} ${chest.z} minecraft:chest")
-        context.helper.dispatchConsoleCommand("data merge block ${chest.x} ${chest.y} ${chest.z} {Items:[]}")
         context.helper.dispatchConsoleCommand("give ${bot.profile.name} minecraft:diamond 1")
         waitForTeleportAck(context, bot) {
             context.helper.dispatchConsoleCommand("tp ${bot.profile.name} 12 80 12")
         }
         context.assertions.playerNearLocation(bot.profile.name, LocationSnapshot("world", 12.5, 80.0, 12.5))
+        // A solid block above a chest stops it from opening.
+        setBlock(context, BlockPosition(chest.x, chest.y + 1, chest.z), "minecraft:air")
+        setBlock(context, chest, "minecraft:chest")
+        context.helper.dispatchConsoleCommand("data merge block ${chest.x} ${chest.y} ${chest.z} {Items:[]}")
         context.assertions.playerInventoryContains(bot.profile.name, "DIAMOND")
 
         bot.selectHotbarSlot(1)
@@ -225,13 +232,15 @@ class BotProtocolActionsTest {
 
         context.helper.dispatchConsoleCommand("gamemode creative ${bot.profile.name}")
         context.helper.dispatchConsoleCommand("clear ${bot.profile.name}")
-        context.helper.dispatchConsoleCommand("setblock ${chest.x} ${chest.y} ${chest.z} minecraft:chest")
-        context.helper.dispatchConsoleCommand("data merge block ${chest.x} ${chest.y} ${chest.z} {Items:[]}")
-        context.helper.dispatchConsoleCommand("setblock ${air.x} ${air.y} ${air.z} minecraft:air")
         waitForTeleportAck(context, bot) {
             context.helper.dispatchConsoleCommand("tp ${bot.profile.name} 16 80 12")
         }
         context.assertions.playerNearLocation(bot.profile.name, LocationSnapshot("world", 16.5, 80.0, 12.5))
+        // A solid block above a chest stops it from opening.
+        setBlock(context, BlockPosition(chest.x, chest.y + 1, chest.z), "minecraft:air")
+        setBlock(context, chest, "minecraft:chest")
+        context.helper.dispatchConsoleCommand("data merge block ${chest.x} ${chest.y} ${chest.z} {Items:[]}")
+        setBlock(context, air, "minecraft:air")
 
         bot.openChest(air)
         assertServerEvent(context, "open-air", "interact-block", bot.profile.name, contains = "AIR")
@@ -252,7 +261,6 @@ class BotProtocolActionsTest {
     fun `bot entity interaction packets have server-visible happy and unhappy paths`(context: TestifyContext) {
         val bot = context.connectBot("EntityBot")
         context.helper.dispatchConsoleCommand("gamemode creative ${bot.profile.name}")
-        context.helper.dispatchConsoleCommand("fill 21 79 19 24 79 22 minecraft:stone")
         waitForTeleportAck(context, bot) {
             context.helper.dispatchConsoleCommand("tp ${bot.profile.name} 30 80 30")
         }
@@ -330,6 +338,18 @@ class BotProtocolActionsTest {
         val marker = "TESTIFY_SAMPLE_CHECK $label PASS"
         context.await.untilAsserted(marker, Duration.ofSeconds(10)) {
             context.helper.dispatchConsoleCommand(command)
+            context.assertions.logContains(marker, Duration.ofMillis(250))
+        }
+    }
+
+    // Retries because setblock is dropped with "That position is not loaded" until the chunk is loaded.
+    private fun setBlock(context: TestifyContext, position: BlockPosition, block: String) {
+        val label = "setup-${position.x}-${position.y}-${position.z}"
+        val marker = "TESTIFY_SAMPLE_CHECK $label PASS"
+        val coordinates = "${position.x} ${position.y} ${position.z}"
+        context.await.untilAsserted(marker, Duration.ofSeconds(10)) {
+            context.helper.dispatchConsoleCommand("setblock $coordinates $block")
+            context.helper.dispatchConsoleCommand("samplecheck block $label $coordinates $block")
             context.assertions.logContains(marker, Duration.ofMillis(250))
         }
     }

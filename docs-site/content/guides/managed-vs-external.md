@@ -19,7 +19,6 @@ When `runOnce = true`, Testify closes tracked bots after each test and stops the
 
 ```kotlin
 @TestifyServer(
-  version = "1.21.11",
   plugins = ["build/libs/plugin.jar"],
   runOnce = true,
   resetActions = [

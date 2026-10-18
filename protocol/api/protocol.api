@@ -73,8 +73,8 @@ public final class lol/simeon/testify/protocol/registry/ConfigurationPackets {
 	public static final field PING_CLIENTBOUND I
 	public static final field PONG_SERVERBOUND I
 	public static final field RESOURCE_PACK_SERVERBOUND I
-	public static final field SELECT_KNOWN_PACKS_CLIENTBOUND I
 	public static final field SELECT_KNOWN_PACKS_SERVERBOUND I
+	public final fun selectKnownPacksClientbound (Llol/simeon/testify/core/model/MinecraftVersion;)I
 }
 
 public final class lol/simeon/testify/protocol/registry/LoginPackets {
