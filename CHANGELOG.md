@@ -2,7 +2,7 @@
 
 All notable changes to Testify are documented here.
 
-## Unreleased
+## 1.3.0 - 2026-10-18
 
 - Added `BotController.tabComplete(text)`, which asks the server for command suggestions like pressing Tab and returns the matches, plus the `shouldTabComplete(text, contains, excludes)` bot assertion. Breaking for implementers: `BotController` gained `tabComplete`, and `PlayPackets` gained `commandSuggestionServerbound` and `commandSuggestionsClientbound`.
 - Added `BotController.swing(hand = Hand.MAIN)`, which makes the server fire `PlayerAnimationEvent`. On 26.3 it sends the hand-less `punch` packet, so `Hand.OFF` is rejected there. Breaking for binary callers: `PlayPackets` gained a `swingServerbound` constructor parameter.
