@@ -33,6 +33,7 @@ internal object AnnotationConfigResolver {
             userAgent = annotation.userAgent,
             artifactDirectory = Path.of(annotation.reportDir),
             workDirectory = annotation.workDir.takeIf { it.isNotBlank() }?.let(Path::of) ?: defaultWorkDirectory,
+            wipePluginData = annotation.wipePluginData,
             runOnce = annotation.runOnce,
             minimumHeap = annotation.minRam,
             maximumHeap = annotation.maxRam,

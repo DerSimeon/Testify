@@ -27,4 +27,16 @@ class ServerLogBufferTest {
 
         assertNull(buffer.awaitLineContaining("missing", Duration.ofMillis(10)))
     }
+
+    @Test
+    fun `awaits only lines from the current run`() {
+        val buffer = ServerLogBuffer()
+        buffer.append("Done (0.1s)! run 1")
+        buffer.startRun()
+        buffer.append("Booting run 2")
+
+        assertNull(buffer.awaitLineContaining("done", Duration.ofMillis(10)))
+        assertEquals(listOf("Booting run 2"), buffer.currentRunLines())
+        assertEquals(listOf("Done (0.1s)! run 1", "Booting run 2"), buffer.lines())
+    }
 }

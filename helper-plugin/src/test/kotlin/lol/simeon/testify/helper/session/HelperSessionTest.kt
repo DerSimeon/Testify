@@ -116,6 +116,38 @@ class HelperSessionTest {
     }
 
     @Test
+    fun `remote session follows a restarted helper`(@TempDir directory: Path) {
+        val marker = directory.resolve("plugins").resolve("TestifyHelper").resolve("helper.properties")
+        Files.createDirectories(marker.parent)
+        val firstRun = HelperSession(InMemoryHelperBackend())
+        val secondRun = HelperSession(InMemoryHelperBackend())
+        TcpHelperServer(firstRun::execute).use { server ->
+            server.start()
+            writeMarker(marker, server)
+            val remote = assertNotNull(HelperSession.remoteFrom(directory, Duration.ofMillis(200)))
+            remote.dispatchConsoleCommand("first")
+
+            TcpHelperServer(secondRun::execute).use { restarted ->
+                restarted.start()
+                writeMarker(marker, restarted)
+                remote.dispatchConsoleCommand("second")
+            }
+        }
+
+        assertEquals(listOf("first"), firstRun.events().map { it.message })
+        assertEquals(listOf("second"), secondRun.events().map { it.message })
+    }
+
+    private fun writeMarker(marker: Path, server: TcpHelperServer) {
+        Files.writeString(
+            marker,
+            "protocol=${HelperRequest.HELPER_PROTOCOL_VERSION}${System.lineSeparator()}" +
+                "port=${server.port}${System.lineSeparator()}" +
+                "token=${server.token}${System.lineSeparator()}",
+        )
+    }
+
+    @Test
     fun `remote session discovery returns null without marker`(@TempDir directory: Path) {
         assertNull(HelperSession.remoteFrom(directory, Duration.ofMillis(1)))
     }

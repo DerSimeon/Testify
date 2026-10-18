@@ -73,18 +73,32 @@ public class HelperSession private constructor(
             HelperSession(TcpHelperClient(host, port, token)::execute)
 
         /**
-         * Waits for the helper plugin port file inside [workDirectory] and returns a remote session.
+         * Waits for the helper plugin port file inside [workDirectory] and returns a remote session, or `null` if
+         * it does not appear within [timeout].
+         *
+         * The session re-reads the port file on every request, so it follows server restarts: after a restart it
+         * talks to the new helper port and token, waiting up to [timeout] for the restarted helper to write them.
          */
         public fun remoteFrom(workDirectory: Path, timeout: Duration = Duration.ofSeconds(10)): HelperSession? {
-            val deadline = System.nanoTime() + timeout.toNanos()
             val marker = workDirectory.resolve("plugins").resolve("TestifyHelper").resolve("helper.properties")
-            while (System.nanoTime() < deadline) {
-                readMarker(marker)?.let { metadata ->
-                    return remote("127.0.0.1", metadata.port, metadata.token)
+            awaitMarker(marker, timeout) ?: return null
+            return HelperSession { request ->
+                val metadata = checkNotNull(awaitMarker(marker, timeout)) {
+                    "The Testify helper plugin is not running: no control port in $marker."
+                }
+                TcpHelperClient("127.0.0.1", metadata.port, metadata.token).execute(request)
+            }
+        }
+
+        private fun awaitMarker(marker: Path, timeout: Duration): HelperControlMetadata? {
+            val deadline = System.nanoTime() + timeout.toNanos()
+            while (true) {
+                readMarker(marker)?.let { return it }
+                if (System.nanoTime() >= deadline) {
+                    return null
                 }
                 Thread.sleep(50)
             }
-            return null
         }
 
         private fun readMarker(marker: Path): HelperControlMetadata? {

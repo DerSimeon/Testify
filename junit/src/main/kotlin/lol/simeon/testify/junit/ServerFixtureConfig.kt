@@ -31,6 +31,7 @@ public data class ServerFixtureConfig(
     public val userAgent: String = ServerDownloadConfig.DEFAULT_USER_AGENT,
     public val artifactDirectory: Path = Path.of("build", "testify-artifacts"),
     public val workDirectory: Path? = null,
+    public val wipePluginData: Boolean = false,
     public val runOnce: Boolean = false,
     public val minimumHeap: String = ServerLaunchConfig.DEFAULT_MINIMUM_HEAP,
     public val maximumHeap: String = ServerLaunchConfig.DEFAULT_MAXIMUM_HEAP,
@@ -56,6 +57,7 @@ public data class ServerFixtureConfig(
                 ),
                 artifactDirectory = artifactDirectory,
                 workDirectory = workDirectory,
+                wipePluginData = wipePluginData,
             ),
             plugins = plugins + helperPluginJar(helperPluginEnabled),
             launch = ServerLaunchConfig(
