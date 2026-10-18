@@ -2,12 +2,12 @@
 
 ## Before Tagging
 
-- Confirm `version = "1.3.0"` in the root build for the release commit.
+- Confirm `version = "1.4.0"` in the root build for the release commit.
 - Run `./gradlew check`.
 - Run `./gradlew docs`.
 - Build the Docus docs site with `corepack enable`, `yarn install --immutable`, and `yarn build`.
 - Run `./gradlew publishToMavenLocal`.
-- Verify a fresh sample/plugin-project build resolves `lol.simeon:testify-junit:1.3.0` from `mavenLocal()`.
+- Verify a fresh sample/plugin-project build resolves `lol.simeon:testify-junit:1.4.0` from `mavenLocal()`.
 - Run the Paper real sample with `-Ptestify.realTests=true`.
 - Run the scheduled/manual Purpur smoke workflow.
 - Confirm ABI changes are intentional and dumps are updated.
@@ -15,7 +15,7 @@
 
 ## Tag
 
-Create and push `v1.3.0`.
+Create and push `v1.4.0`.
 
 ## After Publishing
 
