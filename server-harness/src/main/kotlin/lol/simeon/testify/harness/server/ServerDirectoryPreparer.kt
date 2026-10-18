@@ -20,10 +20,22 @@ internal class ServerDirectoryPreparer {
         return directory
     }
 
+    /**
+     * Replaces the top-level plugin jars with the configured ones. Plugin data folders survive a restart
+     * unless [lol.simeon.testify.harness.config.ServerArtifactsConfig.wipePluginData] is set.
+     */
     private fun copyPlugins(config: ManagedServerConfig, directory: Path) {
         val pluginsDirectory = directory.resolve("plugins")
-        deleteDirectory(pluginsDirectory)
+        if (config.artifacts.wipePluginData) {
+            deleteDirectory(pluginsDirectory)
+        }
         Files.createDirectories(pluginsDirectory)
+        Files.list(pluginsDirectory).use { paths ->
+            paths.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".jar") }
+                .forEach(Files::delete)
+        }
+        // The helper plugin rewrites this marker on enable; a stale one would hand out the previous run's port.
+        Files.deleteIfExists(pluginsDirectory.resolve("TestifyHelper").resolve("helper.properties"))
         config.plugins.forEach { plugin ->
             require(Files.isRegularFile(plugin)) { "Plugin jar does not exist: $plugin" }
             Files.copy(plugin, pluginsDirectory.resolve(plugin.fileName), StandardCopyOption.REPLACE_EXISTING)

@@ -34,6 +34,11 @@ public class TestifyContext(
     public val artifacts: TestArtifacts get() = server.artifacts
     public val await: Await = Await()
     public val assertions: TestifyAssertions = TestifyAssertions(this)
+
+    /**
+     * Helper session for the managed server. Like [console], it follows restarts: after `server.stop()` and
+     * `server.start()`, requests go to the restarted helper plugin.
+     */
     public val helper: HelperSession = createHelperSession()
 
     /** Reads the current server status through the protocol client. */

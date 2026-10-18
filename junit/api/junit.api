@@ -42,20 +42,21 @@ public final class lol/simeon/testify/junit/ServerConsoleAssertionsKt {
 
 public final class lol/simeon/testify/junit/ServerFixtureConfig {
 	public fun <init> ()V
-	public fun <init> (Llol/simeon/testify/harness/lifecycle/ServerLifecycle;Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/util/List;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;ZLjava/util/List;Ljava/util/List;Ljava/util/Map;)V
-	public synthetic fun <init> (Llol/simeon/testify/harness/lifecycle/ServerLifecycle;Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/util/List;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;ZLjava/util/List;Ljava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Llol/simeon/testify/harness/lifecycle/ServerLifecycle;Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/util/List;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;ZZLjava/lang/String;Ljava/lang/String;ZLjava/util/List;Ljava/util/List;Ljava/util/Map;)V
+	public synthetic fun <init> (Llol/simeon/testify/harness/lifecycle/ServerLifecycle;Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/util/List;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;ZZLjava/lang/String;Ljava/lang/String;ZLjava/util/List;Ljava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Llol/simeon/testify/harness/lifecycle/ServerLifecycle;
 	public final fun component10 ()Ljava/lang/String;
 	public final fun component11 ()Ljava/nio/file/Path;
 	public final fun component12 ()Ljava/nio/file/Path;
 	public final fun component13 ()Z
-	public final fun component14 ()Ljava/lang/String;
+	public final fun component14 ()Z
 	public final fun component15 ()Ljava/lang/String;
-	public final fun component16 ()Z
-	public final fun component17 ()Ljava/util/List;
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component17 ()Z
 	public final fun component18 ()Ljava/util/List;
-	public final fun component19 ()Ljava/util/Map;
+	public final fun component19 ()Ljava/util/List;
 	public final fun component2 ()Llol/simeon/testify/harness/platform/TestifyPlatform;
+	public final fun component20 ()Ljava/util/Map;
 	public final fun component3 ()Llol/simeon/testify/core/model/MinecraftVersion;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()I
@@ -63,8 +64,8 @@ public final class lol/simeon/testify/junit/ServerFixtureConfig {
 	public final fun component7 ()Ljava/nio/file/Path;
 	public final fun component8 ()Z
 	public final fun component9 ()Ljava/lang/String;
-	public final fun copy (Llol/simeon/testify/harness/lifecycle/ServerLifecycle;Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/util/List;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;ZLjava/util/List;Ljava/util/List;Ljava/util/Map;)Llol/simeon/testify/junit/ServerFixtureConfig;
-	public static synthetic fun copy$default (Llol/simeon/testify/junit/ServerFixtureConfig;Llol/simeon/testify/harness/lifecycle/ServerLifecycle;Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/util/List;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;ZLjava/util/List;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Llol/simeon/testify/junit/ServerFixtureConfig;
+	public final fun copy (Llol/simeon/testify/harness/lifecycle/ServerLifecycle;Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/util/List;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;ZZLjava/lang/String;Ljava/lang/String;ZLjava/util/List;Ljava/util/List;Ljava/util/Map;)Llol/simeon/testify/junit/ServerFixtureConfig;
+	public static synthetic fun copy$default (Llol/simeon/testify/junit/ServerFixtureConfig;Llol/simeon/testify/harness/lifecycle/ServerLifecycle;Llol/simeon/testify/harness/platform/TestifyPlatform;Llol/simeon/testify/core/model/MinecraftVersion;Ljava/lang/String;ILjava/util/List;Ljava/nio/file/Path;ZLjava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;ZZLjava/lang/String;Ljava/lang/String;ZLjava/util/List;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Llol/simeon/testify/junit/ServerFixtureConfig;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun external ()Llol/simeon/testify/harness/config/ExternalServerConfig;
 	public final fun getAikarFlags ()Z
@@ -85,6 +86,7 @@ public final class lol/simeon/testify/junit/ServerFixtureConfig {
 	public final fun getServerProperties ()Ljava/util/Map;
 	public final fun getUserAgent ()Ljava/lang/String;
 	public final fun getVersion ()Llol/simeon/testify/core/model/MinecraftVersion;
+	public final fun getWipePluginData ()Z
 	public final fun getWorkDirectory ()Ljava/nio/file/Path;
 	public fun hashCode ()I
 	public final fun managed (Z)Llol/simeon/testify/harness/config/ManagedServerConfig;
@@ -191,6 +193,7 @@ public abstract interface annotation class lol/simeon/testify/junit/TestifyServe
 	public abstract fun serverProperties ()[Ljava/lang/String;
 	public abstract fun userAgent ()Ljava/lang/String;
 	public abstract fun version ()Ljava/lang/String;
+	public abstract fun wipePluginData ()Z
 	public abstract fun workDir ()Ljava/lang/String;
 }
 

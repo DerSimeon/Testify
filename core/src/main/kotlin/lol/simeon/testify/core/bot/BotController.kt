@@ -103,6 +103,13 @@ public interface BotController : AutoCloseable {
     /** Uses the currently held item. */
     public fun useHeldItem(hand: Hand = Hand.MAIN): Unit
 
+    /**
+     * Swings the bot's arm, which makes the server fire `PlayerAnimationEvent`.
+     *
+     * From 26.3 the protocol only has a main-hand swing, so [Hand.OFF] is rejected there.
+     */
+    public fun swing(hand: Hand = Hand.MAIN): Unit
+
     /** Interacts with a block face using the selected hand. */
     public fun interactBlock(position: BlockPosition, face: BlockFace = BlockFace.UP, hand: Hand = Hand.MAIN): Unit
 

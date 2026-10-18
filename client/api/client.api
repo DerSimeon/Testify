@@ -38,6 +38,7 @@ public final class lol/simeon/testify/client/bot/MinecraftBot : lol/simeon/testi
 	public fun setSneaking (Z)V
 	public fun strafeLeft (I)V
 	public fun strafeRight (I)V
+	public fun swing (Llol/simeon/testify/core/model/Hand;)V
 	public fun tabComplete (Ljava/lang/String;Ljava/time/Duration;)Ljava/util/List;
 	public fun takeItemFromChest (II)V
 	public fun useHeldItem (Llol/simeon/testify/core/model/Hand;)V

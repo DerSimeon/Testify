@@ -93,7 +93,7 @@ public final class lol/simeon/testify/protocol/registry/LoginPackets {
 
 public final class lol/simeon/testify/protocol/registry/PlayPackets {
 	public static final field Companion Llol/simeon/testify/protocol/registry/PlayPackets$Companion;
-	public fun <init> (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII)V
+	public fun <init> (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII)V
 	public final fun component1 ()I
 	public final fun component10 ()I
 	public final fun component11 ()I
@@ -120,14 +120,15 @@ public final class lol/simeon/testify/protocol/registry/PlayPackets {
 	public final fun component30 ()I
 	public final fun component31 ()I
 	public final fun component32 ()I
+	public final fun component33 ()I
 	public final fun component4 ()I
 	public final fun component5 ()I
 	public final fun component6 ()I
 	public final fun component7 ()I
 	public final fun component8 ()I
 	public final fun component9 ()I
-	public final fun copy (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII)Llol/simeon/testify/protocol/registry/PlayPackets;
-	public static synthetic fun copy$default (Llol/simeon/testify/protocol/registry/PlayPackets;IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Object;)Llol/simeon/testify/protocol/registry/PlayPackets;
+	public final fun copy (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII)Llol/simeon/testify/protocol/registry/PlayPackets;
+	public static synthetic fun copy$default (Llol/simeon/testify/protocol/registry/PlayPackets;IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Object;)Llol/simeon/testify/protocol/registry/PlayPackets;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAcceptTeleportationServerbound ()I
 	public final fun getChatCommandServerbound ()I
@@ -158,6 +159,7 @@ public final class lol/simeon/testify/protocol/registry/PlayPackets {
 	public final fun getPlayerRotationServerbound ()I
 	public final fun getPongServerbound ()I
 	public final fun getSetHeldItemServerbound ()I
+	public final fun getSwingServerbound ()I
 	public final fun getSystemChatClientbound ()I
 	public final fun getUseItemOnServerbound ()I
 	public final fun getUseItemServerbound ()I

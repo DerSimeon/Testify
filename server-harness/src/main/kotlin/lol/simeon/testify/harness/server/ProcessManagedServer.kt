@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.time.Instant
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -24,25 +25,34 @@ internal class ProcessManagedServer(
     private val directoryPreparer: ServerDirectoryPreparer = ServerDirectoryPreparer(),
 ) : ManagedServer {
     private val logs = ServerLogBuffer()
-    private val ready = CountDownLatch(1)
+    private val processConsole = ProcessServerConsole(logs)
+
+    @Volatile
+    private var ready = CountDownLatch(1)
     private var process: Process? = null
+    private var logReader: Thread? = null
     private var allocatedPort: Int = config.network.port
     private var launchCommand: List<String> = emptyList()
-    private var logsWritten: Boolean = false
+    private var runNumber: Int = 0
+    private var runStartedAt: Instant = Instant.now()
 
     override val platform: TestifyPlatform = config.platform
     override val version: MinecraftVersion = config.version
     override val artifacts: TestArtifacts = TestArtifacts(config.artifacts.artifactDirectory)
     override var workDirectory: Path? = null
         private set
-    override lateinit var console: ServerConsole
-        private set
+    override val console: ServerConsole = processConsole
 
     override val address: ServerAddress
         get() = ServerAddress(config.network.host, allocatedPort)
 
     override fun start() {
         check(process == null) { "Server has already been started." }
+        runNumber++
+        runStartedAt = Instant.now()
+        logs.startRun()
+        val runReady = CountDownLatch(1)
+        ready = runReady
         allocatedPort = config.network.port.takeIf { it != 0 } ?: PortAllocator.allocate()
         val jar = artifactResolver.resolve(config)
         val directory = directoryPreparer.prepare(config, allocatedPort)
@@ -60,34 +70,36 @@ internal class ProcessManagedServer(
             .redirectErrorStream(true)
             .start()
         process = startedProcess
-        console = ProcessServerConsole(startedProcess.outputStream.bufferedWriter(StandardCharsets.UTF_8), logs)
-        startLogReader(startedProcess.inputStream.bufferedReader(StandardCharsets.UTF_8))
+        processConsole.attach(startedProcess.outputStream.bufferedWriter(StandardCharsets.UTF_8))
+        logReader = startLogReader(startedProcess.inputStream.bufferedReader(StandardCharsets.UTF_8), runReady)
         awaitReady()
     }
 
     override fun stop() {
         val activeProcess = process ?: return
-        runCatching { console.send("stop") }
+        runCatching { processConsole.send("stop") }
         if (!activeProcess.waitFor(config.launch.shutdownTimeout.toMillis(), TimeUnit.MILLISECONDS)) {
             activeProcess.destroy()
             activeProcess.waitFor(1, TimeUnit.SECONDS)
         }
+        processConsole.detach()
+        logReader?.join(LOG_DRAIN_MILLIS)
+        logReader = null
         process = null
         writeLogs()
     }
 
-    private fun startLogReader(reader: BufferedReader) {
+    private fun startLogReader(reader: BufferedReader, runReady: CountDownLatch): Thread =
         thread(start = true, isDaemon = true, name = "testify-server-log-${platform.name.lowercase()}") {
             reader.useLines { lines ->
                 lines.forEach { line ->
                     logs.append(line)
                     if (config.launch.readinessPattern.containsMatchIn(line)) {
-                        ready.countDown()
+                        runReady.countDown()
                     }
                 }
             }
         }
-    }
 
     private fun awaitReady() {
         val deadline = System.nanoTime() + config.launch.startupTimeout.toNanos()
@@ -97,7 +109,7 @@ internal class ProcessManagedServer(
             }
             val activeProcess = process
             if (activeProcess != null && !activeProcess.isAlive) {
-                writeLogs()
+                stop()
                 writeStartupFailureArtifacts()
                 error(startupExitMessage(activeProcess.exitValue()))
             }
@@ -107,12 +119,19 @@ internal class ProcessManagedServer(
         error(startupTimeoutMessage())
     }
 
+    /**
+     * Appends this run's output to `server.log` under a `--- run N started <timestamp> ---` marker and copies the
+     * server's `logs/latest.log` to `server-latest.log`, first renaming the previous run's copy to
+     * `server-latest-run<N-1>.log`.
+     */
     private fun writeLogs() {
-        if (logsWritten) {
-            return
+        artifacts.append("server.log", "--- run $runNumber started $runStartedAt ---")
+        logs.currentRunLines().forEach { line -> artifacts.append("server.log", line) }
+        val latest = artifacts.path("server-latest.log")
+        if (runNumber > 1 && Files.isRegularFile(latest)) {
+            val previous = artifacts.path("server-latest-run${runNumber - 1}.log")
+            Files.move(latest, previous, StandardCopyOption.REPLACE_EXISTING)
         }
-        logsWritten = true
-        logs.lines().forEach { line -> artifacts.append("server.log", line) }
         copyServerFileLog("logs/latest.log", "server-latest.log")
     }
 
@@ -155,7 +174,7 @@ internal class ProcessManagedServer(
                 "No stdout/stderr lines were captured."
             }
 
-    private fun recentLogLines(): List<String> = logs.lines().takeLast(RECENT_LOG_LINES)
+    private fun recentLogLines(): List<String> = logs.currentRunLines().takeLast(RECENT_LOG_LINES)
 
     private fun copyServerFileLog(source: String, target: String) {
         val directory = workDirectory ?: return
@@ -168,5 +187,6 @@ internal class ProcessManagedServer(
     private companion object {
         private const val RECENT_LOG_LINES = 25
         private const val READINESS_POLL_MILLIS = 100L
+        private const val LOG_DRAIN_MILLIS = 1_000L
     }
 }

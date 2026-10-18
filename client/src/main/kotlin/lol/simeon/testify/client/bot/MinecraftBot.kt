@@ -265,6 +265,17 @@ public class MinecraftBot(
         }
     }
 
+    override fun swing(hand: Hand) {
+        // 26.3 replaced `swing` with the payload-less `punch`, which the server always applies to the main hand.
+        val punch = version >= MinecraftVersion.V26_3
+        require(!punch || hand == Hand.MAIN) { "Minecraft ${version.id} has no off-hand swing packet." }
+        transcript.record(BotEventType.ACTION_SENT, "swing ${hand.name.lowercase()}")
+        sendPlayPacket(registry.play.swingServerbound) {
+            if (!punch) writeVarInt(hand.protocolId)
+        }
+        sendClientTickEnd()
+    }
+
     override fun interactBlock(position: BlockPosition, face: BlockFace, hand: Hand) {
         transcript.record(BotEventType.ACTION_SENT, "interact_block $position $face ${hand.name.lowercase()}")
         sendUseItemOn(position, face, hand)

@@ -84,6 +84,7 @@ class PacketIdSnapshotTest {
             "play/serverbound/move_player_pos_rot" to play.playerPositionRotationServerbound,
             "play/serverbound/player_loaded" to play.playerLoadedServerbound,
             "play/serverbound/set_carried_item" to play.setHeldItemServerbound,
+            "play/serverbound/${if (version >= MinecraftVersion.V26_3) "punch" else "swing"}" to play.swingServerbound,
             "play/serverbound/use_item_on" to play.useItemOnServerbound,
             "play/serverbound/use_item" to play.useItemServerbound,
             "play/serverbound/keep_alive" to play.keepAliveServerbound,
