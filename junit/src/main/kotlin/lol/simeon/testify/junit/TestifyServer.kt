@@ -29,6 +29,8 @@ public annotation class TestifyServer(
     public val helperPlugin: Boolean = true,
     public val runOnce: Boolean = false,
     public val workDir: String = "",
+    /** Deletes plugin data folders on every start instead of only replacing the plugin jars. */
+    public val wipePluginData: Boolean = false,
     public val minRam: String = "512M",
     public val maxRam: String = "1G",
     public val aikarFlags: Boolean = true,

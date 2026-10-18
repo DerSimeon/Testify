@@ -13,4 +13,6 @@ public data class ServerArtifactsConfig(
     public val cacheDirectory: Path = Path.of("build", "testify-cache"),
     public val artifactDirectory: Path = Path.of("build", "testify-artifacts"),
     public val workDirectory: Path? = null,
+    /** Deletes the whole `plugins` directory, including plugin data folders, on every start. */
+    public val wipePluginData: Boolean = false,
 )
