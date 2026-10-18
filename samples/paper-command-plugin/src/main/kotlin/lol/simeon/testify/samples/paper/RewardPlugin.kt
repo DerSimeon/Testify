@@ -1,6 +1,7 @@
 package lol.simeon.testify.samples.paper
 
 import io.papermc.paper.event.player.AsyncChatEvent
+import io.papermc.paper.event.player.PlayerArmSwingEvent
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.Location
 import org.bukkit.Material
@@ -17,6 +18,7 @@ import org.bukkit.event.block.Action
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
+import org.bukkit.event.player.PlayerAnimationEvent
 import org.bukkit.event.player.PlayerCommandPreprocessEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerInteractEvent
@@ -264,6 +266,12 @@ class RewardPlugin : JavaPlugin(), TabExecutor, Listener {
     @EventHandler
     fun onEntityInteract(event: PlayerInteractEntityEvent) {
         record("interact-entity", event.player.name, event.rightClicked.entityId.toString())
+    }
+
+    @EventHandler
+    fun onAnimation(event: PlayerAnimationEvent) {
+        val hand = (event as? PlayerArmSwingEvent)?.hand?.name
+        record("swing", event.player.name, "${event.animationType}:$hand")
     }
 
     @EventHandler

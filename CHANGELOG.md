@@ -2,6 +2,10 @@
 
 All notable changes to Testify are documented here.
 
+## Unreleased
+
+- Added `BotController.swing(hand = Hand.MAIN)`, which makes the server fire `PlayerAnimationEvent`. On 26.3 it sends the hand-less `punch` packet, so `Hand.OFF` is rejected there. Breaking for binary callers: `PlayPackets` gained a `swingServerbound` constructor parameter.
+
 ## 1.2.0 - 2026-10-17
 
 - Added support for Minecraft 26.1.1, 26.2, and 26.3 alongside 1.21.11 and 26.1.2.

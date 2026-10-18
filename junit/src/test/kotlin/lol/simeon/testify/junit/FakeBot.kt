@@ -50,6 +50,7 @@ class FakeBot(
     override fun look(yaw: Float, pitch: Float) = Unit
     override fun selectHotbarSlot(slot: Int) = Unit
     override fun useHeldItem(hand: Hand) = Unit
+    override fun swing(hand: Hand) = Unit
     override fun interactBlock(position: BlockPosition, face: BlockFace, hand: Hand) = Unit
     override fun openChest(position: BlockPosition, face: BlockFace, hand: Hand) = Unit
     override fun placeItemInChest(chestSlot: Int, playerInventorySlot: Int) = Unit
