@@ -28,6 +28,7 @@ public final class lol/simeon/testify/suite/cli/RunCommand : java/util/concurren
 	public final fun getServerJar ()Ljava/io/File;
 	public final fun getSuiteClasses ()[Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;
+	public final fun getWipePluginData ()Z
 	public final fun getWorkDirectory ()Ljava/io/File;
 	public final fun setAikarFlags (Z)V
 	public final fun setBotNamePrefix (Ljava/lang/String;)V
@@ -46,6 +47,7 @@ public final class lol/simeon/testify/suite/cli/RunCommand : java/util/concurren
 	public final fun setServerJar (Ljava/io/File;)V
 	public final fun setSuiteClasses ([Ljava/lang/String;)V
 	public final fun setVersion (Ljava/lang/String;)V
+	public final fun setWipePluginData (Z)V
 	public final fun setWorkDirectory (Ljava/io/File;)V
 }
 

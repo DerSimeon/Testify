@@ -208,7 +208,8 @@ class ProcessManagedServerTest {
         val diagnostics = directory.resolve("refail-artifacts").resolve("startup-failure.txt").readText()
         assertTrue(diagnostics.contains("Boot failed on restart"))
         assertFalse(diagnostics.contains("Booting"))
-        assertTrue(directory.resolve("refail-artifacts").resolve("server.log").readText().contains("--- run 2 started "))
+        val serverLog = directory.resolve("refail-artifacts").resolve("server.log").readText()
+        assertTrue(serverLog.contains("--- run 2 started "))
     }
 
     @Test
