@@ -1,5 +1,6 @@
 package lol.simeon.testify.client
 
+import lol.simeon.testify.client.bot.DEFAULT_LOCALE
 import lol.simeon.testify.client.bot.MinecraftBot
 import lol.simeon.testify.core.model.BotProfile
 import lol.simeon.testify.core.model.MinecraftVersion
@@ -19,10 +20,14 @@ public class MinecraftClient(
         version: MinecraftVersion,
     ): StatusResponse = statusClient.ping(address, version)
 
-    /** Creates a bot for [address], [version], and [profile]. The bot is disconnected until `connect()` is called. */
+    /**
+     * Creates a bot for [address], [version], and [profile] that reports client [locale].
+     * The bot is disconnected until `connect()` is called.
+     */
     public fun bot(
         address: ServerAddress,
         version: MinecraftVersion,
         profile: BotProfile,
-    ): MinecraftBot = MinecraftBot(address, version, profile, statusClient)
+        locale: String = DEFAULT_LOCALE,
+    ): MinecraftBot = MinecraftBot(address, version, profile, statusClient, locale)
 }

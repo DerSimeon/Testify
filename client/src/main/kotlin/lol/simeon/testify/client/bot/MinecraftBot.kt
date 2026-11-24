@@ -39,13 +39,21 @@ import lol.simeon.testify.protocol.transport.PacketFrame
 import lol.simeon.testify.protocol.transport.PacketTransport
 
 @OptIn(TestifyPreview::class)
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 public class MinecraftBot(
     override val address: ServerAddress,
     override val version: MinecraftVersion,
     override val profile: BotProfile,
     private val statusClient: StatusClient = StatusClient(),
+    /** Client locale sent in client information, as `Player.locale()` reports it, e.g. `de_de`. */
+    public val locale: String = DEFAULT_LOCALE,
 ) : BotController {
+    init {
+        require(locale.length in 1..MAX_LOCALE_LENGTH) {
+            "Client locale must be 1 to $MAX_LOCALE_LENGTH characters long."
+        }
+    }
+
     private val registry = ProtocolRegistry.forVersion(version)
     @Volatile
     private var connectedLatch = CountDownLatch(1)
@@ -89,6 +97,9 @@ public class MinecraftBot(
     @Volatile
     private var currentHotbarSlot: Int = 0
 
+    @Volatile
+    private var playerEntityId: Int? = null
+
     /** Set by a respawn (death or world change) until the position sync that follows it is acknowledged. */
     @Volatile
     private var awaitingRespawnPosition: Boolean = false
@@ -111,6 +122,9 @@ public class MinecraftBot(
     override val selectedHotbarSlot: Int
         get() = currentHotbarSlot
 
+    override val entityId: Int
+        get() = checkNotNull(playerEntityId) { "Bot ${profile.name} has not received its play login packet yet." }
+
     override val isConnected: Boolean
         get() = state == BotState.PLAY && connectedLatch.count == 0L
 
@@ -127,6 +141,7 @@ public class MinecraftBot(
         activeContainerStateId = 0
         awaitingRespawnPosition = false
         lastDisconnectReason = null
+        playerEntityId = null
         synchronized(movementLock) { heldInputFlags = INPUT_NONE }
         latestStatus = runCatching { statusClient.ping(address, version) }.getOrNull()
         refreshPlayersFromStatus()
@@ -392,13 +407,29 @@ public class MinecraftBot(
         }
     }
 
+    override fun attack(entityId: Int) {
+        transcript.record(BotEventType.ACTION_SENT, "attack $entityId")
+        val attackPacket = registry.play.attackServerbound
+        if (attackPacket != null) {
+            sendPlayPacket(attackPacket) { writeVarInt(entityId) }
+        } else {
+            val sneaking = synchronized(movementLock) { heldInputFlags and INPUT_SHIFT != 0 }
+            sendPlayPacket(registry.play.interactServerbound) {
+                writeVarInt(entityId)
+                writeVarInt(INTERACT_TYPE_ATTACK)
+                writeBoolean(sneaking)
+            }
+        }
+        swing(Hand.MAIN)
+    }
+
     override fun close() {
         disconnect("Closed")
     }
 
     private fun performOfflineLogin() {
         try {
-            OfflineLoginFlow(address, version, profile).enterPlay(activeTransport)
+            OfflineLoginFlow(address, version, profile, locale).enterPlay(activeTransport)
         } catch (disconnect: ServerDisconnectException) {
             lastDisconnectReason = disconnect.reason
             throw disconnect
@@ -457,6 +488,7 @@ public class MinecraftBot(
     }
 
     private fun handlePlayLogin(frame: PacketFrame) {
+        playerEntityId = frame.reader().readInt()
         transcript.record(BotEventType.CONNECTED, "Connected to $address as ${profile.name}.", frame.id)
         connectedLatch.countDown()
     }
@@ -741,6 +773,8 @@ public class MinecraftBot(
         private const val RELATIVE_YAW = 0x08
         private const val RELATIVE_PITCH = 0x10
         private const val INTERACT_TYPE_INTERACT = 0
+        private const val INTERACT_TYPE_ATTACK = 1
+        private const val MAX_LOCALE_LENGTH = 16
 
         /** 26.1+ interaction location as an LpVec3; a zero vector encodes as one zero byte. */
         private const val ZERO_LP_VEC3 = 0
@@ -753,6 +787,9 @@ public class MinecraftBot(
         private val HOTBAR_RANGE = 0..8
     }
 }
+
+/** Locale a bot reports unless told otherwise, matching an English vanilla client. */
+public const val DEFAULT_LOCALE: String = "en_us"
 
 private val Hand.protocolId: Int
     get() = when (this) {

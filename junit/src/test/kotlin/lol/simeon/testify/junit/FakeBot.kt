@@ -60,5 +60,7 @@ class FakeBot(
     override fun placeBlock(position: BlockPosition, face: BlockFace, hand: Hand) = Unit
     override fun breakBlock(position: BlockPosition, face: BlockFace) = Unit
     override fun interactEntity(entityId: Int, hand: Hand, sneaking: Boolean) = Unit
+    override val entityId: Int = 1
+    override fun attack(entityId: Int) = Unit
     override fun close() = Unit
 }

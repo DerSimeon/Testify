@@ -3,6 +3,7 @@ package lol.simeon.testify.junit
 import java.time.Duration
 import java.util.concurrent.atomic.AtomicInteger
 import lol.simeon.testify.client.MinecraftClient
+import lol.simeon.testify.client.bot.DEFAULT_LOCALE
 import lol.simeon.testify.client.bot.MinecraftBot
 import lol.simeon.testify.core.model.BotProfile
 import lol.simeon.testify.core.model.MinecraftVersion
@@ -44,13 +45,13 @@ public class TestifyContext(
     /** Reads the current server status through the protocol client. */
     public fun status(): StatusResponse = client.status(address, version)
 
-    /** Creates a bot without connecting it. */
-    public fun bot(name: String = nextBotName()): MinecraftBot =
-        client.bot(address, version, BotProfile(name)).also { bots += it }
+    /** Creates a bot without connecting it. [locale] is the client locale the server sees, e.g. `de_de`. */
+    public fun bot(name: String = nextBotName(), locale: String = DEFAULT_LOCALE): MinecraftBot =
+        client.bot(address, version, BotProfile(name), locale).also { bots += it }
 
-    /** Creates and connects a bot. */
-    public fun connectBot(name: String = nextBotName()): MinecraftBot =
-        bot(name).apply {
+    /** Creates and connects a bot. [locale] is the client locale the server sees, e.g. `de_de`. */
+    public fun connectBot(name: String = nextBotName(), locale: String = DEFAULT_LOCALE): MinecraftBot =
+        bot(name, locale).apply {
             connect()
             awaitServerVisiblePlayer(this)
         }

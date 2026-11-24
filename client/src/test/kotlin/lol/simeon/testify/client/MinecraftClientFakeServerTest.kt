@@ -12,6 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import lol.simeon.testify.client.bot.DEFAULT_LOCALE
 import lol.simeon.testify.client.bot.MinecraftBot
 import lol.simeon.testify.core.bot.BotEventType
 import lol.simeon.testify.core.model.BlockFace
@@ -367,6 +368,64 @@ class MinecraftClientFakeServerTest {
             frames.first,
         )
         assertEquals(listOf("before", "swing main", "after"), frames.second)
+    }
+
+    @Test
+    fun `bot attacks with the interact action before 26_1 and the attack packet after`() {
+        MinecraftVersion.entries.forEach { version ->
+            val play = ProtocolRegistry.forVersion(version).play
+            val frames = connectAndRecord(version) { bot ->
+                assertEquals(FAKE_PLAYER_ENTITY_ID, bot.entityId)
+                bot.attack(42)
+                bot.setSneaking(true)
+                bot.attack(bot)
+            }
+
+            val swing = if (version >= MinecraftVersion.V26_3) "" else "00"
+            // 1234 encodes as the VarInt d209.
+            val attacks = if (version < MinecraftVersion.V26_1_1) {
+                listOf(play.interactServerbound to "2a0100", play.interactServerbound to "d2090101")
+            } else {
+                listOf(play.attackServerbound!! to "2a", play.attackServerbound!! to "d209")
+            }
+            assertEquals(
+                attacks,
+                frames.first.filter { (id, _) -> id == play.interactServerbound || id == play.attackServerbound },
+                "Attack packets for ${version.id}",
+            )
+            assertEquals(2, frames.first.count { (id, payload) -> id == play.swingServerbound && payload == swing })
+            assertTrue("attack 42" in frames.second && "attack $FAKE_PLAYER_ENTITY_ID" in frames.second)
+        }
+    }
+
+    @Test
+    fun `bot sends its client locale in client information`() {
+        listOf(DEFAULT_LOCALE, "de_de").forEach { locale ->
+            val sent = AtomicReference<String>()
+            FakeMinecraftServer(
+                ::handleStatusConnection,
+                { socket ->
+                    socket.use {
+                        val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+                        completeConfiguration(transport, "LocaleBot") { info -> sent.set(info.readString()) }
+                        TimeUnit.MILLISECONDS.sleep(300)
+                    }
+                },
+            ).use { server ->
+                val profile = BotProfile("LocaleBot")
+                val bot = if (locale == DEFAULT_LOCALE) {
+                    MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, profile)
+                } else {
+                    MinecraftClient().bot(server.address, MinecraftVersion.V1_21_11, profile, locale)
+                }
+                bot.connect()
+                assertEquals(locale, sent.get())
+                bot.close()
+            }
+        }
+        assertFailsWith<IllegalArgumentException> {
+            MinecraftClient().bot(ServerAddress("127.0.0.1"), MinecraftVersion.V1_21_11, BotProfile("LocaleBot"), "")
+        }
     }
 
     @Test
@@ -946,6 +1005,7 @@ class MinecraftClientFakeServerTest {
         transport: PacketTransport,
         profileName: String,
         version: MinecraftVersion = MinecraftVersion.V1_21_11,
+        onClientInformation: (PacketReader) -> Unit = {},
     ) {
         readLoginStart(transport)
         transport.writeFrame(LoginPackets.LOGIN_SUCCESS_CLIENTBOUND) {
@@ -954,7 +1014,9 @@ class MinecraftClientFakeServerTest {
             writeVarInt(0)
         }
         assertEquals(LoginPackets.LOGIN_ACKNOWLEDGED_SERVERBOUND, transport.readFrame().id)
-        assertEquals(ConfigurationPackets.CLIENT_INFORMATION_SERVERBOUND, transport.readFrame().id)
+        val clientInformation = transport.readFrame()
+        assertEquals(ConfigurationPackets.CLIENT_INFORMATION_SERVERBOUND, clientInformation.id)
+        onClientInformation(clientInformation.reader())
         transport.writeFrame(ConfigurationPackets.FINISH_CONFIGURATION_CLIENTBOUND)
         assertEquals(ConfigurationPackets.FINISH_CONFIGURATION_SERVERBOUND, transport.readFrame().id)
         writePlayLogin(transport, version)

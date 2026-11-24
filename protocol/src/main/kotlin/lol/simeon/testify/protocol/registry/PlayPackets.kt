@@ -38,6 +38,8 @@ public data class PlayPackets(
     public val playerPositionClientbound: Int,
     public val respawnClientbound: Int,
     public val systemChatClientbound: Int,
+    /** Dedicated `attack` packet from 26.1; null before, where attacks are an `interact` action. */
+    public val attackServerbound: Int? = null,
 ) {
     public companion object {
         public fun forVersion(version: MinecraftVersion): PlayPackets =
@@ -89,6 +91,7 @@ public data class PlayPackets(
 
         /** Shared by 26.1.1, 26.1.2, and 26.2. */
         private val V26_1 = V1_21_11.copy(
+            attackServerbound = 0x01,
             chatMessageServerbound = 0x09,
             chatCommandServerbound = 0x07,
             commandSuggestionServerbound = 0x0F,

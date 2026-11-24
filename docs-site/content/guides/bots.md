@@ -10,6 +10,12 @@ val bot = context.connectBot("Alice")
 
 `connectBot(...)` opens the protocol connection and, when the helper plugin is enabled, waits until the server can resolve the Bukkit player. For black-box protocol tests you can use `context.bot("Alice")`, call `bot.connect()`, then wait with `bot.shouldBeConnected()`.
 
+Both take an optional `locale`, the client language the server sees through `Player.locale()`. It defaults to `en_us`:
+
+```kotlin
+val bot = context.connectBot("Hans", locale = "de_de")
+```
+
 ## Bot Methods
 
 Connection and state:
@@ -22,6 +28,7 @@ Connection and state:
 - `isConnected` reports the current play-state connection flag.
 - `lastDisconnectReason` contains the latest structured disconnect message.
 - `profile`, `address`, and `version` expose the bot identity and target server.
+- `entityId` is the entity id the server assigned to the bot's player, available once connected.
 - `connectedPlayers` contains players observed from status samples or tab-list packets.
 - `transcript` records sent commands, sent chat, movement, actions, received chat, disconnects, and packet diagnostics.
 
@@ -53,6 +60,7 @@ Inventory hand and interactions:
 - `placeBlock(position, face = BlockFace.UP, hand = Hand.MAIN)` attempts to place the currently held block against a target block face.
 - `breakBlock(position, face = BlockFace.UP)` attempts to break a block by sending start and finish destroy actions.
 - `interactEntity(entityId, hand = Hand.MAIN, sneaking = false)` interacts with an entity id.
+- `attack(entityId)` attacks (left-clicks) an entity with the held item and swings the main hand. `attack(otherBot)` attacks another bot's player.
 
 Block placement, breaking, chest opening, and chest item moves use vanilla server validation. The bot must be in range, in an allowed game mode, and holding the right item or tool. Use helper fixtures or console commands to set up inventory, permissions, position, or world state before the bot action.
 
@@ -122,6 +130,22 @@ fun `bot stores a diamond in a chest`(context: TestifyContext) {
     bot.openChest(chest)
     bot.placeItemInChest(chestSlot = 0, playerInventorySlot = 54)
     bot.takeItemFromChest(chestSlot = 0, playerInventorySlot = 54)
+}
+```
+
+Make one bot attack another. The server applies normal reach and PvP checks, so put both bots next to each other first:
+
+```kotlin
+@Test
+fun `pvp is blocked in spawn`(context: TestifyContext) {
+    val attacker = context.connectBot("Attacker")
+    val victim = context.connectBot("Victim")
+
+    context.helper.dispatchConsoleCommand("tp Attacker 0 64 0")
+    context.helper.dispatchConsoleCommand("tp Victim 1 64 0")
+    attacker.attack(victim)
+
+    attacker.shouldReceiveChatContaining("PvP is disabled here")
 }
 ```
 

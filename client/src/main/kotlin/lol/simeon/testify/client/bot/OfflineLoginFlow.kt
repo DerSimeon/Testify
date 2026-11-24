@@ -20,6 +20,7 @@ internal class OfflineLoginFlow(
     private val address: ServerAddress,
     private val version: MinecraftVersion,
     private val profile: BotProfile,
+    private val locale: String,
 ) {
     fun enterPlay(transport: PacketTransport) {
         transport.writeHandshake(address, version, NEXT_STATE_LOGIN)
@@ -104,7 +105,7 @@ internal class OfflineLoginFlow(
 
     private fun sendClientInformation(transport: PacketTransport) {
         transport.writeFrame(ConfigurationPackets.CLIENT_INFORMATION_SERVERBOUND) {
-            writeString("en_us")
+            writeString(locale)
             writeByte(DEFAULT_VIEW_DISTANCE)
             writeVarInt(CHAT_MODE_ENABLED)
             writeBoolean(true)

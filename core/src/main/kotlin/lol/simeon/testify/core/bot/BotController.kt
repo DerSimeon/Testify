@@ -149,4 +149,23 @@ public interface BotController : AutoCloseable {
 
     /** Interacts with an entity id using the selected hand. */
     public fun interactEntity(entityId: Int, hand: Hand = Hand.MAIN, sneaking: Boolean = false): Unit
+
+    /**
+     * Entity id the server assigned to this bot's player, read from the play login packet.
+     *
+     * @throws IllegalStateException before the bot has received the play login packet.
+     */
+    public val entityId: Int
+
+    /**
+     * Attacks (left-clicks) the entity with [entityId] with the held item, then swings the main hand
+     * like the vanilla client does.
+     *
+     * The server applies normal reach, PvP, game-mode, and invulnerability checks, so the target must
+     * be within attack range and damageable for `EntityDamageByEntityEvent` to fire.
+     */
+    public fun attack(entityId: Int): Unit
+
+    /** Attacks another bot's player; see [attack]. */
+    public fun attack(target: BotController): Unit = attack(target.entityId)
 }
