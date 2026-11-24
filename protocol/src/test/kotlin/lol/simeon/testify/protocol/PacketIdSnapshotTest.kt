@@ -103,5 +103,5 @@ class PacketIdSnapshotTest {
             "play/clientbound/player_position" to play.playerPositionClientbound,
             "play/clientbound/respawn" to play.respawnClientbound,
             "play/clientbound/system_chat" to play.systemChatClientbound,
-        )
+        ) + listOfNotNull(play.attackServerbound?.let { "play/serverbound/attack" to it })
 }

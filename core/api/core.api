@@ -5,6 +5,8 @@ public abstract interface annotation class lol/simeon/testify/core/annotation/Te
 }
 
 public abstract interface class lol/simeon/testify/core/bot/BotController : java/lang/AutoCloseable {
+	public abstract fun attack (I)V
+	public fun attack (Llol/simeon/testify/core/bot/BotController;)V
 	public abstract fun awaitConnected (Ljava/time/Duration;)Z
 	public static synthetic fun awaitConnected$default (Llol/simeon/testify/core/bot/BotController;Ljava/time/Duration;ILjava/lang/Object;)Z
 	public abstract fun awaitDisconnect (Ljava/time/Duration;)Llol/simeon/testify/core/model/DisconnectReason;
@@ -18,6 +20,7 @@ public abstract interface class lol/simeon/testify/core/bot/BotController : java
 	public static synthetic fun disconnect$default (Llol/simeon/testify/core/bot/BotController;Ljava/lang/String;ILjava/lang/Object;)V
 	public abstract fun getAddress ()Llol/simeon/testify/core/model/ServerAddress;
 	public abstract fun getConnectedPlayers ()Ljava/util/List;
+	public abstract fun getEntityId ()I
 	public abstract fun getLastDisconnectReason ()Llol/simeon/testify/core/model/DisconnectReason;
 	public abstract fun getLocation ()Llol/simeon/testify/core/model/BotLocation;
 	public abstract fun getProfile ()Llol/simeon/testify/core/model/BotProfile;
@@ -56,6 +59,7 @@ public abstract interface class lol/simeon/testify/core/bot/BotController : java
 }
 
 public final class lol/simeon/testify/core/bot/BotController$DefaultImpls {
+	public static fun attack (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/bot/BotController;)V
 	public static synthetic fun awaitConnected$default (Llol/simeon/testify/core/bot/BotController;Ljava/time/Duration;ILjava/lang/Object;)Z
 	public static synthetic fun awaitDisconnect$default (Llol/simeon/testify/core/bot/BotController;Ljava/time/Duration;ILjava/lang/Object;)Llol/simeon/testify/core/model/DisconnectReason;
 	public static synthetic fun breakBlock$default (Llol/simeon/testify/core/bot/BotController;Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;ILjava/lang/Object;)V

@@ -2,6 +2,7 @@ package lol.simeon.testify.samples.paper
 
 import io.papermc.paper.event.player.AsyncChatEvent
 import io.papermc.paper.event.player.PlayerArmSwingEvent
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.Location
 import org.bukkit.Material
@@ -231,7 +232,7 @@ class RewardPlugin : JavaPlugin(), TabExecutor, Listener {
 
     @EventHandler
     fun onJoin(event: PlayerJoinEvent) {
-        record("join", event.player.name, "joined")
+        record("join", event.player.name, "joined ${event.player.locale()}")
     }
 
     @EventHandler
@@ -266,6 +267,11 @@ class RewardPlugin : JavaPlugin(), TabExecutor, Listener {
     @EventHandler
     fun onEntityInteract(event: PlayerInteractEntityEvent) {
         record("interact-entity", event.player.name, event.rightClicked.entityId.toString())
+    }
+
+    @EventHandler
+    fun onAttack(event: PrePlayerAttackEntityEvent) {
+        record("attack", event.player.name, event.attacked.entityId.toString())
     }
 
     @EventHandler

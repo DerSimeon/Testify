@@ -1,6 +1,6 @@
 # Maven Central Setup
 
-Testify 1.4.0 publishes stable modules under the `lol.simeon` group.
+Testify 1.5.0 publishes stable modules under the `lol.simeon` group.
 
 ```kotlin
 repositories {
@@ -9,7 +9,7 @@ repositories {
 }
 
 dependencies {
-  testImplementation("lol.simeon:testify-junit:1.4.0")
+  testImplementation("lol.simeon:testify-junit:1.5.0")
 }
 ```
 

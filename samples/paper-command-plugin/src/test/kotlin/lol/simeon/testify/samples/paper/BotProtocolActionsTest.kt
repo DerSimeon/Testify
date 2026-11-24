@@ -327,6 +327,26 @@ class BotProtocolActionsTest {
     }
 
     @Test
+    fun `bot attacks on bots and entities and the client locale are visible to the server`(context: TestifyContext) {
+        val attacker = context.connectBot("AttackBot", locale = "de_de")
+        assertServerEvent(context, "locale-join", "join", attacker.profile.name, contains = "de_DE")
+        val victim = context.connectBot("VictimBot")
+        waitForTeleportAck(context, attacker) {
+            context.helper.dispatchConsoleCommand("tp ${attacker.profile.name} 40 80 40")
+        }
+        waitForTeleportAck(context, victim) {
+            context.helper.dispatchConsoleCommand("tp ${victim.profile.name} 41 80 40")
+        }
+
+        attacker.attack(victim)
+        assertServerEvent(context, "attack-bot", "attack", attacker.profile.name, contains = victim.entityId.toString())
+
+        val entityId = spawnEntity(context, "attack-target", x = 40.5, y = 80.0, z = 41.5)
+        attacker.attack(entityId)
+        assertServerEvent(context, "attack-entity", "attack", attacker.profile.name, contains = entityId.toString())
+    }
+
+    @Test
     fun `bot rejects invalid inputs before sending impossible packets`(context: TestifyContext) {
         val bot = context.connectBot("InvalidBot")
 

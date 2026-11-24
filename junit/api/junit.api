@@ -129,11 +129,11 @@ public final class lol/simeon/testify/junit/TestifyConfig {
 public final class lol/simeon/testify/junit/TestifyContext : java/lang/AutoCloseable {
 	public fun <init> (Llol/simeon/testify/junit/TestifyConfig;Llol/simeon/testify/harness/server/ManagedServer;Llol/simeon/testify/client/MinecraftClient;)V
 	public synthetic fun <init> (Llol/simeon/testify/junit/TestifyConfig;Llol/simeon/testify/harness/server/ManagedServer;Llol/simeon/testify/client/MinecraftClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun bot (Ljava/lang/String;)Llol/simeon/testify/client/bot/MinecraftBot;
-	public static synthetic fun bot$default (Llol/simeon/testify/junit/TestifyContext;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public final fun bot (Ljava/lang/String;Ljava/lang/String;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public static synthetic fun bot$default (Llol/simeon/testify/junit/TestifyContext;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/client/bot/MinecraftBot;
 	public fun close ()V
-	public final fun connectBot (Ljava/lang/String;)Llol/simeon/testify/client/bot/MinecraftBot;
-	public static synthetic fun connectBot$default (Llol/simeon/testify/junit/TestifyContext;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public final fun connectBot (Ljava/lang/String;Ljava/lang/String;)Llol/simeon/testify/client/bot/MinecraftBot;
+	public static synthetic fun connectBot$default (Llol/simeon/testify/junit/TestifyContext;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/client/bot/MinecraftBot;
 	public final fun connectedBot (Ljava/lang/String;)Llol/simeon/testify/client/bot/MinecraftBot;
 	public static synthetic fun connectedBot$default (Llol/simeon/testify/junit/TestifyContext;Ljava/lang/String;ILjava/lang/Object;)Llol/simeon/testify/client/bot/MinecraftBot;
 	public final fun getAddress ()Llol/simeon/testify/core/model/ServerAddress;

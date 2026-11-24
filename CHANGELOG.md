@@ -2,6 +2,11 @@
 
 All notable changes to Testify are documented here.
 
+## 1.5.0 - 2026-11-24
+
+- Added `BotController.attack(entityId)` and `attack(otherBot)`, which attack an entity or another bot's player like a left click, followed by a main-hand swing. Before 26.1 this sends the `interact` packet's attack action; from 26.1 it sends the dedicated `attack` packet. Added `BotController.entityId`, read from the play login packet. Breaking for implementers: `BotController` gained `entityId` and `attack`. `PlayPackets` gained an optional `attackServerbound` parameter.
+- Added a client `locale` option to `MinecraftBot`, `MinecraftClient.bot(...)`, and `TestifyContext.bot(...)`/`connectBot(...)`, so plugins see it through `Player.locale()`. It defaults to `en_us`, which bots always sent before.
+
 ## 1.4.0 - 2026-10-18
 
 - Fixed the server ignoring a bot's movement for 60 ticks after a death respawn or cross-world teleport. The bot now handles the respawn packet and sends player-loaded again after acknowledging the position sync that follows it, recording `respawn dimension=<key>` and `player_loaded` in the transcript. Breaking for binary callers: `PlayPackets` gained a `respawnClientbound` constructor parameter.
