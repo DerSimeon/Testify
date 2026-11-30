@@ -6,6 +6,8 @@ import lol.simeon.testify.junit.TestifyServer
 import org.junit.jupiter.api.Test
 
 @TestifyServer(
+    // Accepts https://aka.ms/MinecraftEULA for the managed test server.
+    acceptEula = true,
     serverJar = "local/paper-server.jar",
     plugins = ["build/libs/inventory-gui-plugin.jar"],
 )

@@ -43,4 +43,6 @@ public annotation class TestifyServer(
     public val serverProperties: Array<String> = [],
     public val botNamePrefix: String = "Testify",
     public val reportDir: String = "build/testify-artifacts",
+    /** Set to `true` only if you accept https://aka.ms/MinecraftEULA. Managed servers do not start without it. */
+    public val acceptEula: Boolean = false,
 )

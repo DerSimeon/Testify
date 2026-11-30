@@ -4,6 +4,7 @@ Add Testify to a Paper plugin project, write a normal JUnit test, and let Testif
 
 ```kotlin
 @TestifyServer(
+  acceptEula = true, // you accept https://aka.ms/MinecraftEULA
   plugins = ["build/libs/my-plugin.jar"],
   helperPlugin = true,
 )
@@ -22,3 +23,7 @@ class RewardCommandTest {
 ```
 
 Managed tests run in offline mode and isolate each test by default.
+
+## Minecraft EULA
+
+Managed servers need the [Minecraft EULA](https://aka.ms/MinecraftEULA) to be accepted, and Testify does not accept it for you. If you accept it, set `acceptEula = true` on `@TestifyServer`, pass `--accept-eula` to the CLI, or use `ServerPropertiesConfig(eulaAccepted = true)` with the harness API. Otherwise the server does not start. Releases up to `1.5.0` accepted it automatically and have no `acceptEula` option.

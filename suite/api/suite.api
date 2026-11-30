@@ -11,6 +11,7 @@ public final class lol/simeon/testify/suite/cli/RunCommand : java/util/concurren
 	public fun <init> ()V
 	public fun call ()Ljava/lang/Integer;
 	public synthetic fun call ()Ljava/lang/Object;
+	public final fun getAcceptEula ()Z
 	public final fun getAikarFlags ()Z
 	public final fun getBotNamePrefix ()Ljava/lang/String;
 	public final fun getClasspath ()[Ljava/io/File;
@@ -30,6 +31,7 @@ public final class lol/simeon/testify/suite/cli/RunCommand : java/util/concurren
 	public final fun getVersion ()Ljava/lang/String;
 	public final fun getWipePluginData ()Z
 	public final fun getWorkDirectory ()Ljava/io/File;
+	public final fun setAcceptEula (Z)V
 	public final fun setAikarFlags (Z)V
 	public final fun setBotNamePrefix (Ljava/lang/String;)V
 	public final fun setClasspath ([Ljava/io/File;)V

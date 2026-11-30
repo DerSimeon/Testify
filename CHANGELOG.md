@@ -2,6 +2,10 @@
 
 All notable changes to Testify are documented here.
 
+## Unreleased
+
+- Breaking: Testify no longer accepts the Minecraft EULA for you. Managed servers refuse to start until you set `@TestifyServer(acceptEula = true)`, pass `--accept-eula` to the CLI, or set `ServerPropertiesConfig(eulaAccepted = true)`, which now defaults to `false`. `ServerFixtureConfig` gained an `acceptEula` constructor parameter.
+
 ## 1.5.0 - 2026-11-24
 
 - Added `BotController.attack(entityId)` and `attack(otherBot)`, which attack an entity or another bot's player like a left click, followed by a main-hand swing. Before 26.1 this sends the `interact` packet's attack action; from 26.1 it sends the dedicated `attack` packet. Added `BotController.entityId`, read from the play login packet. Breaking for implementers: `BotController` gained `entityId` and `attack`. `PlayPackets` gained an optional `attackServerbound` parameter.

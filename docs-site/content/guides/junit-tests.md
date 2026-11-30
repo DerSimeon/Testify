@@ -17,6 +17,7 @@ For slower integration classes, set `runOnce = true` to start one managed server
 
 ```kotlin
 @TestifyServer(
+  acceptEula = true, // you accept https://aka.ms/MinecraftEULA
   plugins = ["build/libs/plugin.jar"],
   runOnce = true,
   resetActions = [
@@ -52,6 +53,7 @@ Managed servers generate a normal world with a random seed, so terrain differs o
 
 ```kotlin
 @TestifyServer(
+  acceptEula = true, // you accept https://aka.ms/MinecraftEULA
   plugins = ["build/libs/plugin.jar"],
   serverProperties = ["level-type=minecraft:flat"],
 )

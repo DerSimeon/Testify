@@ -53,3 +53,7 @@ docs-site/node_modules/
 
 .idea/
 run/
+
+### Local tooling ###
+.worktrees/
+docs-site/.yarn/install-state.gz

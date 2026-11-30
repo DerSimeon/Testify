@@ -39,6 +39,7 @@ public data class ServerFixtureConfig(
     public val javaArguments: List<String> = emptyList(),
     public val resetActions: List<ResetAction> = emptyList(),
     public val serverProperties: Map<String, String> = emptyMap(),
+    public val acceptEula: Boolean = false,
 ) {
     /**
      * Converts this fixture into a managed-server harness config.
@@ -67,7 +68,7 @@ public data class ServerFixtureConfig(
                     aikarFlags = aikarFlags,
                 ) + javaArguments,
             ),
-            properties = ServerPropertiesConfig(extraProperties = serverProperties),
+            properties = ServerPropertiesConfig(eulaAccepted = acceptEula, extraProperties = serverProperties),
             helperPluginEnabled = helperPluginEnabled,
         )
 

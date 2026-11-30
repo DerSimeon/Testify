@@ -20,6 +20,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIf
 
 @TestifyServer(
+    // Accepts https://aka.ms/MinecraftEULA for the managed test server.
+    acceptEula = true,
     plugins = ["build/libs/paper-command-plugin.jar"],
     helperPlugin = true,
     resetActions = [ResetAction.DELETE_WORLD],

@@ -21,6 +21,7 @@ When `runOnce = true`, Testify closes tracked bots after each test and stops the
 
 ```kotlin
 @TestifyServer(
+  acceptEula = true, // you accept https://aka.ms/MinecraftEULA
   plugins = ["build/libs/plugin.jar"],
   runOnce = true,
   resetActions = [
