@@ -39,6 +39,41 @@ public fun BotController.shouldReceiveChatContaining(
 }
 
 /**
+ * Waits until this bot has received action-bar text containing [fragment].
+ */
+public fun BotController.shouldReceiveActionBarContaining(
+    fragment: String,
+    timeout: Duration = Duration.ofSeconds(10),
+): Unit = shouldReceiveText(BotEventType.ACTION_BAR_RECEIVED, "action bar", fragment, timeout)
+
+/**
+ * Waits until this bot has received a title containing [fragment].
+ */
+public fun BotController.shouldReceiveTitleContaining(
+    fragment: String,
+    timeout: Duration = Duration.ofSeconds(10),
+): Unit = shouldReceiveText(BotEventType.TITLE_RECEIVED, "title", fragment, timeout)
+
+/**
+ * Waits until this bot has received a subtitle containing [fragment].
+ */
+public fun BotController.shouldReceiveSubtitleContaining(
+    fragment: String,
+    timeout: Duration = Duration.ofSeconds(10),
+): Unit = shouldReceiveText(BotEventType.SUBTITLE_RECEIVED, "subtitle", fragment, timeout)
+
+private fun BotController.shouldReceiveText(type: BotEventType, label: String, fragment: String, timeout: Duration) {
+    try {
+        Await().until("$label containing '$fragment'", timeout) {
+            transcript.containsMessage(type, fragment)
+        }
+    } catch (failure: AssertionError) {
+        val diagnostic = "Packet counts: ${packetCounts()}. Recent bot transcript: ${recentTranscript()}"
+        throw AssertionError("${failure.message} $diagnostic", failure)
+    }
+}
+
+/**
  * Waits until this bot has sent [command].
  */
 public fun BotController.shouldHaveSentCommand(command: String, timeout: Duration = Duration.ofSeconds(10)): Unit {

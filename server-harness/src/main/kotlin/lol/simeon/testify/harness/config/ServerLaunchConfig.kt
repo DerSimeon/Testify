@@ -1,12 +1,13 @@
 package lol.simeon.testify.harness.config
 
+import java.nio.file.Path
 import java.time.Duration
 
 /**
  * Java process settings for a managed Minecraft server.
  */
 public data class ServerLaunchConfig(
-    public val javaExecutable: String = "java",
+    public val javaExecutable: String = currentJavaExecutable(),
     public val javaArguments: List<String> = defaultJavaArguments(),
     public val serverArguments: List<String> = listOf("nogui"),
     public val startupTimeout: Duration = Duration.ofSeconds(60),
@@ -20,6 +21,10 @@ public data class ServerLaunchConfig(
     }
 
     public companion object {
+        /** The `java` binary of the JVM running this code. */
+        public fun currentJavaExecutable(): String =
+            Path.of(System.getProperty("java.home"), "bin", "java").toString()
+
         /** Default initial heap for managed test servers. */
         public const val DEFAULT_MINIMUM_HEAP: String = "512M"
 

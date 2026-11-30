@@ -1,5 +1,6 @@
 package lol.simeon.testify.helper.backend
 
+import lol.simeon.testify.core.model.BlockPosition
 import lol.simeon.testify.helper.api.HelperCapability
 import lol.simeon.testify.helper.api.HelperEvent
 import lol.simeon.testify.helper.api.PlayerSnapshot
@@ -31,6 +32,14 @@ public interface HelperBackend {
 
     /** Revokes a permission from a player for the current test. */
     public fun revokePermission(playerName: String, permission: String): Unit
+
+    /** Returns the block state at [position], or `null` if unknown. A `null` [world] means the main world. */
+    public fun blockState(world: String?, position: BlockPosition): String? =
+        throw UnsupportedOperationException("This helper backend does not support block states.")
+
+    /** Replaces the block at [position] with [state]. A `null` [world] means the main world. */
+    public fun setBlockState(world: String?, position: BlockPosition, state: String): Unit =
+        throw UnsupportedOperationException("This helper backend does not support block states.")
 
     /** Clears test-scoped helper state. */
     public fun reset(): Unit

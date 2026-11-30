@@ -5,6 +5,7 @@ import java.nio.file.Path
 import java.time.Duration
 import java.util.Properties
 import lol.simeon.testify.core.annotation.TestifyPreview
+import lol.simeon.testify.core.model.BlockPosition
 import lol.simeon.testify.helper.api.HelperEvent
 import lol.simeon.testify.helper.api.HelperRequest
 import lol.simeon.testify.helper.api.HelperRequestType
@@ -60,6 +61,30 @@ public class HelperSession private constructor(
     public fun player(name: String): PlayerSnapshot? {
         val response = execute(HelperRequest(HelperRequestType.GET_PLAYER_SNAPSHOT, subject = name))
         return response.payload?.let { HelperJson.format.decodeFromString<PlayerSnapshot>(it) }
+    }
+
+    /**
+     * Returns the block state at [position], such as `minecraft:oak_stairs[facing=east,...]`.
+     * A `null` [world] means the server's main world.
+     */
+    public fun getBlock(position: BlockPosition, world: String? = null): String {
+        val response = executeBlock(HelperRequestType.GET_BLOCK, world, BlockStatePayload(position))
+        return checkNotNull(response.payload) { response.message }
+    }
+
+    /**
+     * Replaces the block at [position] with [state], such as `minecraft:stone`. Properties left out of [state]
+     * take their defaults. A `null` [world] means the server's main world.
+     */
+    public fun setBlock(position: BlockPosition, state: String, world: String? = null): Unit {
+        executeBlock(HelperRequestType.SET_BLOCK, world, BlockStatePayload(position, state))
+    }
+
+    private fun executeBlock(type: HelperRequestType, world: String?, payload: BlockStatePayload): HelperResponse {
+        val encoded = HelperJson.format.encodeToString(BlockStatePayload.serializer(), payload)
+        val response = execute(HelperRequest(type, subject = world, payload = encoded))
+        check(response.success) { response.message }
+        return response
     }
 
     private inline fun <reified T> decodePayload(response: HelperResponse): T =

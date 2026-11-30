@@ -34,6 +34,7 @@ internal class ProcessManagedServer(
     private var allocatedPort: Int = config.network.port
     private var launchCommand: List<String> = emptyList()
     private var runNumber: Int = 0
+    private var prepared: Boolean = false
     private var runStartedAt: Instant = Instant.now()
 
     override val platform: TestifyPlatform = config.platform
@@ -55,7 +56,8 @@ internal class ProcessManagedServer(
         ready = runReady
         allocatedPort = config.network.port.takeIf { it != 0 } ?: PortAllocator.allocate()
         val jar = artifactResolver.resolve(config)
-        val directory = directoryPreparer.prepare(config, allocatedPort)
+        val directory = directoryPreparer.prepare(config, allocatedPort, firstStart = !prepared)
+        prepared = true
         workDirectory = directory
         launchCommand = ServerLaunchCommandBuilder.build(
             javaExecutable = config.launch.javaExecutable,

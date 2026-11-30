@@ -1,7 +1,9 @@
 package lol.simeon.testify.junit
 
 import java.nio.file.Path
+import java.time.Duration
 import lol.simeon.testify.core.model.MinecraftVersion
+import lol.simeon.testify.harness.config.ServerLaunchConfig
 import lol.simeon.testify.harness.lifecycle.ServerLifecycle
 import org.junit.jupiter.api.extension.ExtensionContext
 
@@ -20,7 +22,14 @@ internal object AnnotationConfigResolver {
     private fun resolve(annotation: TestifyServer, context: ExtensionContext?): TestifyConfig {
         val version = resolveVersion(annotation)
         val defaultWorkDirectory = context?.let { defaultWorkDirectory(it, annotation, version) }
+        val startupSeconds = System.getProperty("testify.startupTimeout")?.takeIf { it.isNotBlank() }?.let {
+            requireNotNull(it.toLongOrNull()) { "testify.startupTimeout must be whole seconds, but was '$it'." }
+        } ?: annotation.startupTimeoutSeconds
         val fixture = ServerFixtureConfig(
+            startupTimeout = Duration.ofSeconds(startupSeconds),
+            javaExecutable = annotation.javaExecutable.ifBlank { ServerLaunchConfig.currentJavaExecutable() },
+            cleanStart = annotation.cleanStart,
+            files = annotation.files.map(Path::of),
             lifecycle = annotation.lifecycle,
             platform = annotation.platform,
             version = version,

@@ -12,4 +12,7 @@ public enum class BotEventType {
     ACTION_SENT,
     PACKET_RECEIVED,
     CHAT_RECEIVED,
+    ACTION_BAR_RECEIVED,
+    TITLE_RECEIVED,
+    SUBTITLE_RECEIVED,
 }

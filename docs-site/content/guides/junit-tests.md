@@ -49,6 +49,35 @@ Then pick the version per run:
 
 Each start replaces the plugin jars in `plugins/` with the configured ones but keeps plugin data folders such as `plugins/MyPlugin/`. Set `wipePluginData = true` to delete the whole `plugins/` directory on every start instead.
 
+Work directories of failed runs are kept, so their world and plugin data are still there next time. Set `cleanStart = true` to delete them before the server first starts (downloaded `libraries`, `cache`, and `versions` stay), and `files` to copy fixture directories into the server directory:
+
+```kotlin
+@TestifyServer(
+  acceptEula = true, // you accept https://aka.ms/MinecraftEULA
+  plugins = ["build/libs/plugin.jar"],
+  cleanStart = true,
+  files = ["src/test/resources/server"], // e.g. src/test/resources/server/plugins/MyPlugin/config.yml
+)
+```
+
+Both apply once per server instance, so `server.stop()` followed by `server.start()` keeps everything. With a custom `workDir`, `cleanStart` only deletes a directory Testify created itself.
+
+The server runs on the same Java installation as the tests; set `javaExecutable` to use another. Readiness is awaited for 60 seconds. Raise it with `startupTimeoutSeconds`, or with the `testify.startupTimeout` system property (seconds) on slow CI runners, forwarded like `testify.version` above.
+
+## Console Commands And Blocks
+
+`console.send(...)` returns immediately. `console.sendAndAwait(...)` returns once the server has processed the command; work the command schedules for later is not covered.
+
+```kotlin
+context.console.sendAndAwait("time set day")
+
+val position = BlockPosition(0, 64, 0)
+context.helper.setBlock(position, "minecraft:oak_stairs[facing=east]")
+assertTrue(context.helper.getBlock(position).startsWith("minecraft:oak_stairs"))
+```
+
+Block helpers need the helper plugin and use the main world unless you pass `world`.
+
 Managed servers generate a normal world with a random seed, so terrain differs on every run. Tests that place blocks or spawn entities at fixed coordinates are more reliable in a flat world. Pass extra `server.properties` entries as `key=value` strings; they override Testify's defaults:
 
 ```kotlin
@@ -79,6 +108,9 @@ Bot assertions wait until the condition is true or the timeout expires. They add
 bot.shouldBeConnected()
 bot.shouldHaveSentCommand("reward")
 bot.shouldReceiveChatContaining("Reward granted")
+bot.shouldReceiveActionBarContaining("Mana: 20")
+bot.shouldReceiveTitleContaining("Round 1")
+bot.shouldReceiveSubtitleContaining("Fight")
 bot.shouldDisconnectWith("restart")
 bot.shouldBeAt(x = 10.0, y = 64.0, z = -5.0, tolerance = 0.25)
 bot.shouldLookAt(yaw = 180f, pitch = 15f)

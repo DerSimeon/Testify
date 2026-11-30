@@ -112,6 +112,7 @@ public final class lol/simeon/testify/core/bot/BotEvent$Companion {
 }
 
 public final class lol/simeon/testify/core/bot/BotEventType : java/lang/Enum {
+	public static final field ACTION_BAR_RECEIVED Llol/simeon/testify/core/bot/BotEventType;
 	public static final field ACTION_SENT Llol/simeon/testify/core/bot/BotEventType;
 	public static final field CHAT_RECEIVED Llol/simeon/testify/core/bot/BotEventType;
 	public static final field CHAT_SENT Llol/simeon/testify/core/bot/BotEventType;
@@ -121,6 +122,8 @@ public final class lol/simeon/testify/core/bot/BotEventType : java/lang/Enum {
 	public static final field DISCONNECTED Llol/simeon/testify/core/bot/BotEventType;
 	public static final field MOVEMENT_SENT Llol/simeon/testify/core/bot/BotEventType;
 	public static final field PACKET_RECEIVED Llol/simeon/testify/core/bot/BotEventType;
+	public static final field SUBTITLE_RECEIVED Llol/simeon/testify/core/bot/BotEventType;
+	public static final field TITLE_RECEIVED Llol/simeon/testify/core/bot/BotEventType;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Llol/simeon/testify/core/bot/BotEventType;
 	public static fun values ()[Llol/simeon/testify/core/bot/BotEventType;

@@ -30,6 +30,8 @@ internal class LocalHelperExecutor(
             HelperRequestType.GRANT_PERMISSION -> grantPermission(request)
             HelperRequestType.REVOKE_PERMISSION -> revokePermission(request)
             HelperRequestType.RESET -> reset()
+            HelperRequestType.GET_BLOCK -> getBlock(request)
+            HelperRequestType.SET_BLOCK -> setBlock(request)
         }
 
     private fun dispatchCommand(request: HelperRequest): HelperResponse {
@@ -72,6 +74,22 @@ internal class LocalHelperExecutor(
         backend.reset()
         return HelperResponse(true, "Helper state reset.")
     }
+
+    private fun getBlock(request: HelperRequest): HelperResponse {
+        val position = blockPayload(request).position
+        val state = backend.blockState(request.subject, position)
+            ?: return HelperResponse(false, "No block state at $position.")
+        return HelperResponse(true, "Block state found.", state)
+    }
+
+    private fun setBlock(request: HelperRequest): HelperResponse {
+        val payload = blockPayload(request)
+        backend.setBlockState(request.subject, payload.position, requireNotNull(payload.state))
+        return HelperResponse(true, "Block state set.")
+    }
+
+    private fun blockPayload(request: HelperRequest): BlockStatePayload =
+        HelperJson.format.decodeFromString<BlockStatePayload>(requirePayload(request))
 
     private fun requirePayload(request: HelperRequest): String =
         requireNotNull(request.payload) { "Request payload is required for ${request.type}." }

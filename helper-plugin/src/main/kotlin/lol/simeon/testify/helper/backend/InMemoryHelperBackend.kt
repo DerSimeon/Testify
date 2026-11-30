@@ -1,5 +1,7 @@
 package lol.simeon.testify.helper.backend
 
+import java.util.concurrent.ConcurrentHashMap
+import lol.simeon.testify.core.model.BlockPosition
 import lol.simeon.testify.helper.api.HelperCapability
 import lol.simeon.testify.helper.api.HelperEvent
 import lol.simeon.testify.helper.api.HelperEventType
@@ -10,6 +12,15 @@ public class InMemoryHelperBackend(
 ) : HelperBackend {
     private val recordedEvents = mutableListOf<HelperEvent>()
     private val players = linkedMapOf<String, PlayerSnapshot>()
+
+    private val blocks = ConcurrentHashMap<Pair<String?, BlockPosition>, String>()
+
+    public override fun blockState(world: String?, position: BlockPosition): String? = blocks[world to position]
+
+    public override fun setBlockState(world: String?, position: BlockPosition, state: String): Unit {
+        require(state.isNotBlank()) { "Block state cannot be blank." }
+        blocks[world to position] = state
+    }
 
     public override fun record(event: HelperEvent): Unit {
         synchronized(recordedEvents) {
@@ -45,6 +56,7 @@ public class InMemoryHelperBackend(
     public override fun reset(): Unit {
         synchronized(recordedEvents) { recordedEvents.clear() }
         synchronized(players) { players.clear() }
+        blocks.clear()
     }
 
     private fun updatePlayerPermissions(playerName: String, update: (Set<String>) -> Set<String>) {
