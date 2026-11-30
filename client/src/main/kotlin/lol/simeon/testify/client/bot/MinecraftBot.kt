@@ -13,6 +13,7 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 import lol.simeon.testify.core.annotation.TestifyPreview
 import lol.simeon.testify.core.bot.BotController
@@ -104,6 +105,13 @@ public class MinecraftBot(
     @Volatile
     private var awaitingRespawnPosition: Boolean = false
 
+    /** Set from that position sync until the chunk at the bot's position has arrived. */
+    @Volatile
+    private var awaitingRespawnChunk: Boolean = false
+
+    /** Chunks (x to z) received since the last respawn; only touched by the reader thread after [connect]. */
+    private val respawnChunks = mutableSetOf<Pair<Int, Int>>()
+
     private val activeTransport: PacketTransport
         get() = checkNotNull(transport) { "Bot transport is not initialized." }
 
@@ -140,6 +148,8 @@ public class MinecraftBot(
         activeContainerId = null
         activeContainerStateId = 0
         awaitingRespawnPosition = false
+        awaitingRespawnChunk = false
+        respawnChunks.clear()
         lastDisconnectReason = null
         playerEntityId = null
         synchronized(movementLock) { heldInputFlags = INPUT_NONE }
@@ -467,6 +477,7 @@ public class MinecraftBot(
             frame.id == registry.play.disconnectClientbound -> handlePlayDisconnect(frame)
             frame.id == registry.play.playerPositionClientbound -> handlePlayerPosition(frame)
             frame.id == registry.play.respawnClientbound -> handleRespawn(frame)
+            frame.id == registry.play.levelChunkClientbound -> handleLevelChunk(frame)
             frame.id == registry.play.openScreenClientbound -> handleOpenScreen(frame)
             frame.id == registry.play.containerSetContentClientbound -> handleContainerSetContent(frame)
             frame.id == registry.play.containerSetSlotClientbound -> handleContainerSetSlot(frame)
@@ -626,6 +637,26 @@ public class MinecraftBot(
         )
         if (awaitingRespawnPosition) {
             awaitingRespawnPosition = false
+            awaitingRespawnChunk = true
+            announceLoadedOnceChunkArrived()
+        }
+    }
+
+    private fun handleLevelChunk(frame: PacketFrame) {
+        transcript.record(BotEventType.PACKET_RECEIVED, "packet ${frame.id}", frame.id)
+        if (awaitingRespawnPosition || awaitingRespawnChunk) {
+            val reader = frame.reader()
+            respawnChunks += reader.readInt() to reader.readInt()
+            announceLoadedOnceChunkArrived()
+        }
+    }
+
+    private fun announceLoadedOnceChunkArrived() {
+        val here = currentLocation
+        val chunk = floor(here.x / CHUNK_SIZE).toInt() to floor(here.z / CHUNK_SIZE).toInt()
+        if (awaitingRespawnChunk && chunk in respawnChunks) {
+            awaitingRespawnChunk = false
+            respawnChunks.clear()
             announcePlayerLoaded()
             transcript.record(BotEventType.ACTION_SENT, "player_loaded", registry.play.playerLoadedServerbound)
         }
@@ -633,8 +664,9 @@ public class MinecraftBot(
 
     /**
      * The server restarts its 60-tick client-load timer before sending respawn and ignores movement until the
-     * client reports loaded again. Like vanilla, the bot announces it after acknowledging the position sync that
-     * follows the respawn (see [handlePlayerPosition]).
+     * client reports loaded again. Like vanilla, the bot announces it only after acknowledging the position sync
+     * that follows the respawn and receiving the chunk it stands in; reporting earlier lets it move into a chunk
+     * the server is not ready for, and 1.21.11 then snaps it back.
      */
     private fun handleRespawn(frame: PacketFrame) {
         val reader = frame.reader()
@@ -642,6 +674,8 @@ public class MinecraftBot(
         reader.readVarInt()
         val dimension = reader.readString()
         awaitingRespawnPosition = true
+        awaitingRespawnChunk = false
+        respawnChunks.clear()
         transcript.record(BotEventType.PACKET_RECEIVED, "respawn dimension=$dimension", frame.id)
     }
 
@@ -765,6 +799,7 @@ public class MinecraftBot(
         private const val CHAT_PREVIEW_BYTES = 96
         private const val HEX_RADIX = 16
         private const val HEX_BYTE_WIDTH = 2
+        private const val CHUNK_SIZE = 16.0
         private const val MOVEMENT_PER_TICK = 0.215
         private const val JUMP_DELTA = 0.42
         private const val RELATIVE_X = 0x01

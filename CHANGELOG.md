@@ -6,6 +6,10 @@ All notable changes to Testify are documented here.
 
 - Breaking: Testify no longer accepts the Minecraft EULA for you. Managed servers refuse to start until you set `@TestifyServer(acceptEula = true)`, pass `--accept-eula` to the CLI, or set `ServerPropertiesConfig(eulaAccepted = true)`, which now defaults to `false`. `ServerFixtureConfig` gained an `acceptEula` constructor parameter.
 
+## Unreleased
+
+- Fixed a bot being moved back when it moved right after a death respawn or cross-world teleport, seen on `1.21.11`. The bot now sends player-loaded only after the chunk it stands in has arrived. Breaking for binary callers: `PlayPackets` gained a `levelChunkClientbound` constructor parameter.
+
 ## 1.5.0 - 2026-11-24
 
 - Added `BotController.attack(entityId)` and `attack(otherBot)`, which attack an entity or another bot's player like a left click, followed by a main-hand swing. Before 26.1 this sends the `interact` packet's attack action; from 26.1 it sends the dedicated `attack` packet. Added `BotController.entityId`, read from the play login packet. Breaking for implementers: `BotController` gained `entityId` and `attack`. `PlayPackets` gained an optional `attackServerbound` parameter.
