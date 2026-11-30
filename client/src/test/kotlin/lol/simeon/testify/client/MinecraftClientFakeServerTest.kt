@@ -214,34 +214,36 @@ class MinecraftClientFakeServerTest {
     }
 
     @Test
-    fun `bot announces player loaded after acknowledging the position sync that follows a respawn`() {
+    fun `bot announces player loaded after a respawn only once the chunk it stands in has arrived`() {
         listOf(MinecraftVersion.V1_21_11, MinecraftVersion.V26_3).forEach { version ->
-            val play = ProtocolRegistry.forVersion(version).play
-            val packetIds = AtomicReference<List<Int>>()
-            val packetsSeen = CountDownLatch(1)
-            FakeMinecraftServer(
-                ::handleStatusConnection,
-                { socket -> handleRespawnAndTeleport(socket, version, packetIds, packetsSeen) },
-            ).use { server ->
-                val bot = MinecraftClient().bot(server.address, version, BotProfile("RespawnBot"))
+            assertLoadedAfterChunk(version, chunkBeforePosition = false)
+            assertLoadedAfterChunk(version, chunkBeforePosition = true)
+        }
+    }
 
-                bot.connect()
+    private fun assertLoadedAfterChunk(version: MinecraftVersion, chunkBeforePosition: Boolean) {
+        val case = "${version.id}, chunk before position sync: $chunkBeforePosition"
+        val play = ProtocolRegistry.forVersion(version).play
+        val packetIds = AtomicReference<List<Int>>()
+        val packetsSeen = CountDownLatch(1)
+        FakeMinecraftServer(
+            ::handleStatusConnection,
+            { socket -> handleRespawnAndTeleport(socket, version, chunkBeforePosition, packetIds, packetsSeen) },
+        ).use { server ->
+            val bot = MinecraftClient().bot(server.address, version, BotProfile("RespawnBot"))
 
-                assertEquals(true, packetsSeen.await(5, TimeUnit.SECONDS), "Packets for ${version.id}")
-                assertEquals(
-                    listOf(
-                        play.acceptTeleportationServerbound,
-                        play.clientTickEndServerbound,
-                        play.playerLoadedServerbound,
-                    ),
-                    packetIds.get(),
-                    "Respawn packets for ${version.id}",
-                )
-                val respawn = "respawn dimension=minecraft:the_nether"
-                assertTrue(bot.transcript.containsMessage(BotEventType.PACKET_RECEIVED, respawn))
-                assertTrue(waitUntilTranscriptContains(bot, BotEventType.ACTION_SENT, "player_loaded"))
-                bot.close()
-            }
+            bot.connect()
+
+            assertEquals(true, packetsSeen.await(5, TimeUnit.SECONDS), "Packets for $case")
+            val acknowledgement = listOf(play.acceptTeleportationServerbound, play.clientTickEndServerbound)
+            // The keep alive reply marks that the bot handled the other chunk without reporting loaded.
+            val waiting = if (chunkBeforePosition) emptyList() else listOf(play.keepAliveServerbound)
+            val expected = acknowledgement + waiting + play.playerLoadedServerbound
+            assertEquals(expected, packetIds.get(), "Respawn packets for $case")
+            val respawn = "respawn dimension=minecraft:the_nether"
+            assertTrue(bot.transcript.containsMessage(BotEventType.PACKET_RECEIVED, respawn))
+            assertTrue(waitUntilTranscriptContains(bot, BotEventType.ACTION_SENT, "player_loaded"))
+            bot.close()
         }
     }
 
@@ -841,6 +843,7 @@ class MinecraftClientFakeServerTest {
     private fun handleRespawnAndTeleport(
         socket: Socket,
         version: MinecraftVersion,
+        chunkBeforePosition: Boolean,
         packetIds: AtomicReference<List<Int>>,
         packetsSeen: CountDownLatch,
     ) {
@@ -848,19 +851,40 @@ class MinecraftClientFakeServerTest {
             val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
             completeConfiguration(transport, "RespawnBot", version)
             val play = ProtocolRegistry.forVersion(version).play
+            fun sendChunk(chunkX: Int, chunkZ: Int) {
+                transport.writeFrame(play.levelChunkClientbound) {
+                    writeInt(chunkX)
+                    writeInt(chunkZ)
+                }
+            }
             // The bot only reads the dimension type id and dimension key; the rest of the spawn info is ignored.
             transport.writeFrame(play.respawnClientbound) {
                 writeVarInt(1)
                 writeString("minecraft:the_nether")
             }
+            // Block (20.5, -0.5) lies in chunk (1, -1).
+            if (chunkBeforePosition) {
+                sendChunk(1, -1)
+            }
             transport.writeFrame(play.playerPositionClientbound) {
                 writeVarInt(TELEPORT_ID)
-                repeat(6) { writeDouble(0.0) }
+                writeDouble(20.5)
+                writeDouble(64.0)
+                writeDouble(-0.5)
+                repeat(3) { writeDouble(0.0) }
                 writeFloat(0f)
                 writeFloat(0f)
                 writeVarInt(0)
             }
-            packetIds.set(List(3) { transport.readFrame().id })
+            val received = MutableList(2) { transport.readFrame().id }
+            if (!chunkBeforePosition) {
+                sendChunk(0, 0)
+                transport.writeFrame(play.keepAliveClientbound) { writeLong(1L) }
+                received += transport.readFrame().id
+                sendChunk(1, -1)
+            }
+            received += transport.readFrame().id
+            packetIds.set(received)
             packetsSeen.countDown()
             TimeUnit.MILLISECONDS.sleep(100)
         }

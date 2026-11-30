@@ -5,6 +5,7 @@ All notable changes to Testify are documented here.
 ## 2.0.0 - 2026-11-30
 
 - Breaking: Testify no longer accepts the Minecraft EULA for you. Managed servers refuse to start until you set `@TestifyServer(acceptEula = true)`, pass `--accept-eula` to the CLI, or set `ServerPropertiesConfig(eulaAccepted = true)`, which now defaults to `false`. `ServerFixtureConfig` gained an `acceptEula` constructor parameter.
+- Fixed a bot being moved back when it moved right after a death respawn or cross-world teleport, seen on `1.21.11`. The bot now sends player-loaded only after the chunk it stands in has arrived. Breaking for binary callers: `PlayPackets` gained a `levelChunkClientbound` constructor parameter.
 
 ## 1.5.0 - 2026-11-24
 

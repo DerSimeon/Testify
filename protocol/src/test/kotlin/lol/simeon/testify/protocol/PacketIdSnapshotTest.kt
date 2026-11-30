@@ -95,6 +95,7 @@ class PacketIdSnapshotTest {
             "play/clientbound/disconnect" to play.disconnectClientbound,
             "play/clientbound/disguised_chat" to play.disguisedChatClientbound,
             "play/clientbound/keep_alive" to play.keepAliveClientbound,
+            "play/clientbound/level_chunk_with_light" to play.levelChunkClientbound,
             "play/clientbound/login" to play.loginClientbound,
             "play/clientbound/open_screen" to play.openScreenClientbound,
             "play/clientbound/ping" to play.pingClientbound,
