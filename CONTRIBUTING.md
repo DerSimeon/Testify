@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping make Testify better.
+Thanks for helping make Testify better. This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development
 

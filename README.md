@@ -6,14 +6,16 @@
   <a href="https://search.maven.org/artifact/lol.simeon/testify-junit"><img alt="Maven Central" src="https://img.shields.io/maven-central/v/lol.simeon/testify-junit?label=Maven%20Central"></a>
   <a href="https://github.com/DerSimeon/Testify/actions/workflows/ci.yml"><img alt="Build" src="https://github.com/DerSimeon/Testify/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
-  <a href="https://dersimeon.github.io/Testify"><img alt="Docs" src="https://img.shields.io/badge/docs-Docus-00DC82"></a>
+  <a href="https://testify.simeon.lol"><img alt="Docs" src="https://img.shields.io/badge/docs-Docus-00DC82"></a>
 </p>
 
 # Testify
 
 Testify is a Kotlin/JVM testing toolkit for Minecraft Java plugin developers. Write ordinary JUnit tests, start isolated offline-mode Paper servers, connect protocol bots, run player commands, and assert Minecraft-visible state through optional helper-plugin fixtures.
 
-Testify `1.5.0` production support targets Paper `26.3`, `26.2`, `26.1.2`, and `1.21.11`. `26.3` is the default version, and 26.x servers need Java 25. Purpur is compatibility-smoke supported. Folia, Velocity, and Spigot are preview or manual modes.
+Testify `2.0.0` production support targets Paper `26.3`, `26.2`, `26.1.2`, and `1.21.11`. `26.3` is the default version, and 26.x servers need Java 25. Purpur is compatibility-smoke supported. Folia, Velocity, and Spigot are preview or manual modes.
+
+Documentation: [testify.simeon.lol](https://testify.simeon.lol)
 
 ## Getting Started
 
@@ -27,7 +29,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.200-stable")
-    testImplementation("lol.simeon:testify-junit:1.5.0")
+    testImplementation("lol.simeon:testify-junit:2.0.0")
 }
 
 tasks.test {
