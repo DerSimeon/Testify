@@ -6,7 +6,13 @@ on:
       - 'v*.*.*'
 
 jobs:
+  real-tests:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/real-tests.yml
+
   publish:
+    needs: real-tests
     runs-on: ubuntu-latest
     permissions:
       contents: write

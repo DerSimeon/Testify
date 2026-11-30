@@ -9,7 +9,7 @@
 - Run `./gradlew publishToMavenLocal`.
 - Verify a fresh sample/plugin-project build resolves `lol.simeon:testify-junit:1.5.0` from `mavenLocal()`.
 - Run the Paper real sample with `-Ptestify.realTests=true`.
-- Run the scheduled/manual Purpur smoke workflow.
+- Run the `Real Server Tests` workflow on the release commit. The release workflow runs it again and does not publish if it fails.
 - Confirm ABI changes are intentional and dumps are updated.
 - Confirm `CHANGELOG.md` has the final release notes.
 
