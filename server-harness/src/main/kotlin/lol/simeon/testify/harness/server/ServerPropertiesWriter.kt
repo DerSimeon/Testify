@@ -7,6 +7,11 @@ import lol.simeon.testify.harness.config.ManagedServerConfig
 
 internal object ServerPropertiesWriter {
     fun write(config: ManagedServerConfig, directory: Path, port: Int) {
+        require(config.properties.eulaAccepted) {
+            "Managed servers need the Minecraft EULA (https://aka.ms/MinecraftEULA) to be accepted. " +
+                "If you accept it, set @TestifyServer(acceptEula = true), pass --accept-eula to the CLI, " +
+                "or set ServerPropertiesConfig(eulaAccepted = true)."
+        }
         Files.createDirectories(directory)
         val properties = linkedMapOf(
             "server-ip" to config.network.host,
@@ -24,9 +29,7 @@ internal object ServerPropertiesWriter {
         ) + config.properties.extraProperties
         val content = properties.entries.joinToString(System.lineSeparator()) { (key, value) -> "$key=$value" }
         Files.writeString(directory.resolve("server.properties"), content, StandardCharsets.UTF_8)
-        if (config.properties.eulaAccepted) {
-            val eula = "eula=true${System.lineSeparator()}"
-            Files.writeString(directory.resolve("eula.txt"), eula, StandardCharsets.UTF_8)
-        }
+        val eula = "eula=true${System.lineSeparator()}"
+        Files.writeString(directory.resolve("eula.txt"), eula, StandardCharsets.UTF_8)
     }
 }

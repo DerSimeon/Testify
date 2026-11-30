@@ -10,6 +10,7 @@ import lol.simeon.testify.harness.config.ServerArtifactsConfig
 import lol.simeon.testify.harness.config.ServerDownloadConfig
 import lol.simeon.testify.harness.config.ServerLaunchConfig
 import lol.simeon.testify.harness.config.ServerNetworkConfig
+import lol.simeon.testify.harness.config.ServerPropertiesConfig
 import lol.simeon.testify.harness.lifecycle.ServerLifecycle
 import lol.simeon.testify.harness.platform.TestifyPlatform
 import lol.simeon.testify.suite.discovery.SuiteLoader
@@ -54,6 +55,9 @@ public class RunCommand : Callable<Int> {
 
     @Option(names = ["--wipe-plugin-data"], defaultValue = "false")
     public var wipePluginData: Boolean = false
+
+    @Option(names = ["--accept-eula"], description = ["Accept https://aka.ms/MinecraftEULA for managed servers."])
+    public var acceptEula: Boolean = false
 
     @Option(names = ["--min-ram"], defaultValue = ServerLaunchConfig.DEFAULT_MINIMUM_HEAP)
     public lateinit var minimumHeap: String
@@ -114,6 +118,7 @@ public class RunCommand : Callable<Int> {
                     aikarFlags = aikarFlags,
                 ) + javaArguments.toList(),
             ),
+            properties = ServerPropertiesConfig(eulaAccepted = acceptEula),
         )
 
     private fun runner(address: ServerAddress, parsedVersion: MinecraftVersion): SuiteRunner =

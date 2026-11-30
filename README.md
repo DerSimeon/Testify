@@ -35,6 +35,8 @@ tasks.test {
 }
 ```
 
+Managed servers need the [Minecraft EULA](https://aka.ms/MinecraftEULA) to be accepted. Testify does not accept it for you: if you accept it, set `acceptEula = true` (CLI: `--accept-eula`). Releases up to `1.5.0` wrote `eula=true` automatically and have no `acceptEula` option.
+
 Write a normal JUnit test:
 
 ```kotlin
@@ -44,6 +46,7 @@ import lol.simeon.testify.junit.TestifyServer
 import lol.simeon.testify.junit.shouldReceiveChatContaining
 
 @TestifyServer(
+    acceptEula = true, // you accept https://aka.ms/MinecraftEULA
     plugins = ["build/libs/my-plugin.jar"],
 )
 class RewardCommandTest {
@@ -89,3 +92,5 @@ Keep public API changes intentional, update ABI dumps when needed, and preserve 
 ## License
 
 Testify is licensed under the [Apache License 2.0](LICENSE).
+
+Testify is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft.

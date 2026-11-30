@@ -39,6 +39,16 @@ class AnnotationConfigResolverTest {
     }
 
     @Test
+    fun `eula is only accepted when the annotation says so`() {
+        fun eulaAccepted(type: Class<*>): Boolean =
+            AnnotationConfigResolver.resolve(type.getAnnotation(TestifyServer::class.java))
+                .server.managed(helperPluginEnabled = false).properties.eulaAccepted
+
+        assertFalse(eulaAccepted(AnnotatedVersionTest::class.java))
+        assertTrue(eulaAccepted(AnnotatedEulaTest::class.java))
+    }
+
+    @Test
     fun `testify version system property overrides annotation version`() {
         val annotation = AnnotatedVersionTest::class.java.getAnnotation(TestifyServer::class.java)
         System.setProperty("testify.version", "1.21.11")
@@ -133,3 +143,6 @@ class AnnotationConfigResolverTest {
 
 @TestifyServer(version = "26.3")
 private class AnnotatedVersionTest
+
+@TestifyServer(acceptEula = true)
+private class AnnotatedEulaTest

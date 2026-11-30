@@ -35,6 +35,7 @@ internal object AnnotationConfigResolver {
             workDirectory = annotation.workDir.takeIf { it.isNotBlank() }?.let(Path::of) ?: defaultWorkDirectory,
             wipePluginData = annotation.wipePluginData,
             runOnce = annotation.runOnce,
+            acceptEula = annotation.acceptEula,
             minimumHeap = annotation.minRam,
             maximumHeap = annotation.maxRam,
             aikarFlags = annotation.aikarFlags,

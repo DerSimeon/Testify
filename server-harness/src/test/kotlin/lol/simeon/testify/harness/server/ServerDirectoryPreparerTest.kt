@@ -11,6 +11,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import lol.simeon.testify.harness.config.ManagedServerConfig
 import lol.simeon.testify.harness.config.ServerArtifactsConfig
+import lol.simeon.testify.harness.config.ServerPropertiesConfig
 import org.junit.jupiter.api.io.TempDir
 
 class ServerDirectoryPreparerTest {
@@ -61,6 +62,7 @@ class ServerDirectoryPreparerTest {
         ManagedServerConfig(
             artifacts = ServerArtifactsConfig(workDirectory = work, wipePluginData = wipePluginData),
             plugins = plugins,
+            properties = ServerPropertiesConfig(eulaAccepted = true),
         )
 
     private companion object {

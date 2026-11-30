@@ -35,6 +35,7 @@ class TestifyExtensionRestartTest {
                     downloadServer = false,
                     artifactDirectory = Path.of("build", "testify-artifacts", "restart"),
                     aikarFlags = false,
+                    acceptEula = true,
                 ),
                 helperPluginEnabled = false,
             ),

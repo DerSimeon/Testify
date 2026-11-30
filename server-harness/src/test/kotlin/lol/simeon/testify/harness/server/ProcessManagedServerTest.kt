@@ -22,6 +22,7 @@ import lol.simeon.testify.harness.ServerHarness
 import lol.simeon.testify.harness.config.ManagedServerConfig
 import lol.simeon.testify.harness.config.ServerArtifactsConfig
 import lol.simeon.testify.harness.config.ServerLaunchConfig
+import lol.simeon.testify.harness.config.ServerPropertiesConfig
 import org.junit.jupiter.api.io.TempDir
 
 class ProcessManagedServerTest {
@@ -32,6 +33,7 @@ class ProcessManagedServerTest {
     fun `starts fake server captures console output and writes artifacts`() {
         val jar = fakeServerJar(directory)
         val config = ManagedServerConfig(
+            properties = ServerPropertiesConfig(eulaAccepted = true),
             artifacts = ServerArtifactsConfig(
                 serverJar = jar,
                 artifactDirectory = directory.resolve("artifacts"),
@@ -63,6 +65,7 @@ class ProcessManagedServerTest {
         FakeHttpServer().use { http ->
             http.respondBytes("/fake-server.jar", Files.readAllBytes(jar))
             val config = ManagedServerConfig(
+                properties = ServerPropertiesConfig(eulaAccepted = true),
                 artifacts = ServerArtifactsConfig(
                     downloadUrl = http.uri("/fake-server.jar"),
                     cacheDirectory = directory.resolve("cache"),
@@ -90,6 +93,7 @@ class ProcessManagedServerTest {
     fun `readiness timeout writes startup diagnostics and server logs`() {
         val jar = fakeServerJar(directory.resolve("timeout"), timeoutServerSource())
         val config = ManagedServerConfig(
+            properties = ServerPropertiesConfig(eulaAccepted = true),
             artifacts = ServerArtifactsConfig(
                 serverJar = jar,
                 artifactDirectory = directory.resolve("timeout-artifacts"),
@@ -120,6 +124,7 @@ class ProcessManagedServerTest {
     fun `startup fails immediately when server process exits before readiness`() {
         val jar = fakeServerJar(directory.resolve("exit"), exitingServerSource())
         val config = ManagedServerConfig(
+            properties = ServerPropertiesConfig(eulaAccepted = true),
             artifacts = ServerArtifactsConfig(
                 serverJar = jar,
                 artifactDirectory = directory.resolve("exit-artifacts"),
@@ -221,6 +226,7 @@ class ProcessManagedServerTest {
             dependencyJar = dependencyJar,
         )
         val config = ManagedServerConfig(
+            properties = ServerPropertiesConfig(eulaAccepted = true),
             artifacts = ServerArtifactsConfig(
                 serverJar = serverJar,
                 artifactDirectory = directory.resolve("run-task-artifacts"),
@@ -244,6 +250,7 @@ class ProcessManagedServerTest {
 
     private fun restartConfig(name: String): ManagedServerConfig =
         ManagedServerConfig(
+            properties = ServerPropertiesConfig(eulaAccepted = true),
             artifacts = ServerArtifactsConfig(
                 serverJar = fakeServerJar(directory.resolve(name), restartingServerSource()),
                 artifactDirectory = directory.resolve("$name-artifacts"),
