@@ -6,7 +6,7 @@ Security fixes are provided for the latest stable Testify release.
 
 ## Reporting A Vulnerability
 
-Please report security issues privately through GitHub security advisories once the public repository is available.
+Please report security issues privately: open the [Security tab](https://github.com/DerSimeon/Testify/security) and choose "Report a vulnerability".
 
 Do not open a public issue for vulnerabilities involving helper-plugin transport, artifact handling, server process startup, or credential exposure.
 
