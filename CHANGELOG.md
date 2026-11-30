@@ -2,7 +2,7 @@
 
 All notable changes to Testify are documented here.
 
-## Unreleased
+## 2.1.0 - 2026-11-30
 
 - Added action-bar, title, and subtitle decoding (`ACTION_BAR_RECEIVED`, `TITLE_RECEIVED`, `SUBTITLE_RECEIVED`) and the `shouldReceiveActionBarContaining`, `shouldReceiveTitleContaining`, and `shouldReceiveSubtitleContaining` assertions. Behaviour change: overlay system chat is now recorded as action bar, not as chat. Breaking for binary callers: `PlayPackets` gained three constructor parameters.
 - Changed the default server Java from `java` on `PATH` to the JVM running the tests. Override with `@TestifyServer(javaExecutable = ...)`.
