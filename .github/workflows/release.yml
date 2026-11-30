@@ -24,7 +24,7 @@ jobs:
           java-version: 25
       - uses: actions/setup-node@v5
         with:
-          node-version: 20.19.0
+          node-version: 24
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew check docs
       - run: corepack enable
