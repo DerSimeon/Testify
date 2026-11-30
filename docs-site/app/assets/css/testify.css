@@ -8,6 +8,12 @@ main {
   overflow-x: clip;
 }
 
+header a[aria-label="Testify"] {
+  color: var(--ui-text-highlighted);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 main > div:not([class]) {
   width: 100%;
   max-width: var(--ui-container);
