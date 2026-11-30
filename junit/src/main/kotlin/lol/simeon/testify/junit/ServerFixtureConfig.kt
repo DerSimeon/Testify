@@ -2,6 +2,7 @@ package lol.simeon.testify.junit
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Duration
 import lol.simeon.testify.core.model.MinecraftVersion
 import lol.simeon.testify.core.model.ServerAddress
 import lol.simeon.testify.harness.config.ExternalServerConfig
@@ -40,6 +41,10 @@ public data class ServerFixtureConfig(
     public val resetActions: List<ResetAction> = emptyList(),
     public val serverProperties: Map<String, String> = emptyMap(),
     public val acceptEula: Boolean = false,
+    public val startupTimeout: Duration = Duration.ofSeconds(60),
+    public val javaExecutable: String = ServerLaunchConfig.currentJavaExecutable(),
+    public val cleanStart: Boolean = false,
+    public val files: List<Path> = emptyList(),
 ) {
     /**
      * Converts this fixture into a managed-server harness config.
@@ -59,9 +64,13 @@ public data class ServerFixtureConfig(
                 artifactDirectory = artifactDirectory,
                 workDirectory = workDirectory,
                 wipePluginData = wipePluginData,
+                cleanStart = cleanStart,
+                files = files,
             ),
             plugins = plugins + helperPluginJar(helperPluginEnabled),
             launch = ServerLaunchConfig(
+                javaExecutable = javaExecutable,
+                startupTimeout = startupTimeout,
                 javaArguments = ServerLaunchConfig.defaultJavaArguments(
                     minimumHeap = minimumHeap,
                     maximumHeap = maximumHeap,

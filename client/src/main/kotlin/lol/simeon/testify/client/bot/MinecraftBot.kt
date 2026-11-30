@@ -482,7 +482,8 @@ public class MinecraftBot(
             frame.id == registry.play.containerSetContentClientbound -> handleContainerSetContent(frame)
             frame.id == registry.play.containerSetSlotClientbound -> handleContainerSetSlot(frame)
             frame.id == registry.play.commandSuggestionsClientbound -> handleCommandSuggestions(frame)
-            isChatFrame(frame, registry.play) && recordChatIfPresent(frame) -> Unit
+            recordScreenTextIfPresent(frame) -> Unit
+            isChatFrame(frame, registry.play) && recordTextIfPresent(frame, BotEventType.CHAT_RECEIVED) -> Unit
             isChatFrame(frame, registry.play) -> recordUnparsedChatFrame(frame)
             else -> transcript.record(BotEventType.PACKET_RECEIVED, "packet ${frame.id}", frame.id)
         }
@@ -679,9 +680,23 @@ public class MinecraftBot(
         transcript.record(BotEventType.PACKET_RECEIVED, "respawn dimension=$dimension", frame.id)
     }
 
-    private fun recordChatIfPresent(frame: PacketFrame): Boolean {
+    private fun recordScreenTextIfPresent(frame: PacketFrame): Boolean {
+        val play = registry.play
+        val type = when (frame.id) {
+            play.actionBarClientbound -> BotEventType.ACTION_BAR_RECEIVED
+            play.titleClientbound -> BotEventType.TITLE_RECEIVED
+            play.subtitleClientbound -> BotEventType.SUBTITLE_RECEIVED
+            // System chat ends with the overlay flag; overlay messages are shown in the action bar.
+            play.systemChatClientbound ->
+                BotEventType.ACTION_BAR_RECEIVED.takeIf { frame.data.lastOrNull() == OVERLAY_FLAG }
+            else -> null
+        }
+        return type != null && recordTextIfPresent(frame, type)
+    }
+
+    private fun recordTextIfPresent(frame: PacketFrame, type: BotEventType): Boolean {
         val message = TextComponentDecoder.toPlainText(frame.data) ?: return false
-        transcript.record(BotEventType.CHAT_RECEIVED, message, frame.id)
+        transcript.record(type, message, frame.id)
         return true
     }
 
@@ -837,6 +852,8 @@ private fun resolveTeleportCoordinate(current: Double, incoming: Double, flags: 
 
 private fun resolveTeleportRotation(current: Float, incoming: Float, flags: Int, flag: Int): Float =
     if (flags and flag == flag) current + incoming else incoming
+
+private const val OVERLAY_FLAG: Byte = 1
 
 private fun isChatFrame(frame: PacketFrame, playPackets: PlayPackets): Boolean =
     frame.id == playPackets.systemChatClientbound ||

@@ -7,6 +7,7 @@ import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import lol.simeon.testify.harness.config.ManagedServerConfig
@@ -55,12 +56,89 @@ class ServerDirectoryPreparerTest {
         assertTrue(work.resolve("plugins/plugin.jar").exists())
     }
 
+    @Test
+    fun `clean start deletes server state on the first start but keeps downloads`() {
+        val work = directory.resolve("server")
+        val preparer = ServerDirectoryPreparer()
+        val config = config(work, emptyList(), cleanStart = true)
+        preparer.prepare(config, PORT)
+        val world = file(work, "world/level.dat", "old")
+        val data = file(work, "plugins/Example/data.yml", "old")
+        val library = file(work, "libraries/lib.jar", "kept")
+
+        preparer.prepare(config, PORT, firstStart = false)
+        assertTrue(world.exists(), "restart must keep the world")
+
+        preparer.prepare(config, PORT)
+
+        assertFalse(world.exists())
+        assertFalse(data.exists())
+        assertTrue(library.exists())
+    }
+
+    @Test
+    fun `clean start refuses a directory Testify did not create`() {
+        val work = directory.resolve("precious")
+        val precious = file(work, "notes.txt", "mine")
+        val config = config(work, emptyList(), cleanStart = true)
+
+        assertFailsWith<IllegalArgumentException> { ServerDirectoryPreparer().prepare(config, PORT) }
+        // A first run without cleanStart must not claim the directory either.
+        ServerDirectoryPreparer().prepare(config(work, emptyList()), PORT)
+        assertFailsWith<IllegalArgumentException> { ServerDirectoryPreparer().prepare(config, PORT) }
+
+        assertTrue(precious.exists())
+    }
+
+    @Test
+    fun `fixture files are copied into the server directory on the first start`() {
+        val fixtures = directory.resolve("fixtures")
+        file(fixtures, "plugins/Example/config.yml", "seeded")
+        val work = directory.resolve("server")
+        val preparer = ServerDirectoryPreparer()
+        val config = config(work, emptyList(), files = listOf(fixtures))
+        val target = work.resolve("plugins/Example/config.yml")
+
+        preparer.prepare(config, PORT)
+        assertEquals("seeded", target.readText())
+        target.writeText("changed by plugin")
+        preparer.prepare(config, PORT, firstStart = false)
+
+        assertEquals("changed by plugin", target.readText())
+    }
+
+    @Test
+    fun `missing fixture directory fails with its path`() {
+        val config = config(directory.resolve("server"), emptyList(), files = listOf(directory.resolve("nope")))
+
+        val failure = assertFailsWith<IllegalArgumentException> { ServerDirectoryPreparer().prepare(config, PORT) }
+
+        assertTrue("nope" in failure.message.orEmpty())
+    }
+
+    private fun file(root: Path, relative: String, content: String): Path =
+        root.resolve(relative).also {
+            it.parent.createDirectories()
+            it.writeText(content)
+        }
+
     private fun jar(name: String, content: String): Path =
         directory.resolve("source").createDirectories().resolve(name).also { it.writeText(content) }
 
-    private fun config(work: Path, plugins: List<Path>, wipePluginData: Boolean = false): ManagedServerConfig =
+    private fun config(
+        work: Path,
+        plugins: List<Path>,
+        wipePluginData: Boolean = false,
+        cleanStart: Boolean = false,
+        files: List<Path> = emptyList(),
+    ): ManagedServerConfig =
         ManagedServerConfig(
-            artifacts = ServerArtifactsConfig(workDirectory = work, wipePluginData = wipePluginData),
+            artifacts = ServerArtifactsConfig(
+                workDirectory = work,
+                wipePluginData = wipePluginData,
+                cleanStart = cleanStart,
+                files = files,
+            ),
             plugins = plugins,
             properties = ServerPropertiesConfig(eulaAccepted = true),
         )

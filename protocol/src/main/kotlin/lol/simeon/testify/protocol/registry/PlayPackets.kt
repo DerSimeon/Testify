@@ -40,6 +40,9 @@ public data class PlayPackets(
     public val playerPositionClientbound: Int,
     public val respawnClientbound: Int,
     public val systemChatClientbound: Int,
+    public val actionBarClientbound: Int,
+    public val titleClientbound: Int,
+    public val subtitleClientbound: Int,
     /** Dedicated `attack` packet from 26.1; null before, where attacks are an `interact` action. */
     public val attackServerbound: Int? = null,
 ) {
@@ -90,6 +93,9 @@ public data class PlayPackets(
             playerPositionClientbound = 0x46,
             respawnClientbound = 0x50,
             systemChatClientbound = 0x77,
+            actionBarClientbound = 0x55,
+            titleClientbound = 0x70,
+            subtitleClientbound = 0x6E,
         )
 
         /** Shared by 26.1.1, 26.1.2, and 26.2. */
@@ -124,6 +130,9 @@ public data class PlayPackets(
             playerPositionClientbound = 0x48,
             respawnClientbound = 0x52,
             systemChatClientbound = 0x79,
+            actionBarClientbound = 0x57,
+            titleClientbound = 0x72,
+            subtitleClientbound = 0x70,
         )
 
         private val V26_3 = V26_1.copy(
@@ -139,6 +148,9 @@ public data class PlayPackets(
             playerPositionClientbound = 0x49,
             respawnClientbound = 0x54,
             systemChatClientbound = 0x7C,
+            actionBarClientbound = 0x59,
+            titleClientbound = 0x74,
+            subtitleClientbound = 0x72,
         )
     }
 }

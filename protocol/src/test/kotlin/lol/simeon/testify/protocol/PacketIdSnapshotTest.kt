@@ -104,5 +104,8 @@ class PacketIdSnapshotTest {
             "play/clientbound/player_position" to play.playerPositionClientbound,
             "play/clientbound/respawn" to play.respawnClientbound,
             "play/clientbound/system_chat" to play.systemChatClientbound,
+            "play/clientbound/set_action_bar_text" to play.actionBarClientbound,
+            "play/clientbound/set_title_text" to play.titleClientbound,
+            "play/clientbound/set_subtitle_text" to play.subtitleClientbound,
         ) + listOfNotNull(play.attackServerbound?.let { "play/serverbound/attack" to it })
 }

@@ -43,6 +43,7 @@ tasks.test {
             .get(),
     )
     providers.gradleProperty("testify.version").orNull?.let { systemProperty("testify.version", it) }
+    providers.gradleProperty("testify.startupTimeout").orNull?.let { systemProperty("testify.startupTimeout", it) }
 }
 
 // One task per version so `realTests` runs every version at once; the configuration cache lets them run in parallel.

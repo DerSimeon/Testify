@@ -115,6 +115,7 @@ public final class lol/simeon/testify/helper/api/HelperRequest$Companion {
 public final class lol/simeon/testify/helper/api/HelperRequestType : java/lang/Enum {
 	public static final field Companion Llol/simeon/testify/helper/api/HelperRequestType$Companion;
 	public static final field DISPATCH_CONSOLE_COMMAND Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field GET_BLOCK Llol/simeon/testify/helper/api/HelperRequestType;
 	public static final field GET_PLAYER_SNAPSHOT Llol/simeon/testify/helper/api/HelperRequestType;
 	public static final field GRANT_PERMISSION Llol/simeon/testify/helper/api/HelperRequestType;
 	public static final field LIST_EVENTS Llol/simeon/testify/helper/api/HelperRequestType;
@@ -122,6 +123,7 @@ public final class lol/simeon/testify/helper/api/HelperRequestType : java/lang/E
 	public static final field RECORD_EVENT Llol/simeon/testify/helper/api/HelperRequestType;
 	public static final field RESET Llol/simeon/testify/helper/api/HelperRequestType;
 	public static final field REVOKE_PERMISSION Llol/simeon/testify/helper/api/HelperRequestType;
+	public static final field SET_BLOCK Llol/simeon/testify/helper/api/HelperRequestType;
 	public static final field SET_PLAYER_SNAPSHOT Llol/simeon/testify/helper/api/HelperRequestType;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperRequestType;
@@ -336,6 +338,7 @@ public final class lol/simeon/testify/helper/api/WorldFixture$Companion {
 }
 
 public abstract interface class lol/simeon/testify/helper/backend/HelperBackend {
+	public fun blockState (Ljava/lang/String;Llol/simeon/testify/core/model/BlockPosition;)Ljava/lang/String;
 	public abstract fun dispatchConsoleCommand (Ljava/lang/String;)V
 	public abstract fun events ()Ljava/util/List;
 	public abstract fun getCapabilities ()Ljava/util/Set;
@@ -344,13 +347,20 @@ public abstract interface class lol/simeon/testify/helper/backend/HelperBackend 
 	public abstract fun record (Llol/simeon/testify/helper/api/HelperEvent;)V
 	public abstract fun reset ()V
 	public abstract fun revokePermission (Ljava/lang/String;Ljava/lang/String;)V
+	public fun setBlockState (Ljava/lang/String;Llol/simeon/testify/core/model/BlockPosition;Ljava/lang/String;)V
 	public abstract fun setPlayer (Llol/simeon/testify/helper/api/PlayerSnapshot;)V
+}
+
+public final class lol/simeon/testify/helper/backend/HelperBackend$DefaultImpls {
+	public static fun blockState (Llol/simeon/testify/helper/backend/HelperBackend;Ljava/lang/String;Llol/simeon/testify/core/model/BlockPosition;)Ljava/lang/String;
+	public static fun setBlockState (Llol/simeon/testify/helper/backend/HelperBackend;Ljava/lang/String;Llol/simeon/testify/core/model/BlockPosition;Ljava/lang/String;)V
 }
 
 public final class lol/simeon/testify/helper/backend/InMemoryHelperBackend : lol/simeon/testify/helper/backend/HelperBackend {
 	public fun <init> ()V
 	public fun <init> (Ljava/util/Set;)V
 	public synthetic fun <init> (Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun blockState (Ljava/lang/String;Llol/simeon/testify/core/model/BlockPosition;)Ljava/lang/String;
 	public fun dispatchConsoleCommand (Ljava/lang/String;)V
 	public fun events ()Ljava/util/List;
 	public fun getCapabilities ()Ljava/util/Set;
@@ -359,6 +369,7 @@ public final class lol/simeon/testify/helper/backend/InMemoryHelperBackend : lol
 	public fun record (Llol/simeon/testify/helper/api/HelperEvent;)V
 	public fun reset ()V
 	public fun revokePermission (Ljava/lang/String;Ljava/lang/String;)V
+	public fun setBlockState (Ljava/lang/String;Llol/simeon/testify/core/model/BlockPosition;Ljava/lang/String;)V
 	public fun setPlayer (Llol/simeon/testify/helper/api/PlayerSnapshot;)V
 }
 
@@ -380,9 +391,13 @@ public final class lol/simeon/testify/helper/session/HelperSession {
 	public final fun dispatchConsoleCommand (Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperResponse;
 	public final fun events ()Ljava/util/List;
 	public final fun execute (Llol/simeon/testify/helper/api/HelperRequest;)Llol/simeon/testify/helper/api/HelperResponse;
+	public final fun getBlock (Llol/simeon/testify/core/model/BlockPosition;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun getBlock$default (Llol/simeon/testify/helper/session/HelperSession;Llol/simeon/testify/core/model/BlockPosition;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
 	public final fun grantPermission (Ljava/lang/String;Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperResponse;
 	public final fun player (Ljava/lang/String;)Llol/simeon/testify/helper/api/PlayerSnapshot;
 	public final fun revokePermission (Ljava/lang/String;Ljava/lang/String;)Llol/simeon/testify/helper/api/HelperResponse;
+	public final fun setBlock (Llol/simeon/testify/core/model/BlockPosition;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun setBlock$default (Llol/simeon/testify/helper/session/HelperSession;Llol/simeon/testify/core/model/BlockPosition;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
 }
 
 public final class lol/simeon/testify/helper/session/HelperSession$Companion {

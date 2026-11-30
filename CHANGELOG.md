@@ -2,6 +2,17 @@
 
 All notable changes to Testify are documented here.
 
+## Unreleased
+
+- Added action-bar, title, and subtitle decoding (`ACTION_BAR_RECEIVED`, `TITLE_RECEIVED`, `SUBTITLE_RECEIVED`) and the `shouldReceiveActionBarContaining`, `shouldReceiveTitleContaining`, and `shouldReceiveSubtitleContaining` assertions. Behaviour change: overlay system chat is now recorded as action bar, not as chat. Breaking for binary callers: `PlayPackets` gained three constructor parameters.
+- Changed the default server Java from `java` on `PATH` to the JVM running the tests. Override with `@TestifyServer(javaExecutable = ...)`.
+- Added `ServerConsole.sendAndAwait(command)`.
+- Added `HelperSession.getBlock(...)` and `setBlock(...)`.
+- Added `cleanStart` and `files` to reset server state and copy fixtures before the first start.
+- Fixed `failure.txt` and other diagnostic files accumulating across test runs.
+- Added `startupTimeoutSeconds` and the `testify.startupTimeout` system property.
+- Breaking for binary callers: `ServerFixtureConfig` and `ServerArtifactsConfig` gained constructor parameters.
+
 ## 2.0.0 - 2026-11-30
 
 - Breaking: Testify no longer accepts the Minecraft EULA for you. Managed servers refuse to start until you set `@TestifyServer(acceptEula = true)`, pass `--accept-eula` to the CLI, or set `ServerPropertiesConfig(eulaAccepted = true)`, which now defaults to `false`. `ServerFixtureConfig` gained an `acceptEula` constructor parameter.

@@ -789,6 +789,54 @@ class MinecraftClientFakeServerTest {
         }
     }
 
+    @Test
+    fun `bot records action bar title and subtitle text separately from chat`() {
+        listOf(MinecraftVersion.V1_21_11, MinecraftVersion.V26_2, MinecraftVersion.V26_3).forEach { version ->
+            FakeMinecraftServer(
+                ::handleStatusConnection,
+                { socket -> handleLoginSuccessAndScreenText(socket, version) },
+            ).use { server ->
+                val bot = MinecraftClient().bot(server.address, version, BotProfile("TitleBot"))
+
+                bot.connect()
+
+                assertTrue(waitUntilTranscriptContains(bot, BotEventType.CHAT_RECEIVED, "plain chat"))
+                val transcript = bot.transcript
+                assertEquals(
+                    listOf("bar text", "overlay text"),
+                    transcript.messages(BotEventType.ACTION_BAR_RECEIVED),
+                    version.id,
+                )
+                assertEquals(listOf("big title"), transcript.messages(BotEventType.TITLE_RECEIVED), version.id)
+                assertEquals(listOf("small title"), transcript.messages(BotEventType.SUBTITLE_RECEIVED), version.id)
+                assertEquals(listOf("plain chat"), transcript.messages(BotEventType.CHAT_RECEIVED), version.id)
+                bot.close()
+            }
+        }
+    }
+
+    private fun handleLoginSuccessAndScreenText(socket: Socket, version: MinecraftVersion) {
+        socket.use {
+            val transport = PacketTransport(it.getInputStream(), it.getOutputStream())
+            completeConfiguration(transport, "TitleBot", version)
+            val play = ProtocolRegistry.forVersion(version).play
+            listOf(
+                play.actionBarClientbound to "bar text",
+                play.titleClientbound to "big title",
+                play.subtitleClientbound to "small title",
+            ).forEach { (packetId, text) ->
+                transport.writeFrame(packetId) { writeBytes(binaryStringComponent(text)) }
+            }
+            listOf("overlay text" to true, "plain chat" to false).forEach { (text, overlay) ->
+                transport.writeFrame(play.systemChatClientbound) {
+                    writeBytes(binaryStringComponent(text))
+                    writeBoolean(overlay)
+                }
+            }
+            TimeUnit.MILLISECONDS.sleep(100)
+        }
+    }
+
     private fun handleLoginSuccessAndPlayDisconnect(socket: Socket) {
         socket.use {
             val transport = PacketTransport(it.getInputStream(), it.getOutputStream())

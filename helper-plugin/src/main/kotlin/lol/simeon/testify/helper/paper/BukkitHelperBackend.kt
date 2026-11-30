@@ -1,8 +1,10 @@
 package lol.simeon.testify.helper.paper
 
+import org.bukkit.block.Block
 import org.bukkit.entity.Player
 import org.bukkit.permissions.PermissionAttachment
 import org.bukkit.plugin.java.JavaPlugin
+import lol.simeon.testify.core.model.BlockPosition
 import lol.simeon.testify.helper.api.HelperCapability
 import lol.simeon.testify.helper.api.HelperEvent
 import lol.simeon.testify.helper.api.HelperEventType
@@ -54,6 +56,19 @@ internal class BukkitHelperBackend(
     override fun revokePermission(playerName: String, permission: String) {
         attachments[playerName]?.unsetPermission(permission)
         plugin.server.getPlayerExact(playerName)?.recalculatePermissions()
+    }
+
+    override fun blockState(world: String?, position: BlockPosition): String =
+        block(world, position).blockData.asString
+
+    override fun setBlockState(world: String?, position: BlockPosition, state: String) {
+        block(world, position).blockData = plugin.server.createBlockData(state)
+    }
+
+    private fun block(world: String?, position: BlockPosition): Block {
+        val target = if (world == null) plugin.server.worlds.first() else plugin.server.getWorld(world)
+        return requireNotNull(target) { "World '$world' is not loaded." }
+            .getBlockAt(position.x, position.y, position.z)
     }
 
     override fun reset() {

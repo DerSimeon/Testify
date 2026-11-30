@@ -32,6 +32,7 @@ public class TestifyExtension(
     public override fun beforeEach(context: ExtensionContext): Unit {
         testFailed = false
         val config = configured ?: AnnotationConfigResolver.resolve(context)
+        StaleArtifacts.clearOnce(config.server.artifactDirectory)
         val server = if (config.server.runOnce) {
             sharedServer(context, config).server
         } else {

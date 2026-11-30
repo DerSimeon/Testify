@@ -45,4 +45,12 @@ public annotation class TestifyServer(
     public val reportDir: String = "build/testify-artifacts",
     /** Set to `true` only if you accept https://aka.ms/MinecraftEULA. Managed servers do not start without it. */
     public val acceptEula: Boolean = false,
+    /** Seconds to wait for server readiness; the system property `testify.startupTimeout` overrides it. */
+    public val startupTimeoutSeconds: Long = 60,
+    /** `java` binary for the server; blank uses the JVM running the tests. */
+    public val javaExecutable: String = "",
+    /** Deletes world, player and plugin data before the server starts. */
+    public val cleanStart: Boolean = false,
+    /** Directories whose contents are copied into the server directory before it starts. */
+    public val files: Array<String> = [],
 )

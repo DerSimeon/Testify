@@ -15,4 +15,6 @@ public enum class HelperRequestType {
     GRANT_PERMISSION,
     REVOKE_PERMISSION,
     RESET,
+    GET_BLOCK,
+    SET_BLOCK,
 }
