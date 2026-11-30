@@ -2,8 +2,23 @@ name: Real Server Tests
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 3 * * 1'
+  workflow_call:
+  push:
+    branches:
+      - main
+    paths:
+      - 'client/**'
+      - 'core/**'
+      - 'helper-plugin/**'
+      - 'junit/**'
+      - 'protocol/**'
+      - 'server-harness/**'
+      - 'suite/**'
+      - 'samples/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/real-tests.yml'
 
 jobs:
   paper:
@@ -35,14 +50,3 @@ jobs:
             samples/paper-command-plugin/build/testify-server/**/usercache.json
             samples/paper-command-plugin/build/testify-server/**/plugins/TestifyHelper/helper.properties
           if-no-files-found: ignore
-
-  purpur-smoke:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 25
-      - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :server-harness:test --tests "*DefaultServerArtifactResolverTest*"
