@@ -43,6 +43,13 @@ public data class PlayPackets(
     public val actionBarClientbound: Int,
     public val titleClientbound: Int,
     public val subtitleClientbound: Int,
+    public val setObjectiveClientbound: Int,
+    public val setDisplayObjectiveClientbound: Int,
+    public val setScoreClientbound: Int,
+    public val resetScoreClientbound: Int,
+    public val setPlayerTeamClientbound: Int,
+    public val tabListClientbound: Int,
+    public val playerInfoRemoveClientbound: Int,
     /** Dedicated `attack` packet from 26.1; null before, where attacks are an `interact` action. */
     public val attackServerbound: Int? = null,
 ) {
@@ -96,6 +103,13 @@ public data class PlayPackets(
             actionBarClientbound = 0x55,
             titleClientbound = 0x70,
             subtitleClientbound = 0x6E,
+            setObjectiveClientbound = 0x68,
+            setDisplayObjectiveClientbound = 0x60,
+            setScoreClientbound = 0x6C,
+            resetScoreClientbound = 0x4D,
+            setPlayerTeamClientbound = 0x6B,
+            tabListClientbound = 0x78,
+            playerInfoRemoveClientbound = 0x43,
         )
 
         /** Shared by 26.1.1, 26.1.2, and 26.2. */
@@ -133,6 +147,13 @@ public data class PlayPackets(
             actionBarClientbound = 0x57,
             titleClientbound = 0x72,
             subtitleClientbound = 0x70,
+            setObjectiveClientbound = 0x6A,
+            setDisplayObjectiveClientbound = 0x62,
+            setScoreClientbound = 0x6E,
+            resetScoreClientbound = 0x4F,
+            setPlayerTeamClientbound = 0x6D,
+            tabListClientbound = 0x7A,
+            playerInfoRemoveClientbound = 0x45,
         )
 
         private val V26_3 = V26_1.copy(
@@ -151,6 +172,13 @@ public data class PlayPackets(
             actionBarClientbound = 0x59,
             titleClientbound = 0x74,
             subtitleClientbound = 0x72,
+            setObjectiveClientbound = 0x6C,
+            setDisplayObjectiveClientbound = 0x64,
+            setScoreClientbound = 0x70,
+            resetScoreClientbound = 0x50,
+            setPlayerTeamClientbound = 0x6F,
+            tabListClientbound = 0x7D,
+            playerInfoRemoveClientbound = 0x46,
         )
     }
 }

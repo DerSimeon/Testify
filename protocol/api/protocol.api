@@ -93,8 +93,8 @@ public final class lol/simeon/testify/protocol/registry/LoginPackets {
 
 public final class lol/simeon/testify/protocol/registry/PlayPackets {
 	public static final field Companion Llol/simeon/testify/protocol/registry/PlayPackets$Companion;
-	public fun <init> (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Integer;)V
-	public synthetic fun <init> (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Integer;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Integer;)V
+	public synthetic fun <init> (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Integer;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()I
 	public final fun component11 ()I
@@ -127,15 +127,22 @@ public final class lol/simeon/testify/protocol/registry/PlayPackets {
 	public final fun component36 ()I
 	public final fun component37 ()I
 	public final fun component38 ()I
-	public final fun component39 ()Ljava/lang/Integer;
+	public final fun component39 ()I
 	public final fun component4 ()I
+	public final fun component40 ()I
+	public final fun component41 ()I
+	public final fun component42 ()I
+	public final fun component43 ()I
+	public final fun component44 ()I
+	public final fun component45 ()I
+	public final fun component46 ()Ljava/lang/Integer;
 	public final fun component5 ()I
 	public final fun component6 ()I
 	public final fun component7 ()I
 	public final fun component8 ()I
 	public final fun component9 ()I
-	public final fun copy (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Integer;)Llol/simeon/testify/protocol/registry/PlayPackets;
-	public static synthetic fun copy$default (Llol/simeon/testify/protocol/registry/PlayPackets;IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Integer;IILjava/lang/Object;)Llol/simeon/testify/protocol/registry/PlayPackets;
+	public final fun copy (IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Integer;)Llol/simeon/testify/protocol/registry/PlayPackets;
+	public static synthetic fun copy$default (Llol/simeon/testify/protocol/registry/PlayPackets;IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIILjava/lang/Integer;IILjava/lang/Object;)Llol/simeon/testify/protocol/registry/PlayPackets;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAcceptTeleportationServerbound ()I
 	public final fun getActionBarClientbound ()I
@@ -160,6 +167,7 @@ public final class lol/simeon/testify/protocol/registry/PlayPackets {
 	public final fun getPlayerActionServerbound ()I
 	public final fun getPlayerChatClientbound ()I
 	public final fun getPlayerCommandServerbound ()I
+	public final fun getPlayerInfoRemoveClientbound ()I
 	public final fun getPlayerInfoUpdateClientbound ()I
 	public final fun getPlayerInputServerbound ()I
 	public final fun getPlayerLoadedServerbound ()I
@@ -168,11 +176,17 @@ public final class lol/simeon/testify/protocol/registry/PlayPackets {
 	public final fun getPlayerPositionServerbound ()I
 	public final fun getPlayerRotationServerbound ()I
 	public final fun getPongServerbound ()I
+	public final fun getResetScoreClientbound ()I
 	public final fun getRespawnClientbound ()I
+	public final fun getSetDisplayObjectiveClientbound ()I
 	public final fun getSetHeldItemServerbound ()I
+	public final fun getSetObjectiveClientbound ()I
+	public final fun getSetPlayerTeamClientbound ()I
+	public final fun getSetScoreClientbound ()I
 	public final fun getSubtitleClientbound ()I
 	public final fun getSwingServerbound ()I
 	public final fun getSystemChatClientbound ()I
+	public final fun getTabListClientbound ()I
 	public final fun getTitleClientbound ()I
 	public final fun getUseItemOnServerbound ()I
 	public final fun getUseItemServerbound ()I
@@ -249,6 +263,7 @@ public final class lol/simeon/testify/protocol/status/StatusParser {
 
 public final class lol/simeon/testify/protocol/text/BinaryTagTextComponentParser {
 	public static final field INSTANCE Llol/simeon/testify/protocol/text/BinaryTagTextComponentParser;
+	public final fun plainText (Ljava/lang/Object;)Ljava/lang/String;
 	public final fun toPlainText ([B)Ljava/lang/String;
 }
 

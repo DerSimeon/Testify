@@ -56,6 +56,7 @@ public class MinecraftBot(
     }
 
     private val registry = ProtocolRegistry.forVersion(version)
+    private val scoreboard = ScoreboardTracker(version, registry.play, profile.name)
     @Volatile
     private var connectedLatch = CountDownLatch(1)
 
@@ -150,6 +151,7 @@ public class MinecraftBot(
         awaitingRespawnPosition = false
         awaitingRespawnChunk = false
         respawnChunks.clear()
+        scoreboard.clear()
         lastDisconnectReason = null
         playerEntityId = null
         synchronized(movementLock) { heldInputFlags = INPUT_NONE }
@@ -173,6 +175,53 @@ public class MinecraftBot(
             throw failure
         }
     }
+
+    /**
+     * What this player's sidebar shows now, or null when no objective is in the sidebar slot.
+     *
+     * Scoreboard packets arrive asynchronously after joins and ticks; use [awaitSidebar] to wait for them.
+     */
+    public fun sidebar(): Sidebar? = scoreboard.sidebar()
+
+    /** The scoreboard team called [name] as this client knows it, or null when there is none. */
+    public fun team(name: String): TeamInfo? = scoreboard.team(name)
+
+    /** The team that [entry], a player name or other score holder, belongs to, or null when it is in none. */
+    public fun teamOf(entry: String): TeamInfo? = scoreboard.teamOf(entry)
+
+    /** Tab-list header, footer and the text shown for each listed player. */
+    public fun tabList(): TabList = scoreboard.tabList()
+
+    /**
+     * Waits until the sidebar shows something [predicate] accepts and returns it.
+     *
+     * @throws IllegalStateException when no such sidebar appears within [timeout].
+     */
+    public fun awaitSidebar(
+        timeout: Duration = Duration.ofSeconds(10),
+        predicate: (Sidebar) -> Boolean = { true },
+    ): Sidebar =
+        checkNotNull(scoreboard.await("sidebar", timeout, ::sidebar) { it != null && predicate(it) })
+
+    /**
+     * Waits until the team of [entry] satisfies [predicate] and returns it; the team is null while [entry] is in
+     * none, so `awaitTeamOf("Alice") { it == null }` waits for Alice to leave her team.
+     *
+     * @throws IllegalStateException when that does not happen within [timeout].
+     */
+    public fun awaitTeamOf(
+        entry: String,
+        timeout: Duration = Duration.ofSeconds(10),
+        predicate: (TeamInfo?) -> Boolean = { it != null },
+    ): TeamInfo? = scoreboard.await("team of $entry", timeout, { teamOf(entry) }, predicate)
+
+    /**
+     * Waits until the tab list satisfies [predicate] and returns it.
+     *
+     * @throws IllegalStateException when that does not happen within [timeout].
+     */
+    public fun awaitTabList(timeout: Duration = Duration.ofSeconds(10), predicate: (TabList) -> Boolean): TabList =
+        scoreboard.await("tab list", timeout, ::tabList, predicate)
 
     override fun disconnect(reason: String) {
         lastDisconnectReason = DisconnectReason(reason)
@@ -485,7 +534,11 @@ public class MinecraftBot(
             recordScreenTextIfPresent(frame) -> Unit
             isChatFrame(frame, registry.play) && recordTextIfPresent(frame, BotEventType.CHAT_RECEIVED) -> Unit
             isChatFrame(frame, registry.play) -> recordUnparsedChatFrame(frame)
-            else -> transcript.record(BotEventType.PACKET_RECEIVED, "packet ${frame.id}", frame.id)
+            else -> transcript.record(
+                BotEventType.PACKET_RECEIVED,
+                scoreboard.handle(frame) ?: "packet ${frame.id}",
+                frame.id,
+            )
         }
     }
 

@@ -8,6 +8,9 @@ public object BinaryTagTextComponentParser {
             render(BinaryTagReader(input).readRootTag()).takeIf { it.isNotBlank() }
         }.getOrNull()
 
+    /** Renders an already-read binary tag component, as `PacketReader.readBinaryTag` returns it, as plain text. */
+    public fun plainText(tag: Any?): String = render(tag)
+
     private fun render(value: Any?): String =
         when (value) {
             is String -> value
