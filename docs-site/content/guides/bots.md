@@ -66,6 +66,21 @@ Block placement, breaking, chest opening, and chest item moves use vanilla serve
 
 Chest item methods use raw menu slot ids because those are what the protocol sends. For a single chest, chest slots are `0..26`, player inventory slots are `27..53`, and hotbar slots are `54..62`.
 
+Scoreboard, teams and tab list (on `MinecraftBot`, which `context.connectBot(...)` returns):
+
+- `sidebar()` returns what the sidebar shows: the title and lines sorted like vanilla (score descending, then entry name). Each `SidebarLine` has the `entry`, the rendered `text` (team prefix + score display name or entry + team suffix), the `score`, the `scoreText` after the number format, and `hiddenByClient` for `#` entries vanilla never draws. It is `null` when nothing is in the sidebar slot.
+- `team(name)` and `teamOf(entry)` return a `TeamInfo` with prefix, suffix, color, name tag visibility, collision rule, friendly-fire flags and members.
+- `tabList()` returns the header, footer, and the text shown for each listed player.
+- `awaitSidebar(timeout) { ... }`, `awaitTeamOf(entry, timeout) { ... }` and `awaitTabList(timeout) { ... }` wait for these packets, which arrive asynchronously after joins and ticks. `awaitTeamOf(name) { it == null }` waits for a player to leave their team.
+
+```kotlin
+val sidebar = bot.awaitSidebar(Duration.ofSeconds(10)) { it.lines.isNotEmpty() }
+assertTrue(sidebar.lines.none { it.hiddenByClient })
+assertEquals("[red] ", bot.awaitTeamOf("Alice") { it?.prefix == "[red] " }?.prefix)
+```
+
+Every scoreboard, team and tab-list packet is also recorded in the transcript as `PACKET_RECEIVED` with a short description.
+
 ## Common Examples
 
 Run a player command and assert chat:

@@ -107,5 +107,12 @@ class PacketIdSnapshotTest {
             "play/clientbound/set_action_bar_text" to play.actionBarClientbound,
             "play/clientbound/set_title_text" to play.titleClientbound,
             "play/clientbound/set_subtitle_text" to play.subtitleClientbound,
+            "play/clientbound/set_objective" to play.setObjectiveClientbound,
+            "play/clientbound/set_display_objective" to play.setDisplayObjectiveClientbound,
+            "play/clientbound/set_score" to play.setScoreClientbound,
+            "play/clientbound/reset_score" to play.resetScoreClientbound,
+            "play/clientbound/set_player_team" to play.setPlayerTeamClientbound,
+            "play/clientbound/tab_list" to play.tabListClientbound,
+            "play/clientbound/player_info_remove" to play.playerInfoRemoveClientbound,
         ) + listOfNotNull(play.attackServerbound?.let { "play/serverbound/attack" to it })
 }

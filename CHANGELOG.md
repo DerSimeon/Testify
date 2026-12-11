@@ -2,6 +2,10 @@
 
 All notable changes to Testify are documented here.
 
+## Unreleased
+
+- Added scoreboard, team and tab-list tracking to `MinecraftBot`: `sidebar()`, `team(name)`, `teamOf(entry)`, `tabList()` and the `awaitSidebar`, `awaitTeamOf` and `awaitTabList` helpers. Each of these packets is recorded in the transcript as `PACKET_RECEIVED`. Breaking for binary callers: `PlayPackets` gained seven constructor parameters.
+
 ## 2.1.0 - 2026-11-30
 
 - Added action-bar, title, and subtitle decoding (`ACTION_BAR_RECEIVED`, `TITLE_RECEIVED`, `SUBTITLE_RECEIVED`) and the `shouldReceiveActionBarContaining`, `shouldReceiveTitleContaining`, and `shouldReceiveSubtitleContaining` assertions. Behaviour change: overlay system chat is now recorded as action bar, not as chat. Breaking for binary callers: `PlayPackets` gained three constructor parameters.

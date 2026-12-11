@@ -14,6 +14,12 @@ public final class lol/simeon/testify/client/bot/MinecraftBot : lol/simeon/testi
 	public fun attack (Llol/simeon/testify/core/bot/BotController;)V
 	public fun awaitConnected (Ljava/time/Duration;)Z
 	public fun awaitDisconnect (Ljava/time/Duration;)Llol/simeon/testify/core/model/DisconnectReason;
+	public final fun awaitSidebar (Ljava/time/Duration;Lkotlin/jvm/functions/Function1;)Llol/simeon/testify/client/bot/Sidebar;
+	public static synthetic fun awaitSidebar$default (Llol/simeon/testify/client/bot/MinecraftBot;Ljava/time/Duration;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Llol/simeon/testify/client/bot/Sidebar;
+	public final fun awaitTabList (Ljava/time/Duration;Lkotlin/jvm/functions/Function1;)Llol/simeon/testify/client/bot/TabList;
+	public static synthetic fun awaitTabList$default (Llol/simeon/testify/client/bot/MinecraftBot;Ljava/time/Duration;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Llol/simeon/testify/client/bot/TabList;
+	public final fun awaitTeamOf (Ljava/lang/String;Ljava/time/Duration;Lkotlin/jvm/functions/Function1;)Llol/simeon/testify/client/bot/TeamInfo;
+	public static synthetic fun awaitTeamOf$default (Llol/simeon/testify/client/bot/MinecraftBot;Ljava/lang/String;Ljava/time/Duration;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Llol/simeon/testify/client/bot/TeamInfo;
 	public fun breakBlock (Llol/simeon/testify/core/model/BlockPosition;Llol/simeon/testify/core/model/BlockFace;)V
 	public fun chat (Ljava/lang/String;)V
 	public fun close ()V
@@ -41,11 +47,15 @@ public final class lol/simeon/testify/client/bot/MinecraftBot : lol/simeon/testi
 	public fun placeItemInChest (II)V
 	public fun selectHotbarSlot (I)V
 	public fun setSneaking (Z)V
+	public final fun sidebar ()Llol/simeon/testify/client/bot/Sidebar;
 	public fun strafeLeft (I)V
 	public fun strafeRight (I)V
 	public fun swing (Llol/simeon/testify/core/model/Hand;)V
 	public fun tabComplete (Ljava/lang/String;Ljava/time/Duration;)Ljava/util/List;
+	public final fun tabList ()Llol/simeon/testify/client/bot/TabList;
 	public fun takeItemFromChest (II)V
+	public final fun team (Ljava/lang/String;)Llol/simeon/testify/client/bot/TeamInfo;
+	public final fun teamOf (Ljava/lang/String;)Llol/simeon/testify/client/bot/TeamInfo;
 	public fun useHeldItem (Llol/simeon/testify/core/model/Hand;)V
 	public fun walkBackward (I)V
 	public fun walkForward (I)V
@@ -53,5 +63,81 @@ public final class lol/simeon/testify/client/bot/MinecraftBot : lol/simeon/testi
 
 public final class lol/simeon/testify/client/bot/MinecraftBotKt {
 	public static final field DEFAULT_LOCALE Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/client/bot/Sidebar {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Llol/simeon/testify/client/bot/Sidebar;
+	public static synthetic fun copy$default (Llol/simeon/testify/client/bot/Sidebar;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Llol/simeon/testify/client/bot/Sidebar;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLines ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/client/bot/SidebarLine {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Z)Llol/simeon/testify/client/bot/SidebarLine;
+	public static synthetic fun copy$default (Llol/simeon/testify/client/bot/SidebarLine;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;ZILjava/lang/Object;)Llol/simeon/testify/client/bot/SidebarLine;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Ljava/lang/String;
+	public final fun getHiddenByClient ()Z
+	public final fun getScore ()I
+	public final fun getScoreText ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/client/bot/TabList {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Llol/simeon/testify/client/bot/TabList;
+	public static synthetic fun copy$default (Llol/simeon/testify/client/bot/TabList;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Llol/simeon/testify/client/bot/TabList;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntries ()Ljava/util/Map;
+	public final fun getFooter ()Ljava/lang/String;
+	public final fun getHeader ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class lol/simeon/testify/client/bot/TeamInfo {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/util/Set;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/Set;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Z
+	public final fun component9 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/util/Set;)Llol/simeon/testify/client/bot/TeamInfo;
+	public static synthetic fun copy$default (Llol/simeon/testify/client/bot/TeamInfo;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/util/Set;ILjava/lang/Object;)Llol/simeon/testify/client/bot/TeamInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCollisionRule ()Ljava/lang/String;
+	public final fun getColor ()Ljava/lang/String;
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getFriendlyFire ()Z
+	public final fun getMembers ()Ljava/util/Set;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNameTagVisibility ()Ljava/lang/String;
+	public final fun getPrefix ()Ljava/lang/String;
+	public final fun getSeeFriendlyInvisibles ()Z
+	public final fun getSuffix ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 

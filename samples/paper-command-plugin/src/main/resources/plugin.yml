@@ -16,6 +16,9 @@ commands:
   sampleclear:
     description: Clears recorded sample events.
     usage: /sampleclear [player]
+  sampletab:
+    description: Sets a player's tab-list header and footer.
+    usage: /sampletab <player> <header> <footer>
 permissions:
   testify.reward:
     description: Allows the player to claim the sample reward.

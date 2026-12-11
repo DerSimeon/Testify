@@ -3,6 +3,7 @@ package lol.simeon.testify.samples.paper
 import io.papermc.paper.event.player.AsyncChatEvent
 import io.papermc.paper.event.player.PlayerArmSwingEvent
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.Location
 import org.bukkit.Material
@@ -40,6 +41,7 @@ class RewardPlugin : JavaPlugin(), TabExecutor, Listener {
         getCommand("samplecheck")?.setExecutor(this)
         getCommand("sampleentity")?.setExecutor(this)
         getCommand("sampleclear")?.setExecutor(this)
+        getCommand("sampletab")?.setExecutor(this)
         server.pluginManager.registerEvents(this, this)
     }
 
@@ -53,6 +55,7 @@ class RewardPlugin : JavaPlugin(), TabExecutor, Listener {
         "samplecheck" -> sampleCheck(sender, args)
         "sampleentity" -> sampleEntity(args)
         "sampleclear" -> sampleClear(args)
+        "sampletab" -> sampleTab(args)
         else -> false
     }
 
@@ -84,6 +87,15 @@ class RewardPlugin : JavaPlugin(), TabExecutor, Listener {
         // Without gravity it stays within the bot's reach instead of falling to the random terrain below.
         armorStand.setGravity(false)
         logger.info("TESTIFY_SAMPLE_ENTITY $label ${armorStand.entityId}")
+        return true
+    }
+
+    /** Vanilla has no command for the tab-list header and footer, so tests set them through the API. */
+    private fun sampleTab(args: Array<out String>): Boolean {
+        if (args.size != TAB_ARGS) {
+            return false
+        }
+        onlinePlayer(args[0]).sendPlayerListHeaderAndFooter(Component.text(args[1]), Component.text(args[2]))
         return true
     }
 
@@ -369,6 +381,7 @@ class RewardPlugin : JavaPlugin(), TabExecutor, Listener {
         private const val LOCATION_CHECK_ARGS = 7
         private const val SNEAKING_CHECK_ARGS = 4
         private const val ENTITY_ARGS = 4
+        private const val TAB_ARGS = 3
         private const val MOVE_UP_DELTA = 0.05
         private const val MOVE_DELTA_SQUARED = 0.0001
     }
